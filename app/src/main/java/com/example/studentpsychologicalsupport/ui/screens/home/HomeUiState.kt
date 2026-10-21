@@ -1,0 +1,15 @@
+package com.example.studentpsychologicalsupport.ui.screens.home
+
+import com.example.studentpsychologicalsupport.domain.model.Appointment
+import com.example.studentpsychologicalsupport.ui.components.NavTab
+
+/**
+ * Trạng thái giao diện của màn hình Trang chủ (UDF theo ARCHITECTURE.md).
+ */
+data class HomeUiState(
+    val studentName: String = "bạn",
+    val upcomingAppointment: Appointment? = null,
+    val selectedTab: NavTab = NavTab.HOME,
+    val isSosActive: Boolean = false,
+    val hasUnreadNotifications: Boolean = false
+)
