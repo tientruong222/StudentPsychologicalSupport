@@ -1,3 +1,81 @@
 <resources>
-    <string name="app_name">StudentPsychologicalSupport</string>
+    <string name="app_name">Hỗ trợ tâm lý sinh viên</string>
+    
+    <!-- Login Screen Strings -->
+    <string name="login_title">Hỗ trợ tâm lý sinh viên</string>
+    <string name="login_subtitle">Đăng nhập để đặt lịch tham vấn, theo dõi hỗ trợ và gửi SOS khi cần.</string>
+    <string name="login_student_id_label">Mã sinh viên hoặc email trường</string>
+    <string name="login_student_id_placeholder">VD: [MSSV]@[trường].edu.vn</string>
+    <string name="login_password_label">Mật khẩu</string>
+    <string name="login_password_placeholder">Nhập mật khẩu</string>
+    <string name="login_forgot_password">Quên mật khẩu?</string>
+    <string name="login_button">Đăng nhập</string>
+    <string name="login_no_account">Chưa có tài khoản?</string>
+    <string name="login_register_action">Đăng ký</string>
+    <string name="login_contact_card_title">Bạn được mời làm người liên hệ?</string>
+    <string name="login_contact_card_desc">Xác minh số điện thoại để nhận cảnh báo khi sinh viên cần giúp.</string>
+    <string name="login_contact_card_action">Xác minh bằng số điện thoại</string>
+    <string name="login_emergency_footer_prompt">Khẩn cấp, chưa đăng nhập được?</string>
+    <string name="login_emergency_footer_action">[Số khẩn cấp]</string>
+    
+    <!-- Register Screen Strings -->
+    <string name="register_title">Đăng ký tài khoản</string>
+    <string name="register_description">Dùng mã sinh viên và email do trường cấp. Hệ thống đối chiếu với danh sách sinh viên trước khi kích hoạt.</string>
+    <string name="register_student_id_label">Mã sinh viên</string>
+    <string name="register_student_id_placeholder">[MSSV]</string>
+    <string name="register_school_email_label">Email trường</string>
+    <string name="register_school_email_placeholder">[MSSV]@[trường].edu.vn</string>
+    <string name="register_password_label">Mật khẩu</string>
+    <string name="register_password_placeholder">Tối thiểu 8 ký tự</string>
+    <string name="register_confirm_password_label">Nhập lại mật khẩu</string>
+    <string name="register_confirm_password_placeholder">Nhập lại mật khẩu</string>
+    <string name="register_callout_warning">Nếu mã sinh viên không khớp email trường, tài khoản sẽ không được tạo. Liên hệ đơn vị tham vấn để được hỗ trợ.</string>
+    <string name="register_button">Tạo tài khoản</string>
+    
+    <!-- Home Screen Strings -->
+    <string name="home_greeting_label">Hỗ trợ tâm lý sinh viên</string>
+    <string name="home_greeting_title">Chào bạn,</string>
+    <string name="home_notification_desc">Thông báo</string>
+    <string name="home_sos_title">SOS</string>
+    <string name="home_sos_subtitle">Cần giúp ngay</string>
+    <string name="home_sos_description">Nhấn giữ 3 giây. Chuyên viên trực sẽ tiếp nhận và gọi lại cho bạn.</string>
+    <string name="home_sos_holding">Đang kích hoạt SOS…</string>
+    <string name="home_sos_hotline_label">Đường dây khẩn cấp</string>
+    <string name="home_upcoming_title">Lịch hẹn sắp tới</string>
+    <string name="home_upcoming_action_book">Đặt lịch</string>
+    <string name="home_upcoming_empty_title">Chưa có lịch hẹn sắp tới</string>
+    <string name="home_upcoming_empty_desc">Bạn có thể đặt lịch hẹn để trao đổi trực tiếp với chuyên viên tham vấn.</string>
+    <string name="home_upcoming_status_confirmed">Đã xác nhận</string>
+    <string name="home_quick_action_support">Gửi yêu cầu hỗ trợ</string>
+    <string name="home_quick_action_booking">Đặt lịch tham vấn</string>
+    <string name="home_quick_action_survey">Làm khảo sát</string>
+    <string name="home_quick_action_contacts">Người liên hệ</string>
+    <string name="nav_home">Trang chủ</string>
+    <string name="nav_appointments">Lịch hẹn</string>
+    <string name="nav_profile">Hồ sơ</string>
+    <string name="nav_account">Cá nhân</string>
+    
+    <!-- Data Privacy Screen strings -->
+    <string name="privacy_top_bar_title">Quyền sử dụng dữ liệu</string>
+    <string name="privacy_section_heading">Trước khi bắt đầu</string>
+    <string name="privacy_item_why_collect_title">Vì sao thu thập</string>
+    <string name="privacy_item_why_collect_desc">Để tiếp nhận nhu cầu, đặt lịch và theo dõi quá trình hỗ trợ của bạn.</string>
+    <string name="privacy_item_who_can_view_title">Ai được xem hồ sơ</string>
+    <string name="privacy_item_who_can_view_desc">Chỉ chuyên viên được phân công. Quản trị viên không đọc nội dung tham vấn.</string>
+    <string name="privacy_item_when_notify_contacts_title">Khi nào báo người thân</string>
+    <string name="privacy_item_when_notify_contacts_desc">Chỉ khi có SOS hoặc chuyên viên đánh giá cần phối hợp khẩn, chỉ người bạn cho phép, chỉ thông tin tối thiểu.</string>
+    <string name="privacy_item_service_hours_title">Giờ phục vụ</string>
+    <string name="privacy_item_service_hours_desc">[08:00–17:00], thứ Hai – thứ Sáu. Ngoài giờ, hệ thống không cam kết có người theo dõi.</string>
+    <string name="privacy_consent_save_records">Đồng ý lưu hồ sơ hỗ trợ và kết quả tham vấn</string>
+    <string name="privacy_consent_allow_counselor_view_surveys">Đồng ý cho chuyên viên xem kết quả khảo sát của tôi</string>
+    <string name="privacy_consent_emergency_alerts">Đồng ý gửi cảnh báo khẩn đến người liên hệ tôi chọn</string>
+    <string name="privacy_consent_emergency_alerts_sub">Có thể bật sau khi thêm người liên hệ.</string>
+    <string name="privacy_footer_note">Bạn có thể thay đổi các lựa chọn này trong mục Cá nhân.\nSOS luôn dùng được.</string>
+    <string name="privacy_btn_confirm_continue">Xác nhận và tiếp tục</string>
+
+    <!-- Accessibility and common helper strings -->
+    <string name="brand_logo_desc">Biểu trưng Hỗ trợ tâm lý sinh viên</string>
+    <string name="password_toggle_desc">Chuyển trạng thái hiển thị mật khẩu</string>
+    <string name="action_back_desc">Quay lại</string>
+    <string name="info_icon_desc">Biểu tượng thông tin</string>
 </resources>
