@@ -1,0 +1,25 @@
+package com.example.studentpsychologicalsupport.domain.model
+
+/**
+ * Trạng thái của lịch hẹn tham vấn.
+ */
+enum class AppointmentStatus {
+    CONFIRMED,
+    PENDING,
+    COMPLETED,
+    CANCELLED
+}
+
+/**
+ * Model thuần Kotlin đại diện cho một lịch hẹn tham vấn.
+ * Tuân thủ ARCHITECTURE.md: Không phụ thuộc vào Android hay framework.
+ */
+data class Appointment(
+    val id: String,
+    val dayOfWeek: String,
+    val dayOfMonth: String,
+    val title: String,
+    val time: String,
+    val locationOrCounselor: String,
+    val status: AppointmentStatus = AppointmentStatus.CONFIRMED
+)
