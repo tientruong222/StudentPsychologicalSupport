@@ -61,14 +61,31 @@ Mọi component đều tuân thủ nguyên tắc **Stateless**, nhận state và
 |---|---|---|---|---|
 | 1 | **Đăng nhập** | `ui/screens/login/` | **Xong** | `LoginScreen.kt`, `LoginViewModel.kt`, `LoginUiState.kt`. Nhập MSSV/Email, mật khẩu, nút Đăng nhập, link Đăng ký & Xác minh người liên hệ. |
 | 2 | **Đăng ký tài khoản** | `ui/screens/register/` | **Xong** | `RegisterScreen.kt`, `RegisterViewModel.kt`, `RegisterUiState.kt`. Nhập họ tên, MSSV, email trường, mật khẩu, xác nhận mật khẩu; Callout quy định dùng email trường. |
-| 3 | **Trang chủ** | `ui/screens/home/` | **Xong** | `HomeScreen.kt`, `HomeViewModel.kt`, `HomeUiState.kt`. Thẻ SOS chống bấm nhầm, Thẻ lịch hẹn sắp tới, Lưới 4 nút tác vụ nhanh, Thanh điều hướng đáy. |
-| 4 | **Quyền sử dụng dữ liệu** | `ui/screens/dataprivacy/` | **Xong** | `DataPrivacyScreen.kt`, `DataPrivacyViewModel.kt`, `DataPrivacyUiState.kt`. 4 mục chính sách thu thập/bảo mật, 3 tùy chọn đồng ý, cam kết bảo mật & SOS luôn khả dụng. |
+| 3 | **Quyền sử dụng dữ liệu** | `ui/screens/dataprivacy/` | **Xong** | `DataPrivacyScreen.kt`, `DataPrivacyViewModel.kt`, `DataPrivacyUiState.kt`. 4 mục chính sách thu thập/bảo mật, 3 tùy chọn đồng ý, cam kết bảo mật & SOS luôn khả dụng. |
+| 4 | **Trang chủ** | `ui/screens/home/` | **Xong** | `HomeScreen.kt`, `HomeViewModel.kt`, `HomeUiState.kt`. Thẻ SOS chống bấm nhầm, Thẻ lịch hẹn sắp tới, Lưới 4 nút tác vụ nhanh, Thanh điều hướng đáy. |
+| 5 | **Hồ sơ** | `ui/screens/profile/` | **Xong** | `ProfileScreen.kt`, `ProfileViewModel.kt`, `ProfileUiState.kt`. Thẻ tóm tắt hồ sơ & chuyên viên phụ trách, Danh sách hướng dẫn & bài tập từ các buổi tham vấn, Ghi chú bảo mật footer, Tab Hồ sơ. |
+| 6 | **Cá nhân - Hồ sơ SV** | `ui/screens/studentdetail/` | **Xong** | `StudentDetailScreen.kt`, `StudentDetailViewModel.kt`, `StudentDetailUiState.kt`. Avatar tròn viết tắt, Họ tên/MSSV/Khoa/Lớp, 2 nhóm card menu cài đặt, Khối tiền sử tâm lý bảo mật tuyệt đối (không log), Hộp thoại xác nhận đăng xuất. |
+| 7 | **Lịch hẹn** | `ui/screens/appointments/` | **Xong** | `AppointmentsScreen.kt`, `AppointmentsViewModel.kt`, `AppointmentsUiState.kt`. SegmentedTabControl 2 tab ("Sắp tới" / "Đã qua"), thẻ lịch hẹn kèm badge AppColors (3 trạng thái), đề nghị đổi, hủy lịch, xem hướng dẫn, nút đặt lịch mới. |
+| 8 | **Đặt lịch tham vấn** | `ui/screens/booking/` | **Xong** | `BookingScreen.kt`, `BookingViewModel.kt`, `BookingUiState.kt`. TopBackBar, chọn chuyên viên, chọn ngày T2-T6, lưới 3 cột suất giờ (gạch ngang suất đã đặt), AppTextArea lý do, nút gửi yêu cầu. |
+| 9 | **Gửi yêu cầu hỗ trợ** | `ui/screens/supportrequest/` | **Xong** | `SupportRequestScreen.kt`, `SupportRequestViewModel.kt`, `SupportRequestUiState.kt`. TopBackBar kèm link "Đã gửi", 4 nhóm vấn đề qua AppRadioOption, AppTextArea mô tả, Banner cảnh báo SOS, nút gửi yêu cầu. |
+| 10 | **Yêu cầu đã gửi** | `ui/screens/requestsent/` | **Xong** | `RequestSentScreen.kt`, `RequestSentViewModel.kt`, `RequestSentUiState.kt`. TopBackBar, danh sách yêu cầu có đủ 3 trạng thái badge (Chờ tiếp nhận, Đã tiếp nhận, Đã chuyển lịch hẹn), nút gửi yêu cầu mới, Bottom bar. |
+| 11 | **Khảo sát cơ bản** | `ui/screens/survey/` | **Xong** | `SurveyScreen.kt`, `SurveyViewModel.kt`, `SurveyUiState.kt`. TopBackBar, Badge phiên bản v1.0, Thanh tiến trình, Thẻ câu hỏi kèm dấu sao đỏ bắt buộc, Danh sách radio options, Điều hướng Câu trước/tiếp & Nộp phiếu, Callout không chẩn đoán. |
+| 12 | **Kết quả khảo sát** | `ui/screens/surveyresult/` | **Xong** | `SurveyResultScreen.kt`, `SurveyResultViewModel.kt`, `SurveyResultUiState.kt`. Thẻ kết quả điểm số (5/15), Badge Hoàn tất, Mô tả mức độ mẫu tham khảo, Callout khẳng định không chẩn đoán & không gửi cảnh báo, Thẻ gợi ý bước tiếp theo, Nút đặt lịch trao đổi & Về trang chủ. |
 
 ---
 
 ### 2.4 Tầng Domain & Tài nguyên dùng chung
-- **`core/EmergencyContacts.kt`**: Nơi duy nhất tập trung số hotline/đường dây nóng khẩn cấp. Hiện đặt placeholder `TODO_PROVIDE_BY_OWNER` chờ chủ dự án cung cấp số thực tế.
-- **`domain/model/Appointment.kt`**: Model thuần Kotlin biểu diễn lịch hẹn tham vấn (`id`, `counselorName`, `counselorTitle`, `dateTime`, `location`, `status`, `isOnline`).
+- **`core/EmergencyContacts.kt`**: Nơi duy nhất tập trung số hotline/đường dây nóng khẩn cấp.
+- **`domain/model/Appointment.kt`**: Model thuần Kotlin biểu diễn lịch hẹn tham vấn (`id`, `dayOfWeek`, `dayOfMonth`, `title`, `time`, `locationOrCounselor`, `status`, `hasGuidanceNote`, `guidanceNoteText`).
+- **`domain/model/Counselor.kt`**: Model chuyên viên tham vấn (`id`, `name`, `avatarInitials`, `specialty`).
+- **`domain/model/BookingModels.kt`**: Model chọn ngày `BookingDateOption` và suất giờ `TimeSlot` (hỗ trợ cờ `isAvailable`).
+- **`domain/model/SupportRequest.kt`**: Model yêu cầu hỗ trợ với đủ 3 trạng thái (`PENDING`, `ACCEPTED`, `CONVERTED_TO_APPOINTMENT`).
+- **`domain/model/StudentProfile.kt` & `CounselorGuidance.kt`**: Model hồ sơ sinh viên & hướng dẫn tham vấn.
+- **`domain/model/SurveyModels.kt`**: Model khảo sát tâm lý sinh viên (`SurveyOption`, `SurveyQuestion`, `Survey`, `SurveyResult`).
+- **`domain/repository/SupportRepository.kt`**: Interface repository quản lý lịch hẹn, đặt lịch và yêu cầu hỗ trợ.
+- **`domain/repository/SurveyRepository.kt`**: Interface repository quản lý khảo sát tâm lý và nộp kết quả.
+- **`data/fake/FakeSupportRepository.kt`**: Fake repository mô phỏng đầy đủ dữ liệu 3 trạng thái, danh sách rỗng (`returnEmptyList`) và lỗi hệ thống (`shouldReturnError`).
+- **`data/fake/FakeSurveyRepository.kt`**: Fake repository mô phỏng 5 câu hỏi sàng lọc mẫu (0-3 điểm/câu, tối đa 15 điểm), 3 ngưỡng mức độ mẫu tham khảo, mô phỏng lỗi qua `shouldReturnError`.
 - **`res/values/strings.xml`**: Tập trung 100% chuỗi giao diện người dùng tiếng Việt có dấu. Không hardcode text trong Composable.
 
 ---
@@ -76,31 +93,31 @@ Mọi component đều tuân thủ nguyên tắc **Stateless**, nhận state và
 ## 3. Các quyết định kỹ thuật & UX quan trọng
 
 1. **Trải nghiệm kích hoạt SOS (Chống bấm nhầm)**:
-   - **Vấn đề**: Thẻ SOS nằm tại vị trí trung tâm Trang chủ. Nếu nhấn một chạm thông thường (single click) sẽ rất dễ bị bấm nhầm khi cuộn trang hoặc thao tác tay.
-   - **Quyết định đã chốt**: Áp dụng cơ chế **Nhấn & Giữ trong 3 giây (Press & Hold 3s)**.
-   - **Triển khai**: Khi người dùng nhấn giữ, vòng cung tiến trình (`Canvas` drawArc) màu trắng chạy từ 0 đến 360 độ xung quanh biểu tượng SOS. Nếu nhả tay trước 3s, tiến trình tự reset về 0. Khi giữ đủ 3s, thiết bị rung nhẹ (haptic feedback) và kích hoạt chuyển sang luồng SOS. Đồng thời vẫn có nút "Gọi hotline khẩn cấp" trực tiếp phía dưới.
+   - Áp dụng cơ chế **Nhấn & Giữ trong 3 giây (Press & Hold 3s)**. Vòng cung tiến trình chạy quanh biểu tượng SOS, kèm haptic feedback khi kích hoạt.
 
 2. **Xử lý Icon Vector từ Stitch**:
-   - Để tránh việc thêm thư viện ngoài không kiểm soát hoặc mất chi tiết icon đặc thù của Stitch, các path SVG gốc từ Stitch được trích xuất và render trực tiếp thành `ImageVector` qua `PathParser().parsePathString(pathData).toNodes()`.
+   - Trích xuất path SVG gốc từ Stitch và render trực tiếp thành `ImageVector` qua `PathParser().parsePathString(pathData).toNodes()`.
 
 3. **Khắc phục sự cố Preview trên Android Studio Layoutlib**:
-   - **Thứ tự modifier trong Scaffold**: `Modifier.padding(paddingValues)` phải đứng **trước** `.verticalScroll(rememberScrollState())`. Nếu cuộn đặt trước hoặc Canvas không giới hạn chiều cao, Layoutlib sẽ tính toán chiều cao vô hạn dẫn tới crash Preview.
-   - **Bộ nhớ đệm `R$string`**: Khi bổ sung key mới vào `strings.xml`, Android Studio Preview Layoutlib có thể bị cache và báo lỗi `NoSuchFieldError`. Cần chạy `./gradlew clean assembleDebug` hoặc Rebuild Project để đồng bộ lại file R.
+   - Modifier order trong Scaffold: `Modifier.padding(paddingValues)` phải đứng trước `.verticalScroll(rememberScrollState())`.
+   - Tiêm `CoroutineDispatcher` (mặc định `Dispatchers.IO`) vào ViewModel constructor giúp Unit Test kiểm thử đồng bộ với `Dispatchers.Unconfined` mà không cần thư viện bên ngoài.
 
-4. **Quản lý dữ liệu nhạy cảm**:
-   - Tuyệt đối không log thông tin người dùng, MSSV, mật khẩu, nội dung tư vấn hay kết quả khảo sát ra Logcat/Console.
+4. **Đầy đủ 3 trạng thái & Danh sách rỗng (Empty State) cho Module 3**:
+   - `FakeSupportRepository` hỗ trợ cờ `returnEmptyList` để hiển thị giao diện khi sinh viên chưa có lịch hẹn hoặc chưa gửi yêu cầu hỗ trợ nào.
+   - Các badge trạng thái sử dụng `AppBadgeStyle` liên kết chặt chẽ với `AppColors`.
+
+5. **Nguyên tắc không chẩn đoán & dữ liệu mẫu cho Module 4**:
+   - Khảo sát và kết quả tuân thủ nghiêm ngặt: Bộ câu hỏi và cách tính điểm là dữ liệu mẫu phục vụ trao đổi với chuyên viên.
+   - Giao diện và Fake Repository KHÔNG đưa ra kết luận chẩn đoán y khoa/tâm thần học, KHÔNG tự kê đơn/lời khuyên điều trị, KHÔNG kích hoạt cảnh báo tới người thân hoặc mạng lưới.
 
 ---
 
 ## 4. Danh mục màn hình theo Module & Thứ tự tiếp theo
 
-Xem chi tiết trong mục 7 của [ARCHITECTURE.md](file:///d:/StudentPsychologicalSupport/docs/ARCHITECTURE.md).
-
-Tóm tắt các module:
 - **Module 1**: Xác thực & Khởi tạo tài khoản (`login` [Xong], `register` [Xong], `dataprivacy` [Xong]) — **100% HOÀN THÀNH**.
-- **Module 2**: Không gian chính của Sinh viên (`home` [Xong], `profile`, `studentdetail`).
-- **Module 3**: Tham vấn & Hỗ trợ sinh viên (`appointments`, `booking`, `supportrequest`, `requestsent`).
-- **Module 4**: Đánh giá & Khảo sát tâm lý (`survey`, `surveyresult`).
+- **Module 2**: Không gian chính của Sinh viên (`home` [Xong], `profile` [Xong], `studentdetail` [Xong]) — **100% HOÀN THÀNH**.
+- **Module 3**: Tham vấn & Hỗ trợ sinh viên (`appointments` [Xong], `booking` [Xong], `supportrequest` [Xong], `requestsent` [Xong]) — **100% HOÀN THÀNH**.
+- **Module 4**: Đánh giá & Khảo sát tâm lý (`survey` [Xong], `surveyresult` [Xong]) — **100% HOÀN THÀNH**.
 - **Module 5**: Mạng lưới an toàn & Người liên hệ (`safecontacts`, `addcontact`, `verifycontact`, `alerts`, `emergencyalert`).
 - **Module 6**: Xử lý tình huống khẩn cấp (`sossent`, `sosfailed`, `sosoffhours`).
 
@@ -108,5 +125,5 @@ Tóm tắt các module:
 
 ## 5. Màn hình tiếp theo chuẩn bị thực hiện
 
-- Màn hình tiếp theo theo thứ tự ưu tiên: **Lịch hẹn (`appointments`)** thuộc Module 3 (Tham vấn & Hỗ trợ).
-- *Quy trình*: Soạn kế hoạch chi tiết -> Trình người dùng xác nhận -> Nhận phản hồi -> Tiến hành triển khai.
+- Màn hình tiếp theo theo thứ tự ưu tiên: **Module 5 (Mạng lưới an toàn & Người liên hệ)**: `safecontacts`, `addcontact`, `verifycontact`, `alerts`, `emergencyalert`.
+- *Quy trình*: Dừng lại và báo cáo kết quả hoàn thành Module 4 theo mẫu AGENTS.md mục 9; chờ người dùng chỉ đạo bước tiếp theo.

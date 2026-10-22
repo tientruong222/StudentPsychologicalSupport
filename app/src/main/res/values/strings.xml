@@ -73,6 +73,127 @@
     <string name="privacy_footer_note">Bạn có thể thay đổi các lựa chọn này trong mục Cá nhân.\nSOS luôn dùng được.</string>
     <string name="privacy_btn_confirm_continue">Xác nhận và tiếp tục</string>
 
+    <!-- Profile Screen Strings (Module 2.2) -->
+    <string name="profile_title">Hồ sơ</string>
+    <string name="profile_card_title">Hồ sơ của bạn</string>
+    <string name="profile_status_supporting">Đang hỗ trợ</string>
+    <string name="profile_counselor_label">Chuyên viên phụ trách</string>
+    <string name="profile_assigned_date_label">Tiếp nhận từ</string>
+    <string name="profile_guidance_section_title">Hướng dẫn từ chuyên viên</string>
+    <string name="profile_guidance_badge_shared">Được chia sẻ</string>
+    <string name="profile_next_appointment_label">Hẹn tiếp theo:</string>
+    <string name="profile_disclaimer">Bạn chỉ thấy phần chuyên viên chọn chia sẻ. Nhận định chuyên môn được giữ riêng.</string>
+    <string name="profile_guidance_empty">Chưa có hướng dẫn nào từ chuyên viên.</string>
+    <string name="profile_error_message">Không thể tải dữ liệu hồ sơ. Vui lòng thử lại.</string>
+    <string name="profile_retry_button">Thử lại</string>
+
+    <!-- Student Detail Screen Strings (Module 2.3) -->
+    <string name="student_detail_title">Cá nhân</string>
+    <string name="student_detail_avatar_initials">SV</string>
+    <string name="student_detail_menu_personal_info">Thông tin cá nhân</string>
+    <string name="student_detail_menu_personal_info_sub">Số điện thoại, email</string>
+    <string name="student_detail_menu_safe_contacts">Người liên hệ an toàn</string>
+    <string name="student_detail_menu_safe_contacts_sub_format">%1$d đã xác minh · %2$d chờ xác minh</string>
+    <string name="student_detail_menu_add_contact">Thêm người liên hệ</string>
+    <string name="student_detail_menu_data_privacy">Quyền sử dụng dữ liệu</string>
+    <string name="student_detail_menu_data_privacy_sub">Xem và thay đổi phạm vi đã đồng ý</string>
+    <string name="student_detail_menu_submitted_requests">Yêu cầu đã gửi</string>
+    <string name="student_detail_menu_change_password">Đổi mật khẩu</string>
+    <string name="student_detail_btn_logout">Đăng xuất</string>
+    <string name="student_detail_logout_dialog_title">Đăng xuất</string>
+    <string name="student_detail_logout_dialog_message">Bạn có chắc chắn muốn đăng xuất khỏi tài khoản không?</string>
+    <string name="student_detail_logout_confirm">Đăng xuất</string>
+    <string name="student_detail_logout_dismiss">Hủy</string>
+    <string name="student_detail_history_title">Ghi chú tiền sử tâm lý</string>
+    <string name="student_detail_history_badge">Bảo mật</string>
+    <string name="student_detail_history_confidential_notice">Dữ liệu được bảo mật nghiêm ngặt theo quy định y tế học đường, không lưu trữ thô hay chia sẻ ngoài phạm vi đồng ý.</string>
+    <string name="student_detail_error_message">Không thể tải thông tin sinh viên. Vui lòng thử lại.</string>
+
+    <!-- Module 3.1: Appointments Screen Strings -->
+    <string name="appointments_title">Lịch hẹn</string>
+    <string name="appointments_tab_upcoming">Sắp tới</string>
+    <string name="appointments_tab_past">Đã qua</string>
+    <string name="appointments_status_confirmed">Đã xác nhận</string>
+    <string name="appointments_status_pending">Chờ xác nhận</string>
+    <string name="appointments_status_completed">Hoàn thành</string>
+    <string name="appointments_action_reschedule">Đề nghị đổi</string>
+    <string name="appointments_action_cancel">Hủy lịch</string>
+    <string name="appointments_action_view_guidance">Xem hướng dẫn</string>
+    <string name="appointments_action_book_new">Đặt lịch mới</string>
+    <string name="appointments_section_recent">GẦN ĐÂY</string>
+    <string name="appointments_empty_upcoming">Bạn không có lịch hẹn nào sắp tới.</string>
+    <string name="appointments_empty_past">Bạn chưa có lịch hẹn nào đã qua.</string>
+    <string name="appointments_cancel_dialog_title">Hủy lịch hẹn</string>
+    <string name="appointments_cancel_dialog_message">Bạn có chắc chắn muốn hủy lịch hẹn này không?</string>
+    <string name="appointments_cancel_dialog_confirm">Hủy lịch</string>
+    <string name="appointments_cancel_dialog_dismiss">Giữ lại</string>
+    <string name="appointments_reschedule_dialog_title">Đề nghị đổi lịch</string>
+    <string name="appointments_reschedule_dialog_message">Yêu cầu đổi lịch sẽ được gửi đến chuyên viên phụ trách. Bạn có muốn gửi yêu cầu?</string>
+    <string name="appointments_reschedule_dialog_confirm">Gửi đề nghị</string>
+
+    <!-- Module 3.2: Booking Screen Strings -->
+    <string name="booking_title">Đặt lịch tham vấn</string>
+    <string name="booking_section_counselor">Chuyên viên</string>
+    <string name="booking_section_date">Ngày</string>
+    <string name="booking_section_slots">Suất còn trống</string>
+    <string name="booking_slots_strikethrough_notice">Suất gạch ngang đã có người đặt.</string>
+    <string name="booking_section_reason">Lý do muốn gặp</string>
+    <string name="booking_reason_placeholder">Ví dụ: áp lực học tập, khó thích nghi...</string>
+    <string name="booking_footer_notice">Tham vấn trực tiếp tại [Phòng tham vấn]. Lịch ở trạng thái Chờ xác nhận cho đến khi chuyên viên xác nhận.</string>
+    <string name="booking_submit_btn_format">Gửi yêu cầu đặt lịch · %s</string>
+    <string name="booking_submit_btn_default">Gửi yêu cầu đặt lịch</string>
+    <string name="booking_success_message">Gửi yêu cầu đặt lịch thành công!</string>
+    <string name="booking_error_select_slot">Vui lòng chọn ngày và suất giờ tham vấn.</string>
+
+    <!-- Module 3.3: Support Request Screen Strings -->
+    <string name="support_request_title">Gửi yêu cầu hỗ trợ</string>
+    <string name="support_request_action_sent">Đã gửi</string>
+    <string name="support_request_subtitle">Chuyên viên tiếp nhận sẽ phản hồi theo lịch làm việc.</string>
+    <string name="support_request_section_category">Nhóm vấn đề</string>
+    <string name="support_request_cat_study">Học tập</string>
+    <string name="support_request_cat_relationship">Quan hệ (gia đình, bạn bè, tình cảm)</string>
+    <string name="support_request_cat_finance">Tài chính</string>
+    <string name="support_request_cat_other">Khó khăn khác</string>
+    <string name="support_request_section_description">Mô tả ngắn</string>
+    <string name="support_request_desc_placeholder">Bạn đang gặp điều gì? Điều gì khiến bạn muốn tìm hỗ trợ lúc này?</string>
+    <string name="support_request_danger_banner_text">Đang gặp nguy hiểm? Đừng chờ phản hồi — </string>
+    <string name="support_request_danger_banner_sos">dùng SOS</string>
+    <string name="support_request_btn_submit">Gửi yêu cầu</string>
+    <string name="support_request_success_message">Gửi yêu cầu hỗ trợ thành công!</string>
+    <string name="support_request_error_empty_desc">Vui lòng nhập mô tả ngắn về khó khăn bạn đang gặp phải.</string>
+
+    <!-- Module 3.4: Request Sent Screen Strings -->
+    <string name="request_sent_title">Yêu cầu đã gửi</string>
+    <string name="request_sent_btn_new">Gửi yêu cầu mới</string>
+    <string name="request_sent_status_pending">Chờ tiếp nhận</string>
+    <string name="request_sent_status_accepted">Đã tiếp nhận</string>
+    <string name="request_sent_status_converted">Đã chuyển lịch hẹn</string>
+    <string name="request_sent_empty">Chưa có yêu cầu hỗ trợ nào được gửi.</string>
+
+    <!-- Module 4.1: Survey Screen Strings -->
+    <string name="survey_title">Khảo sát cơ bản</string>
+    <string name="survey_version_format">Phiên bản %s</string>
+    <string name="survey_counter_format">Câu %1$d / %2$d</string>
+    <string name="survey_required_mark"> *</string>
+    <string name="survey_required_notice">Câu có dấu * là bắt buộc. Phiếu thiếu câu bắt buộc sẽ được lưu là “Chưa đủ dữ liệu”.</string>
+    <string name="survey_disclaimer_notice">Khảo sát không phải chẩn đoán và không tự động báo cho người thân.</string>
+    <string name="survey_btn_previous">Câu trước</string>
+    <string name="survey_btn_next">Câu tiếp</string>
+    <string name="survey_btn_submit">Nộp phiếu</string>
+    <string name="survey_error_mandatory">Vui lòng trả lời câu hỏi bắt buộc trước khi nộp phiếu.</string>
+
+    <!-- Module 4.2: Survey Result Screen Strings -->
+    <string name="survey_result_title">Kết quả khảo sát</string>
+    <string name="survey_result_sheet_date_format">PHIẾU %s</string>
+    <string name="survey_result_status_completed">Hoàn tất</string>
+    <string name="survey_result_score_format">Điểm: %1$d / %2$d</string>
+    <string name="survey_result_disclaimer">Kết quả chỉ để bạn trao đổi với chuyên viên, không phải chẩn đoán. Kết quả không được gửi cho người thân và không tự kích hoạt cảnh báo.</string>
+    <string name="survey_result_next_step_title">Bước tiếp theo gợi ý</string>
+    <string name="survey_result_next_step_desc">Chuyên viên phụ trách sẽ xem kết quả cùng yêu cầu của bạn. Bạn có thể đặt lịch để trao đổi trực tiếp.</string>
+    <string name="survey_result_btn_book">Đặt lịch trao đổi</string>
+    <string name="survey_result_btn_home">Về trang chủ</string>
+    <string name="survey_result_empty">Chưa có kết quả khảo sát nào được ghi nhận.</string>
+
     <!-- Accessibility and common helper strings -->
     <string name="brand_logo_desc">Biểu trưng Hỗ trợ tâm lý sinh viên</string>
     <string name="password_toggle_desc">Chuyển trạng thái hiển thị mật khẩu</string>
