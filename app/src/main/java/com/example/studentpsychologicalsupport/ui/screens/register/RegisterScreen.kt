@@ -43,7 +43,8 @@ import com.example.studentpsychologicalsupport.ui.theme.spacing
 fun RegisterScreen(
     modifier: Modifier = Modifier,
     viewModel: RegisterViewModel = remember { RegisterViewModel() },
-    onBackClick: () -> Unit = {}
+    onBackClick: () -> Unit = {},
+    onRegisterSuccess: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -53,7 +54,10 @@ fun RegisterScreen(
         onSchoolEmailChange = viewModel::onSchoolEmailChange,
         onPasswordChange = viewModel::onPasswordChange,
         onConfirmPasswordChange = viewModel::onConfirmPasswordChange,
-        onRegisterClick = viewModel::onRegisterClick,
+        onRegisterClick = {
+            viewModel.onRegisterClick()
+            onRegisterSuccess()
+        },
         onBackClick = onBackClick,
         modifier = modifier
     )

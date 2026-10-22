@@ -54,7 +54,8 @@ private val ChevronBackIcon: ImageVector by lazy {
 fun TopBackBar(
     title: String,
     onBackClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    actions: @Composable (() -> Unit)? = null
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -77,8 +78,13 @@ fun TopBackBar(
         Text(
             text = title,
             style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.onBackground
+            color = MaterialTheme.colorScheme.onBackground,
+            modifier = Modifier.weight(1f)
         )
+
+        if (actions != null) {
+            actions()
+        }
     }
 }
 
