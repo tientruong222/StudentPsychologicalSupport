@@ -21,5 +21,7 @@ data class Appointment(
     val title: String,
     val time: String,
     val locationOrCounselor: String,
-    val status: AppointmentStatus = AppointmentStatus.CONFIRMED
+    val status: AppointmentStatus = AppointmentStatus.CONFIRMED,
+    val hasGuidanceNote: Boolean = false,
+    val guidanceNoteText: String? = null
 )
