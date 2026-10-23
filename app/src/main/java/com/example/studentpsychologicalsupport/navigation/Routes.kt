@@ -15,6 +15,11 @@ object Routes {
         const val REGISTER = "register"
         const val DATA_PRIVACY = "dataprivacy"
         const val VERIFY_CONTACT = "verifycontact"
+        const val FORGOT_PASSWORD = "forgotpassword"
+        const val VERIFY_OTP = "verifyotp/{email}"
+        fun verifyOtp(email: String): String = "verifyotp/${android.net.Uri.encode(email)}"
+        const val RESET_PASSWORD = "resetpassword/{email}"
+        fun resetPassword(email: String): String = "resetpassword/${android.net.Uri.encode(email)}"
     }
 
     // Nhánh 2: Không gian của Sinh viên (Student Graph)
@@ -40,6 +45,12 @@ object Routes {
         const val SOS_SENT = "sossent"
         const val SOS_FAILED = "sosfailed"
         const val SOS_OFF_HOURS = "sosoffhours"
+
+        // Module 7: Màn hình bổ sung & Cài đặt hệ thống
+        const val PERSONAL_INFO = "personalinfo"
+        const val CHANGE_PASSWORD = "changepassword"
+        const val CONTACT_SETTINGS = "contactsettings"
+        const val LOCATION_SETTINGS = "locationsettings"
     }
 
     // Nhánh 3: Không gian của Người liên hệ (Contact Graph)
@@ -49,5 +60,10 @@ object Routes {
         const val EMERGENCY_ALERT = "emergencyalert/{alertId}"
 
         fun emergencyAlert(alertId: String): String = "emergencyalert/$alertId"
+    }
+
+    // Tiện ích hệ thống chung
+    object Common {
+        const val NETWORK_ERROR = "networkerror"
     }
 }

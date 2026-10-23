@@ -1,5 +1,6 @@
 package com.example.studentpsychologicalsupport.ui.screens.alerts
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,12 +13,19 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -27,6 +35,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -41,6 +54,40 @@ import com.example.studentpsychologicalsupport.ui.components.NoticeCallout
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
 import com.example.studentpsychologicalsupport.ui.theme.spacing
 
+private val LogoutAlertsIcon: ImageVector by lazy {
+    val pathStr = "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4m7 14l5-5-5-5m5 5H9"
+    ImageVector.Builder(
+        name = "LogoutAlerts",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f
+    ).addPath(
+        pathData = PathParser().parsePathString(pathStr).toNodes(),
+        stroke = SolidColor(Color(0xFF526071)),
+        strokeLineWidth = 2.2f,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round
+    ).build()
+}
+
+private val ArrowBackGreenIcon: ImageVector by lazy {
+    val pathStr = "M19 12H5m7 7l-7-7 7-7"
+    ImageVector.Builder(
+        name = "ArrowBackGreen",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f
+    ).addPath(
+        pathData = PathParser().parsePathString(pathStr).toNodes(),
+        stroke = SolidColor(Color(0xFF1E564F)),
+        strokeLineWidth = 2.2f,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round
+    ).build()
+}
+
 /**
  * Màn hình Danh sách cảnh báo dành cho Người liên hệ an toàn (Screen 5.4).
  * Vai trò: [UserRole.CONTACT].
@@ -49,14 +96,18 @@ import com.example.studentpsychologicalsupport.ui.theme.spacing
 fun AlertsScreen(
     modifier: Modifier = Modifier,
     viewModel: AlertsViewModel = viewModel(),
-    onAlertClick: (String) -> Unit = {}
+    onAlertClick: (String) -> Unit = {},
+    onLogoutClick: () -> Unit = {},
+    onBackToLoginClick: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
     AlertsContent(
         modifier = modifier,
         uiState = uiState,
-        onAlertClick = onAlertClick
+        onAlertClick = onAlertClick,
+        onLogoutClick = onLogoutClick,
+        onBackToLoginClick = onBackToLoginClick
     )
 }
 
@@ -64,7 +115,9 @@ fun AlertsScreen(
 fun AlertsContent(
     uiState: AlertsUiState,
     modifier: Modifier = Modifier,
-    onAlertClick: (String) -> Unit = {}
+    onAlertClick: (String) -> Unit = {},
+    onLogoutClick: () -> Unit = {},
+    onBackToLoginClick: () -> Unit = {}
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -97,15 +150,37 @@ fun AlertsContent(
                         .verticalScroll(rememberScrollState())
                         .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.large)
                 ) {
-                    // Header
-                    Text(
-                        text = stringResource(R.string.alerts_title),
-                        style = MaterialTheme.typography.headlineMedium.copy(
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 26.sp
-                        ),
-                        color = Color(0xFF111827)
-                    )
+                    // Header with Logout icon button
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.alerts_title),
+                            style = MaterialTheme.typography.headlineMedium.copy(
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 26.sp
+                            ),
+                            color = Color(0xFF111827)
+                        )
+
+                        IconButton(
+                            onClick = onLogoutClick,
+                            modifier = Modifier
+                                .size(40.dp)
+                                .border(1.dp, Color(0xFFE2E8F0), CircleShape)
+                                .clip(CircleShape)
+                                .background(Color.White)
+                        ) {
+                            Icon(
+                                imageVector = LogoutAlertsIcon,
+                                contentDescription = stringResource(R.string.alerts_logout_cd),
+                                tint = Color(0xFF526071),
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                    }
 
                     Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
 
@@ -194,7 +269,38 @@ fun AlertsContent(
 
                     Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraLarge))
 
-                    // Footer Note
+                    // Footer: Back to standard login button + Note
+                    OutlinedButton(
+                        onClick = onBackToLoginClick,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        border = BorderStroke(1.dp, Color(0xFFCFD8D6)),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            containerColor = Color.White,
+                            contentColor = Color(0xFF1E564F)
+                        )
+                    ) {
+                        Icon(
+                            imageVector = ArrowBackGreenIcon,
+                            contentDescription = null,
+                            modifier = Modifier.size(19.dp),
+                            tint = Color(0xFF1E564F)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(
+                            text = stringResource(R.string.alerts_back_to_login),
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                fontWeight = FontWeight.SemiBold,
+                                fontSize = 14.sp
+                            ),
+                            color = Color(0xFF1E564F)
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(16.dp))
+
                     Text(
                         text = stringResource(R.string.alerts_footer_note),
                         style = MaterialTheme.typography.bodySmall.copy(

@@ -2,6 +2,7 @@ package com.example.studentpsychologicalsupport.ui.screens.emergencyalert
 
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -34,10 +35,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.platform.LocalContext
@@ -91,6 +95,51 @@ private val PhoneCallIcon: ImageVector by lazy {
     ).build()
 }
 
+private val LocationPinAlertIcon: ImageVector by lazy {
+    val pathStr = "M5.05 4.05a7 7 0 1 1 9.9 9.9L10 18.9l-4.95-4.95a7 7 0 0 1 0-9.9zM10 11a2 2 0 1 0 0-4 2 2 0 0 0 0 4z"
+    ImageVector.Builder(
+        name = "LocationPinAlert",
+        defaultWidth = 20.dp,
+        defaultHeight = 20.dp,
+        viewportWidth = 20f,
+        viewportHeight = 20f
+    ).addPath(
+        pathData = PathParser().parsePathString(pathStr).toNodes(),
+        fill = SolidColor(Color(0xFFA73310))
+    ).build()
+}
+
+private val ArrowRightBlueIcon: ImageVector by lazy {
+    val pathStr = "M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3"
+    ImageVector.Builder(
+        name = "ArrowRightBlue",
+        defaultWidth = 24.dp,
+        defaultHeight = 24.dp,
+        viewportWidth = 24f,
+        viewportHeight = 24f
+    ).addPath(
+        pathData = PathParser().parsePathString(pathStr).toNodes(),
+        stroke = SolidColor(Color(0xFF1C5CB8)),
+        strokeLineWidth = 2.5f,
+        strokeLineCap = StrokeCap.Round,
+        strokeLineJoin = StrokeJoin.Round
+    ).build()
+}
+
+private val InfoCirclePrivacyIcon: ImageVector by lazy {
+    val pathStr = "M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0zM9 9a1 1 0 0 0 0 2v3a1 1 0 0 0 1 1h1a1 1 0 1 0 0-2v-3a1 1 0 0 0-1-1H9z"
+    ImageVector.Builder(
+        name = "InfoCirclePrivacy",
+        defaultWidth = 20.dp,
+        defaultHeight = 20.dp,
+        viewportWidth = 20f,
+        viewportHeight = 20f
+    ).addPath(
+        pathData = PathParser().parsePathString(pathStr).toNodes(),
+        fill = SolidColor(Color(0xFF94A3B8))
+    ).build()
+}
+
 /**
  * Màn hình Cảnh báo - Yêu cầu liên hệ khẩn (Screen 5.5).
  * Vai trò: [UserRole.CONTACT].
@@ -118,6 +167,19 @@ fun EmergencyAlertScreen(
                 context.startActivity(dialIntent)
             }
         },
+        onViewMapClick = { address ->
+            val uri = Uri.parse("geo:0,0?q=${Uri.encode(address)}")
+            val mapIntent = Intent(Intent.ACTION_VIEW, uri)
+            try {
+                context.startActivity(mapIntent)
+            } catch (e: Exception) {
+                val webIntent = Intent(
+                    Intent.ACTION_VIEW,
+                    Uri.parse("https://maps.google.com/?q=${Uri.encode(address)}")
+                )
+                context.startActivity(webIntent)
+            }
+        },
         onChoiceSelect = viewModel::selectChoice,
         onConfirmReceived = viewModel::confirmReceived
     )
@@ -129,6 +191,7 @@ fun EmergencyAlertContent(
     modifier: Modifier = Modifier,
     onBackClick: () -> Unit = {},
     onCallCounselorClick: () -> Unit = {},
+    onViewMapClick: (String) -> Unit = {},
     onChoiceSelect: (AlertResponseChoice) -> Unit = {},
     onConfirmReceived: () -> Unit = {}
 ) {
@@ -276,15 +339,21 @@ fun EmergencyAlertContent(
                                     label = stringResource(R.string.emergency_alert_counselor_label),
                                     value = alert?.counselorInCharge ?: "Chuyên viên trực"
                                 )
-                                if (alert?.location != null) {
-                                    HorizontalDivider(color = Color(0xFFF1F5F9))
-                                    DetailRow(
-                                        label = stringResource(R.string.emergency_alert_location_label),
-                                        value = alert.location
-                                    )
-                                }
                             }
                         }
+
+                        Spacer(modifier = Modifier.height(12.dp))
+
+                        // Student Location Card (GPS Recorded)
+                        val locationAddress = alert?.location
+                            ?: "Phòng 402, Nhà B3, Ký túc xá Khu B, ĐHQG-HCM, TP. Dĩ An"
+                        val locationTime = alert?.timestamp ?: "14:30, 23/10/2026"
+
+                        StudentLocationCard(
+                            location = locationAddress,
+                            timestamp = locationTime,
+                            onViewMapClick = onViewMapClick
+                        )
 
                         Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
 
@@ -453,6 +522,239 @@ private fun DetailRow(label: String, value: String) {
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
             color = Color(0xFF111827)
         )
+    }
+}
+
+@Composable
+private fun StudentLocationCard(
+    location: String,
+    timestamp: String,
+    onViewMapClick: (String) -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(Color.White)
+            .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(14.dp))
+            .padding(14.dp)
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            // Header Row: Title with pin icon + Badge
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = LocationPinAlertIcon,
+                        contentDescription = null,
+                        tint = Color(0xFFA73310),
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = stringResource(R.string.emergency_alert_location_card_title),
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.5.sp
+                        ),
+                        color = Color(0xFF111827)
+                    )
+                }
+
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(99.dp))
+                        .background(Color(0xFFDCF0EA))
+                        .border(1.dp, Color(0xFFBDE8E0), RoundedCornerShape(99.dp))
+                        .padding(horizontal = 8.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.emergency_alert_location_gps_badge),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = FontWeight.SemiBold,
+                            fontSize = 11.sp
+                        ),
+                        color = Color(0xFF205750)
+                    )
+                }
+            }
+
+            // Clean Vector Map Preview
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(112.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color(0xFFE6F0EE))
+                    .border(1.dp, Color(0xFFDCE2E0), RoundedCornerShape(12.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val w = size.width
+                    val h = size.height
+
+                    // Grid lines
+                    val step = 28.dp.toPx()
+                    var x = 0f
+                    while (x <= w) {
+                        drawLine(
+                            color = Color(0x559AD1C8),
+                            start = Offset(x, 0f),
+                            end = Offset(x, h),
+                            strokeWidth = 1f
+                        )
+                        x += step
+                    }
+                    var y = 0f
+                    while (y <= h) {
+                        drawLine(
+                            color = Color(0x559AD1C8),
+                            start = Offset(0f, y),
+                            end = Offset(w, y),
+                            strokeWidth = 1f
+                        )
+                        y += step
+                    }
+
+                    // Stylized road curves
+                    val road1 = Path().apply {
+                        moveTo(-10f, h * 0.6f)
+                        quadraticTo(w * 0.25f, h * 0.2f, w * 0.5f, h * 0.7f)
+                        quadraticTo(w * 0.75f, h * 1.0f, w + 20f, h * 0.4f)
+                    }
+                    drawPath(road1, Color.White, style = Stroke(width = 6.dp.toPx(), cap = StrokeCap.Round))
+                    drawLine(Color.White, Offset(w * 0.35f, -10f), Offset(w * 0.42f, h + 10f), strokeWidth = 4.dp.toPx())
+                    drawLine(Color.White, Offset(w * 0.65f, 20f), Offset(w * 0.72f, h + 10f), strokeWidth = 3.dp.toPx())
+
+                    // Radar pulse circles
+                    drawCircle(
+                        color = Color(0x26A73310),
+                        radius = 24.dp.toPx(),
+                        center = center
+                    )
+                    drawCircle(
+                        color = Color(0x40A73310),
+                        radius = 14.dp.toPx(),
+                        center = center
+                    )
+
+                    // Pin marker
+                    drawCircle(
+                        color = Color(0xFFA73310),
+                        radius = 8.dp.toPx(),
+                        center = center
+                    )
+                    drawCircle(
+                        color = Color.White,
+                        radius = 3.dp.toPx(),
+                        center = center
+                    )
+                    drawLine(
+                        color = Color(0xFFA73310),
+                        start = Offset(center.x, center.y + 7.dp.toPx()),
+                        end = Offset(center.x, center.y + 13.dp.toPx()),
+                        strokeWidth = 3.dp.toPx(),
+                        cap = StrokeCap.Round
+                    )
+                }
+
+                // Campus Badge at bottom right
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomEnd)
+                        .padding(6.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(Color.White.copy(alpha = 0.92f))
+                        .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(4.dp))
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.emergency_alert_location_default_campus),
+                        style = MaterialTheme.typography.labelSmall.copy(
+                            fontWeight = FontWeight.Medium,
+                            fontSize = 10.sp
+                        ),
+                        color = Color(0xFF475569)
+                    )
+                }
+            }
+
+            // Address
+            Text(
+                text = location,
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp
+                ),
+                color = Color(0xFF0F172A)
+            )
+
+            // Timestamp and View map link
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = stringResource(R.string.emergency_alert_location_time_prefix, timestamp),
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontSize = 11.5.sp,
+                        fontWeight = FontWeight.Normal
+                    ),
+                    color = Color(0xFF64748B)
+                )
+
+                Row(
+                    modifier = Modifier.clickable { onViewMapClick(location) },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Text(
+                        text = stringResource(R.string.emergency_alert_location_view_map),
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp
+                        ),
+                        color = Color(0xFF1C5CB8)
+                    )
+                    Icon(
+                        imageVector = ArrowRightBlueIcon,
+                        contentDescription = null,
+                        modifier = Modifier.size(12.dp),
+                        tint = Color(0xFF1C5CB8)
+                    )
+                }
+            }
+
+            HorizontalDivider(color = Color(0xFFF1F5F9))
+
+            // Privacy Note
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = InfoCirclePrivacyIcon,
+                    contentDescription = null,
+                    tint = Color(0xFF94A3B8),
+                    modifier = Modifier.size(14.dp)
+                )
+                Text(
+                    text = stringResource(R.string.emergency_alert_location_privacy_note),
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        fontSize = 11.sp,
+                        lineHeight = 15.sp
+                    ),
+                    color = Color(0xFF64748B)
+                )
+            }
+        }
     }
 }
 

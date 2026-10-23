@@ -31,6 +31,9 @@ import com.example.studentpsychologicalsupport.ui.screens.dataprivacy.DataPrivac
 import com.example.studentpsychologicalsupport.ui.screens.emergencyalert.EmergencyAlertScreen
 import com.example.studentpsychologicalsupport.ui.screens.home.HomeScreen
 import com.example.studentpsychologicalsupport.ui.screens.login.LoginScreen
+import com.example.studentpsychologicalsupport.ui.screens.forgotpassword.ForgotPasswordScreen
+import com.example.studentpsychologicalsupport.ui.screens.verifyotp.VerifyOtpScreen
+import com.example.studentpsychologicalsupport.ui.screens.resetpassword.ResetPasswordScreen
 import com.example.studentpsychologicalsupport.ui.screens.profile.ProfileScreen
 import com.example.studentpsychologicalsupport.ui.screens.register.RegisterScreen
 import com.example.studentpsychologicalsupport.ui.screens.requestsent.RequestSentScreen
@@ -42,6 +45,11 @@ import com.example.studentpsychologicalsupport.ui.screens.studentdetail.StudentD
 import com.example.studentpsychologicalsupport.ui.screens.supportrequest.SupportRequestScreen
 import com.example.studentpsychologicalsupport.ui.screens.survey.SurveyScreen
 import com.example.studentpsychologicalsupport.ui.screens.surveyresult.SurveyResultScreen
+import com.example.studentpsychologicalsupport.ui.screens.changepassword.ChangePasswordScreen
+import com.example.studentpsychologicalsupport.ui.screens.contactsettings.ContactSettingsScreen
+import com.example.studentpsychologicalsupport.ui.screens.locationsettings.LocationSettingsScreen
+import com.example.studentpsychologicalsupport.ui.screens.networkerror.NetworkErrorScreen
+import com.example.studentpsychologicalsupport.ui.screens.personalinfo.PersonalInfoScreen
 import com.example.studentpsychologicalsupport.ui.screens.verifycontact.VerifyContactScreen
 
 /**
@@ -65,6 +73,17 @@ fun AppNavGraph(
         authGraph(navController)
         studentGraph(navController)
         contactGraph(navController)
+
+        composable(Routes.Common.NETWORK_ERROR) {
+            NetworkErrorScreen(
+                onBackClick = { navController.popBackStack() },
+                onReturnHomeClick = {
+                    navController.navigate(Routes.Student.HOME) {
+                        popUpTo(Routes.Student.HOME) { inclusive = true }
+                    }
+                }
+            )
+        }
     }
 }
 
@@ -83,6 +102,56 @@ fun NavGraphBuilder.authGraph(navController: NavHostController) {
                 },
                 onVerifyContactClick = {
                     navController.navigate(Routes.Auth.VERIFY_CONTACT)
+                },
+                onForgotPasswordClick = {
+                    navController.navigate(Routes.Auth.FORGOT_PASSWORD)
+                }
+            )
+        }
+
+        composable(Routes.Auth.FORGOT_PASSWORD) {
+            ForgotPasswordScreen(
+                onBackToLoginClick = { navController.popBackStack() },
+                onNavigateToVerifyOtp = { email ->
+                    navController.navigate(Routes.Auth.verifyOtp(email))
+                }
+            )
+        }
+
+        composable(
+            route = Routes.Auth.VERIFY_OTP,
+            arguments = listOf(navArgument("email") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val emailArg = backStackEntry.arguments?.getString("email").orEmpty()
+            VerifyOtpScreen(
+                email = emailArg,
+                onBackToLoginClick = {
+                    navController.navigate(Routes.Auth.LOGIN) {
+                        popUpTo(Routes.Auth.LOGIN) { inclusive = true }
+                    }
+                },
+                onOtpVerifiedSuccess = { email ->
+                    navController.navigate(Routes.Auth.resetPassword(email))
+                }
+            )
+        }
+
+        composable(
+            route = Routes.Auth.RESET_PASSWORD,
+            arguments = listOf(navArgument("email") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val emailArg = backStackEntry.arguments?.getString("email").orEmpty()
+            ResetPasswordScreen(
+                email = emailArg,
+                onBackToLoginClick = {
+                    navController.navigate(Routes.Auth.LOGIN) {
+                        popUpTo(Routes.Auth.LOGIN) { inclusive = true }
+                    }
+                },
+                onResetPasswordSuccess = {
+                    navController.navigate(Routes.Auth.LOGIN) {
+                        popUpTo(Routes.Auth.LOGIN) { inclusive = true }
+                    }
                 }
             )
         }
@@ -189,12 +258,12 @@ fun NavGraphBuilder.studentGraph(navController: NavHostController) {
 
         composable(Routes.Student.STUDENT_DETAIL) {
             StudentDetailScreen(
-                onPersonalInfoClick = { /* Chi tiết thông tin cá nhân */ },
+                onPersonalInfoClick = { navController.navigate(Routes.Student.PERSONAL_INFO) },
                 onSafeContactsClick = { navController.navigate(Routes.Student.SAFE_CONTACTS) },
                 onAddContactClick = { navController.navigate(Routes.Student.ADD_CONTACT) },
                 onDataPrivacyClick = { navController.navigate(Routes.Auth.DATA_PRIVACY) },
                 onSubmittedRequestsClick = { navController.navigate(Routes.Student.REQUEST_SENT) },
-                onChangePasswordClick = { /* Đổi mật khẩu */ },
+                onChangePasswordClick = { navController.navigate(Routes.Student.CHANGE_PASSWORD) },
                 onLogoutSuccess = {
                     navController.navigate(Routes.Auth.LOGIN) {
                         popUpTo(Routes.Student.ROOT) { inclusive = true }
@@ -282,7 +351,10 @@ fun NavGraphBuilder.studentGraph(navController: NavHostController) {
         composable(Routes.Student.SAFE_CONTACTS) {
             SafeContactsScreen(
                 onBackClick = { navController.popBackStack() },
-                onAddContactClick = { navController.navigate(Routes.Student.ADD_CONTACT) }
+                onAddContactClick = { navController.navigate(Routes.Student.ADD_CONTACT) },
+                onContactSettingsClick = { _ ->
+                    navController.navigate(Routes.Student.CONTACT_SETTINGS)
+                }
             )
         }
 
@@ -323,6 +395,31 @@ fun NavGraphBuilder.studentGraph(navController: NavHostController) {
                 onNavigateBack = { navController.popBackStack() }
             )
         }
+
+        // Module 7: Màn hình bổ sung & Cài đặt hệ thống
+        composable(Routes.Student.PERSONAL_INFO) {
+            PersonalInfoScreen(
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        composable(Routes.Student.CHANGE_PASSWORD) {
+            ChangePasswordScreen(
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        composable(Routes.Student.CONTACT_SETTINGS) {
+            ContactSettingsScreen(
+                onBackClick = { navController.popBackStack() }
+            )
+        }
+
+        composable(Routes.Student.LOCATION_SETTINGS) {
+            LocationSettingsScreen(
+                onBackClick = { navController.popBackStack() }
+            )
+        }
     }
 }
 
@@ -338,6 +435,16 @@ fun NavGraphBuilder.contactGraph(navController: NavHostController) {
             AlertsScreen(
                 onAlertClick = { alertId ->
                     navController.navigate(Routes.Contact.emergencyAlert(alertId))
+                },
+                onLogoutClick = {
+                    navController.navigate(Routes.Auth.LOGIN) {
+                        popUpTo(Routes.Contact.ROOT) { inclusive = true }
+                    }
+                },
+                onBackToLoginClick = {
+                    navController.navigate(Routes.Auth.LOGIN) {
+                        popUpTo(Routes.Contact.ROOT) { inclusive = true }
+                    }
                 }
             )
         }
