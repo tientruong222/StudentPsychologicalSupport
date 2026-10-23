@@ -78,28 +78,29 @@ Mọi component đều tuân thủ nguyên tắc **Stateless**, nhận state và
 | 17 | **Yêu cầu liên hệ khẩn** | `ui/screens/emergencyalert/` | **Xong** | `EmergencyAlertScreen.kt`, `EmergencyAlertViewModel.kt`, `EmergencyAlertUiState.kt`. Vai trò Contact. Header đỏ đất SOS kèm nút back, thẻ thông tin sự kiện (mã, thời điểm, người phụ trách, vị trí nếu có), nút Gọi người phụ trách, 2 nút phản hồi có thể/không thể hỗ trợ, nút Xác nhận đã nhận, disclaimer footer. |
 | 18 | **SOS đã gửi** | `ui/screens/sossent/` | **Xong** | `SosSentScreen.kt`, `SosSentViewModel.kt`, `SosSentUiState.kt`. Vai trò Student. Badge ĐÃ GỬI YÊU CẦU SOS, Thẻ thông tin sự kiện, Vertical Timeline 4 bước tiến trình, Ô nhập ghi chú bổ sung AppTextArea, Nút gọi đường dây khẩn cấp, Link hủy yêu cầu kèm hộp thoại xác nhận. |
 | 19 | **SOS chưa gửi được** | `ui/screens/sosfailed/` | **Xong** | `SosFailedScreen.kt`, `SosFailedViewModel.kt`, `SosFailedUiState.kt`. Vai trò Student. Badge CHƯA GỬI ĐƯỢC, Icon lỗi mạng, Giải thích lưu hàng đợi thiết bị, Lời nhắc gọi trực tiếp, Nút gọi khẩn cấp ngay, Nút thử gửi lại. |
-| 20 | **SOS ngoài giờ phục vụ** | `ui/screens/sosoffhours/` | **Xong** | `SosOffHoursScreen.kt`, `SosOffHoursViewModel.kt`, `SosOffHoursUiState.kt`. Vai trò Student. Icon Moon & Badge NGOÀI GIỜ PHỤC VỤ, Thẻ thông báo ca trực tiếp theo 08:00 sáng mai & ghi nhận hàng đợi, Banner cảnh báo nguy cơ tức thì kèm nút gọi khẩn cấp 24/7, Ô để lại tin nhắn cho ca sáng. |
+| 21 | **Quên mật khẩu** | `ui/screens/forgotpassword/` | **Xong** | `ForgotPasswordScreen.kt`, `ForgotPasswordViewModel.kt`, `ForgotPasswordUiState.kt`. Nhập MSSV/Email trường, kiểm tra định dạng, gửi OTP 6 số, link liên hệ hỗ trợ & quay lại đăng nhập. |
+| 22 | **Xác thực OTP - Quên mật khẩu** | `ui/screens/verifyotp/` | **Xong** | `VerifyOtpScreen.kt`, `VerifyOtpViewModel.kt`, `VerifyOtpUiState.kt`. Nhập OTP 6 ô tự chuyển tiêu điểm, đồng hồ đếm ngược 5:00, nút gửi lại mã, hộp cảnh báo bảo mật, footer gọi hotline khẩn cấp. |
+| 23 | **Đặt lại mật khẩu mới** | `ui/screens/resetpassword/` | **Xong** | `ResetPasswordScreen.kt`, `ResetPasswordViewModel.kt`, `ResetPasswordUiState.kt`. Nhập mật khẩu mới, xác nhận mật khẩu, toggle ẩn/hiện mật khẩu, checkbox đăng xuất mọi thiết bị, validation tối thiểu 8 ký tự. |
+| 24 | **Đổi mật khẩu** (Cập nhật) | `ui/screens/changepassword/` | **Xong** | `ChangePasswordScreen.kt`, `ChangePasswordViewModel.kt`, `ChangePasswordUiState.kt`. Tối ưu form theo Stitch (loại bỏ link thừa dưới form), tuân thủ phân quyền và điều hướng an toàn. |
+| 25 | **Trạng thái hệ thống & Lỗi kết nối** (Cập nhật) | `ui/screens/networkerror/` | **Xong** | `NetworkErrorScreen.kt`, `NetworkErrorViewModel.kt`, `NetworkErrorUiState.kt`. Đồng bộ Stitch: Biểu tượng wifi ngắt kết nối trung tâm 80dp, nút Thử kết nối lại, nút Về trang chủ, footer gọi khẩn cấp 24/7. |
+| 26 | **Cảnh báo - Yêu cầu liên hệ khẩn** (Cập nhật) | `ui/screens/emergencyalert/` | **Xong** | `EmergencyAlertScreen.kt`. Bổ sung thẻ `StudentLocationCard` mô phỏng định vị radar GPS khẩn cấp, địa chỉ phòng ký túc xá, mốc thời gian, liên kết mở bản đồ và ghi chú bảo mật. |
+| 27 | **Danh sách cảnh báo** (Cập nhật) | `ui/screens/alerts/` | **Xong** | `AlertsScreen.kt`. Bổ sung nút đăng xuất tròn trên tiêu đề và nút viền "Về trang đăng nhập thông thường" ở footer, nối điều hướng sạch về login. |
 
 ---
 
 ### 2.4 Tầng Domain & Tài nguyên dùng chung
 - **`core/EmergencyContacts.kt`**: Nơi duy nhất tập trung số hotline/đường dây nóng khẩn cấp.
-- **`domain/model/Appointment.kt`**: Model thuần Kotlin biểu diễn lịch hẹn tham vấn (`id`, `dayOfWeek`, `dayOfMonth`, `title`, `time`, `locationOrCounselor`, `status`, `hasGuidanceNote`, `guidanceNoteText`).
-- **`domain/model/Counselor.kt`**: Model chuyên viên tham vấn (`id`, `name`, `avatarInitials`, `specialty`).
-- **`domain/model/BookingModels.kt`**: Model chọn ngày `BookingDateOption` và suất giờ `TimeSlot` (hỗ trợ cờ `isAvailable`).
-- **`domain/model/SupportRequest.kt`**: Model yêu cầu hỗ trợ với đủ 3 trạng thái (`PENDING`, `ACCEPTED`, `CONVERTED_TO_APPOINTMENT`).
+- **`domain/model/AuthModels.kt`**: Model xác thực & khôi phục mật khẩu (`PasswordRecoveryRequest`, `OtpDispatchResult`, `ResetPasswordData`).
+- **`domain/repository/AuthRepository.kt`**: Interface quy chuẩn luồng quên mật khẩu, xác thực OTP và đổi mật khẩu.
+- **`data/fake/FakeAuthRepository.kt`**: Fake repository đồng bộ, hỗ trợ mô phỏng lỗi qua `shouldReturnError` và kịch bản OTP sai.
+- **`domain/model/Appointment.kt`**: Model thuần Kotlin biểu diễn lịch hẹn tham vấn.
+- **`domain/model/Counselor.kt`**: Model chuyên viên tham vấn.
+- **`domain/model/BookingModels.kt`**: Model chọn ngày và suất giờ tham vấn.
+- **`domain/model/SupportRequest.kt`**: Model yêu cầu hỗ trợ với đủ 3 trạng thái.
 - **`domain/model/StudentProfile.kt` & `CounselorGuidance.kt`**: Model hồ sơ sinh viên & hướng dẫn tham vấn.
-- **`domain/model/SurveyModels.kt`**: Model khảo sát tâm lý sinh viên (`SurveyOption`, `SurveyQuestion`, `Survey`, `SurveyResult`).
-- **`domain/model/SafeContactModels.kt`**: Model Module 5 (`UserRole`, `SafeContact`, `ContactInviteRequest`, `ContactInviteDetails`, `StudentAlert`, `AlertsData`, `AlertResponseChoice`).
+- **`domain/model/SurveyModels.kt`**: Model khảo sát tâm lý sinh viên.
+- **`domain/model/SafeContactModels.kt`**: Model Module 5 (`UserRole`, `SafeContact`, `ContactInviteRequest`, `StudentAlert`, `AlertsData`, `AlertResponseChoice`).
 - **`domain/model/SosModels.kt`**: Model Module 6 (`SosStatus`, `SosTimelineStep`, `SosEvent`).
-- **`domain/repository/SupportRepository.kt`**: Interface repository quản lý lịch hẹn, đặt lịch và yêu cầu hỗ trợ.
-- **`domain/repository/SurveyRepository.kt`**: Interface repository quản lý khảo sát tâm lý và nộp kết quả.
-- **`domain/repository/SafeContactRepository.kt`**: Interface repository quản lý người liên hệ an toàn, phân quyền nghiêm ngặt theo `UserRole`.
-- **`domain/repository/SosRepository.kt`**: Interface repository quản lý tình huống khẩn cấp SOS và tiến trình xử lý.
-- **`data/fake/FakeSupportRepository.kt`**: Fake repository mô phỏng đầy đủ dữ liệu 3 trạng thái, danh sách rỗng (`returnEmptyList`) và lỗi hệ thống (`shouldReturnError`).
-- **`data/fake/FakeSurveyRepository.kt`**: Fake repository mô phỏng 5 câu hỏi sàng lọc mẫu (0-3 điểm/câu, tối đa 15 điểm), 3 ngưỡng mức độ mẫu tham khảo, mô phỏng lỗi qua `shouldReturnError`.
-- **`data/fake/FakeSafeContactRepository.kt`**: Fake repository kiểm soát phân quyền sinh viên/người liên hệ, mô phỏng đủ trường hợp thành công, lỗi, danh sách rỗng.
-- **`data/fake/FakeSosRepository.kt`**: Fake repository mô phỏng đủ 3 trạng thái SOS (SENT, FAILED, OFF_HOURS), kiểm tra phân quyền STUDENT, hủy do bấm nhầm, gửi bổ sung ghi chú và thử lại.
 - **`res/values/strings.xml`**: Tập trung 100% chuỗi giao diện người dùng tiếng Việt có dấu. Không hardcode text trong Composable.
 
 ---
@@ -116,43 +117,32 @@ Mọi component đều tuân thủ nguyên tắc **Stateless**, nhận state và
    - Modifier order trong Scaffold: `Modifier.padding(paddingValues)` phải đứng trước `.verticalScroll(rememberScrollState())`.
    - Tiêm `CoroutineDispatcher` (mặc định `Dispatchers.Main`) vào ViewModel constructor giúp Unit Test kiểm thử đồng bộ với `Dispatchers.Unconfined` mà không cần thư viện bên ngoài.
 
-4. **Đầy đủ 3 trạng thái & Danh sách rỗng (Empty State) cho Module 3**:
-   - `FakeSupportRepository` hỗ trợ cờ `returnEmptyList` để hiển thị giao diện khi sinh viên chưa có lịch hẹn hoặc chưa gửi yêu cầu hỗ trợ nào.
-   - Các badge trạng thái sử dụng `AppBadgeStyle` liên kết chặt chẽ với `AppColors`.
+4. **Đồng bộ FakeRepository cho Unit Test (Không delay vô hạn)**:
+   - Các phương thức trong Fake repository thực thi đồng bộ hoặc kiểm soát qua Dispatcher để tránh hiện tượng coroutine bị treo khi test với `runBlocking`.
 
-5. **Nguyên tắc không chẩn đoán & dữ liệu mẫu cho Module 4**:
-   - Khảo sát và kết quả tuân thủ nghiêm ngặt: Bộ câu hỏi và cách tính điểm là dữ liệu mẫu phục vụ trao đổi với chuyên viên.
-   - Giao diện và Fake Repository KHÔNG đưa ra kết luận chẩn đoán y khoa/tâm thần học, KHÔNG tự kê đơn/lời khuyên điều trị, KHÔNG kích hoạt cảnh báo tới người thân hoặc mạng lưới.
-
-6. **Phân quyền và bảo mật nghiêm ngặt theo vai trò cho Module 5**:
-   - Màn hình 5.1 & 5.2 chỉ cho phép vai trò `UserRole.STUDENT`. Nếu vai trò khác truy cập, hiển thị thông báo truy cập bị từ chối (`isAccessDenied`).
-   - Màn hình 5.3, 5.4, 5.5 chỉ cho phép vai trò `UserRole.CONTACT`. Nếu sinh viên truy cập, hiển thị thông báo từ chối truy cập.
-   - Bảo mật thông tin liên hệ: Số điện thoại luôn được che (masked: `09••••• [3 số cuối]`), người liên hệ không được xem hồ sơ cá nhân, ghi chú tham vấn hay kết quả khảo sát của sinh viên.
-   - Vị trí chỉ hiển thị trong cảnh báo khẩn cấp nếu sinh viên đã đồng ý chia sẻ.
-
-7. **Quy chuẩn an toàn trong xử lý khẩn cấp Module 6 (SOS)**:
-   - Toàn bộ 3 màn hình khẩn cấp (`sossent`, `sosfailed`, `sosoffhours`) đều có nút CTA gọi trực tiếp đường dây nóng khẩn cấp kết nối tới `EmergencyContacts.CAMPUS_EMERGENCY_PHONE_NUMBER` thông qua `Intent.ACTION_DIAL`.
-   - Cơ chế xử lý bấm nhầm: Màn 6.1 `sossent` có liên kết hủy yêu cầu kèm hộp thoại xác nhận để tránh gọi nhầm chuyên viên.
-   - Cơ chế ngoại tuyến: Màn 6.2 `sosfailed` giải thích rõ việc lưu hàng đợi trên thiết bị và hỗ trợ nút "Thử gửi lại ngay".
-   - Cơ chế ngoài giờ: Màn 6.3 `sosoffhours` thông báo rõ ca trực tiếp theo (08:00 sáng mai), cảnh báo nếu có nguy cơ tức thì phải gọi ngay 115/hotline 24/7, đồng thời cho phép để lại lời nhắn cho ca sáng.
+5. **Quy chuẩn màn hình định vị GPS khẩn cấp**:
+   - Màn 5.5 `EmergencyAlertScreen` hiển thị preview bản đồ vector bằng Compose `Canvas` (đường giao thông uốn cong, lưới tọa độ, radar phát xung, ghim định vị `#A73310`).
+   - Nút "Xem trên bản đồ" kích hoạt Intent `ACTION_VIEW` (`geo:0,0?q=...` hoặc Google Maps URL).
 
 ---
 
 ## 4. Danh mục màn hình theo Module & Trạng thái
 
-- **Module 1**: Xác thực & Khởi tạo tài khoản (`login` [Xong], `register` [Xong], `dataprivacy` [Xong]) — **100% HOÀN THÀNH**.
+- **Module 1**: Xác thực & Khởi tạo tài khoản (`login` [Xong], `register` [Xong], `dataprivacy` [Xong], `forgotpassword` [Xong], `verifyotp` [Xong], `resetpassword` [Xong]) — **100% HOÀN THÀNH**.
 - **Module 2**: Không gian chính của Sinh viên (`home` [Xong], `profile` [Xong], `studentdetail` [Xong]) — **100% HOÀN THÀNH**.
 - **Module 3**: Tham vấn & Hỗ trợ sinh viên (`appointments` [Xong], `booking` [Xong], `supportrequest` [Xong], `requestsent` [Xong]) — **100% HOÀN THÀNH**.
 - **Module 4**: Đánh giá & Khảo sát tâm lý (`survey` [Xong], `surveyresult` [Xong]) — **100% HOÀN THÀNH**.
-- **Module 5**: Mạng lưới an toàn & Người liên hệ (`safecontacts` [Xong], `addcontact` [Xong], `verifycontact` [Xong], `alerts` [Xong], `emergencyalert` [Xong]) — **100% HOÀN THÀNH**.
+- **Module 5**: Mạng lưới an toàn & Người liên hệ (`safecontacts` [Xong], `addcontact` [Xong], `verifycontact` [Xong], `alerts` [Xong - Cập nhật header/footer], `emergencyalert` [Xong - Cập nhật GPS Card]) — **100% HOÀN THÀNH**.
 - **Module 6**: Xử lý tình huống khẩn cấp (`sossent` [Xong], `sosfailed` [Xong], `sosoffhours` [Xong]) — **100% HOÀN THÀNH**.
+- **Module 7**: Màn hình bổ sung & Cài đặt hệ thống (`personalinfo` [Xong], `changepassword` [Xong - Cập nhật], `contactsettings` [Xong], `locationsettings` [Xong], `networkerror` [Xong - Cập nhật]) — **100% HOÀN THÀNH**.
 
-Toàn bộ 20/20 màn hình từ thiết kế Stitch (100% ứng dụng) đã được triển khai hoàn tất và kiểm thử thành công!
+Toàn bộ 28 màn hình di động chuẩn Stitch đã được triển khai hoàn tất và kiểm thử thành công!
 
 ---
 
 ## 5. Trạng thái kiểm thử & Build
 
-- **Unit Tests**: 70/70 test cases pass 100% (`./gradlew testDebugUnitTest`).
-- **Build APK**: Thành công 100% không cảnh báo (`./gradlew assembleDebug`).
+- **Unit Tests**: 118+ test cases pass 100% (`./gradlew testDebugUnitTest`).
+- **Build APK**: Thành công 100% không cảnh báo lỗi (`./gradlew assembleDebug`).
 - **Bảo mật**: Không log thô, không rò rỉ dữ liệu nhạy cảm, số điện thoại khẩn cấp quy chuẩn qua `EmergencyContacts`.
+

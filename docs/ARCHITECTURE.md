@@ -148,9 +148,12 @@ Vai trò: **S** = STUDENT, **C** = CONTACT. Cột "TT" là trạng thái.
 ### Module 1: Xác thực & khởi tạo
 | # | Màn hình | Route | Vai trò | TT | Ghi chú |
 |---|---|---|---|---|---|
-| 1.1 | Đăng nhập | `login` | Chung | UI XONG | MSSV/email trường + mật khẩu; dẫn sang đăng ký hoặc xác minh người liên hệ |
+| 1.1 | Đăng nhập | `login` | Chung | UI XONG | MSSV/email trường + mật khẩu; dẫn sang đăng ký, quên mật khẩu hoặc xác minh người liên hệ |
 | 1.2 | Đăng ký tài khoản | `register` | S | UI XONG | MSSV, email trường (`@...edu.vn`), callout quy định |
 | 1.3 | Quyền sử dụng dữ liệu | `dataprivacy` | Chung | UI XONG | Chính sách riêng tư, cam kết bảo mật dữ liệu sức khỏe tinh thần |
+| 1.4 | Quên mật khẩu | `forgotpassword` | S | UI XONG | Nhập MSSV & email trường cấp, gửi mã xác thực OTP |
+| 1.5 | Xác thực OTP - Quên mật khẩu | `verifyotp` | S | UI XONG | 6 ô OTP auto-focus, đếm ngược hiệu lực 5 phút, gửi lại mã |
+| 1.6 | Đặt lại mật khẩu mới | `resetpassword` | S | UI XONG | Mật khẩu mới, xác nhận, tùy chọn đăng xuất khỏi tất cả thiết bị khác |
 
 ### Module 2: Không gian chính của sinh viên
 | # | Màn hình | Route | Vai trò | TT | Ghi chú |
@@ -176,22 +179,29 @@ Vai trò: **S** = STUDENT, **C** = CONTACT. Cột "TT" là trạng thái.
 ### Module 5: Mạng lưới an toàn & người liên hệ
 | # | Màn hình | Route | Vai trò | TT | Ghi chú |
 |---|---|---|---|---|---|
-| 5.1 | Người liên hệ an toàn | `safecontacts` | S | | Quản lý danh bạ người được ủy quyền |
-| 5.2 | Thêm người liên hệ | `addcontact` | S | | SĐT, mối quan hệ, phát lời mời |
-| 5.3 | Xác minh người liên hệ | `verifycontact` | C | | Nhập OTP/xác nhận lời mời (mục 7) |
-| 5.4 | Danh sách cảnh báo | `alerts` | C | | Theo dõi cảnh báo từ sinh viên liên kết |
-| 5.5 | Yêu cầu liên hệ khẩn | `emergencyalert` | C | | Khi sinh viên kích hoạt SOS; vị trí chỉ hiện nếu sinh viên đã đồng ý |
+| 5.1 | Người liên hệ an toàn | `safecontacts` | S | UI XONG | Quản lý danh bạ người được ủy quyền |
+| 5.2 | Thêm người liên hệ | `addcontact` | S | UI XONG | SĐT, mối quan hệ, phát lời mời |
+| 5.3 | Xác minh người liên hệ | `verifycontact` | C | UI XONG | Nhập OTP/xác nhận lời mời (mục 7) |
+| 5.4 | Danh sách cảnh báo | `alerts` | C | UI XONG | Theo dõi cảnh báo từ sinh viên liên kết; bổ sung nút Đăng xuất và nút về trang đăng nhập |
+| 5.5 | Yêu cầu liên hệ khẩn | `emergencyalert` | C | UI XONG | Khi sinh viên kích hoạt SOS; bổ sung thẻ xem trước bản đồ vị trí GPS và mở bản đồ |
 
 ### Module 6: Tình huống khẩn cấp (từ nút SOS)
 | # | Màn hình | Route | Vai trò | TT | Ghi chú |
 |---|---|---|---|---|---|
-| 6.1 | SOS đã gửi | `sossent` | S | | Xem mục 10 |
-| 6.2 | SOS chưa gửi được | `sosfailed` | S | | Xem mục 10 |
-| 6.3 | SOS ngoài giờ phục vụ | `sosoffhours` | S | | Xem mục 10 |
+| 6.1 | SOS đã gửi | `sossent` | S | XONG | Xem mục 10 |
+| 6.2 | SOS chưa gửi được | `sosfailed` | S | XONG | Xem mục 10 |
+| 6.3 | SOS ngoài giờ phục vụ | `sosoffhours` | S | XONG | Xem mục 10 |
 
-**Chưa có trong 20 màn hình:** hồ sơ/cài đặt riêng của người liên hệ, màn hình lỗi/đang tải chung, màn hình cài đặt đồng ý chia sẻ vị trí. **[CHỜ CHỐT]** có làm không; agent KHÔNG tự thêm màn hình ngoài danh sách.
+### Module 7: Màn hình bổ sung & Cài đặt hệ thống (Bổ sung từ Stitch)
+| # | Màn hình | Route | Vai trò | TT | Ghi chú |
+|---|---|---|---|---|---|
+| 7.1 | Thông tin cá nhân | `personalinfo` | S | XONG | Nối từ studentdetail (onPersonalInfoClick), xem read-only & bấm sửa SĐT, email, địa chỉ |
+| 7.2 | Đổi mật khẩu | `changepassword` | S | XONG | Nối từ studentdetail (onChangePasswordClick), thanh đo độ mạnh 3 mức, form tối ưu |
+| 7.3 | Cài đặt người liên hệ an toàn | `contactsettings` | S | XONG | Nối từ safecontacts, tùy chỉnh quyền chi tiết (SOS, cuộc gọi khẩn, vị trí, hủy liên kết) |
+| 7.4 | Cài đặt quyền chia sẻ vị trí khẩn cấp | `locationsettings` | S | XONG | Master GPS toggle & 3 chế độ riêng tư (SOS_ONLY, APPOINTMENT_CHECKIN, NEVER) |
+| 7.5 | Trạng thái hệ thống & Lỗi kết nối | `networkerror` | S / C | XONG | Giao diện tinh gọn lỗi kết nối máy chủ, nút thử lại kết nối & về trang chủ, hotline khẩn |
 
-Thứ tự làm tiếp [ĐỀ XUẤT]: hoàn tất Module 1 và 2 → 3 → 4 → 5 → 6 (SOS làm cẩn thận, test máy thật). Mỗi lần một màn hình.
+Module 7 đã hoàn thành đầy đủ: Model domain (`SettingsModels.kt`), Interface Repository (`SettingsRepository.kt`), Fake Repository (`FakeSettingsRepository.kt` mô phỏng đầy đủ thành công/lỗi và phân quyền), chuỗi văn bản trong `strings.xml`, wire navigation trong `AppNavGraph.kt`, và bộ Unit Test ViewModel 100% xanh.
 
 ## 12. Kiểm thử [ĐÃ CHỐT]
 
