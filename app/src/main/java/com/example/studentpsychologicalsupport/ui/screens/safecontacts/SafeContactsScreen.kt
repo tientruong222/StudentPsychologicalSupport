@@ -2,6 +2,7 @@ package com.example.studentpsychologicalsupport.ui.screens.safecontacts
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -82,7 +83,8 @@ fun SafeContactsScreen(
     modifier: Modifier = Modifier,
     viewModel: SafeContactsViewModel = viewModel(),
     onBackClick: () -> Unit = {},
-    onAddContactClick: () -> Unit = {}
+    onAddContactClick: () -> Unit = {},
+    onContactSettingsClick: (String) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -91,6 +93,7 @@ fun SafeContactsScreen(
         uiState = uiState,
         onBackClick = onBackClick,
         onAddContactClick = onAddContactClick,
+        onContactSettingsClick = onContactSettingsClick,
         onToggleSosPermission = { id, allow -> viewModel.toggleSosPermission(id, allow) },
         onResendInvite = { id -> viewModel.resendInvite(id) }
     )
@@ -102,6 +105,7 @@ fun SafeContactsContent(
     modifier: Modifier = Modifier,
     onBackClick: () -> Unit = {},
     onAddContactClick: () -> Unit = {},
+    onContactSettingsClick: (String) -> Unit = {},
     onToggleSosPermission: (String, Boolean) -> Unit = { _, _ -> },
     onResendInvite: (String) -> Unit = {}
 ) {
@@ -197,7 +201,8 @@ fun SafeContactsContent(
                             SafeContactCard(
                                 contact = contact,
                                 onToggleSos = { allow -> onToggleSosPermission(contact.id, allow) },
-                                onResend = { onResendInvite(contact.id) }
+                                onResend = { onResendInvite(contact.id) },
+                                onClick = { onContactSettingsClick(contact.id) }
                             )
                             Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
                         }
@@ -249,7 +254,8 @@ fun SafeContactsContent(
 private fun SafeContactCard(
     contact: SafeContact,
     onToggleSos: (Boolean) -> Unit,
-    onResend: () -> Unit
+    onResend: () -> Unit,
+    onClick: (() -> Unit)? = null
 ) {
     Box(
         modifier = Modifier
@@ -257,6 +263,13 @@ private fun SafeContactCard(
             .clip(RoundedCornerShape(16.dp))
             .background(Color.White)
             .border(1.dp, CardBorder, RoundedCornerShape(16.dp))
+            .then(
+                if (onClick != null) {
+                    Modifier.clickable(onClick = onClick)
+                } else {
+                    Modifier
+                }
+            )
             .padding(MaterialTheme.spacing.medium)
     ) {
         Column {

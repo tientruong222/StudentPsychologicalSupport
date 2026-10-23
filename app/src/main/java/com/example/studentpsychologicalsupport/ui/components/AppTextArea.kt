@@ -36,7 +36,8 @@ fun AppTextArea(
     placeholder: String? = null,
     minLines: Int = 3,
     maxLines: Int = 6,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    readOnly: Boolean = false
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
@@ -51,6 +52,7 @@ fun AppTextArea(
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
+            readOnly = readOnly,
             placeholder = placeholder?.let {
                 {
                     Text(

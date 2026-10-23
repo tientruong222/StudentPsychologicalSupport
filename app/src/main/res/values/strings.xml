@@ -31,6 +31,47 @@
     <string name="register_confirm_password_placeholder">Nhập lại mật khẩu</string>
     <string name="register_callout_warning">Nếu mã sinh viên không khớp email trường, tài khoản sẽ không được tạo. Liên hệ đơn vị tham vấn để được hỗ trợ.</string>
     <string name="register_button">Tạo tài khoản</string>
+
+    <!-- 1.4: Forgot Password Screen Strings -->
+    <string name="forgot_password_title">Quên mật khẩu</string>
+    <string name="forgot_password_subtitle">Nhập mã số sinh viên hoặc email trường cấp để nhận mã xác thực.</string>
+    <string name="forgot_password_student_id_label">Mã sinh viên</string>
+    <string name="forgot_password_student_id_placeholder">[MSSV]</string>
+    <string name="forgot_password_email_label">Email trường</string>
+    <string name="forgot_password_email_placeholder">[MSSV]@[trường].edu.vn</string>
+    <string name="forgot_password_callout">Mã xác thực sẽ được gửi đến email trường cấp. Vui lòng kiểm tra hộp thư.</string>
+    <string name="forgot_password_submit_btn">Gửi mã xác thực</string>
+    <string name="forgot_password_submitting_btn">Đang gửi mã...</string>
+    <string name="forgot_password_resend_btn">Gửi lại mã OTP</string>
+    <string name="forgot_password_back_to_login">Quay lại đăng nhập</string>
+    <string name="forgot_password_success_banner_title">Mã xác thực đã được gửi!</string>
+    <string name="forgot_password_success_banner_desc">Vui lòng kiểm tra hộp thư đến hoặc mục thư rác (Spam) trong email trường cấp.</string>
+    <string name="forgot_password_error_empty">Vui lòng nhập đầy đủ mã sinh viên và email trường.</string>
+
+    <!-- 1.5: Verify OTP Screen Strings -->
+    <string name="verify_otp_title">Nhập mã xác thực</string>
+    <string name="verify_otp_subtitle">Mã xác thực gồm 6 chữ số đã được gửi đến email trường của bạn:</string>
+    <string name="verify_otp_valid_duration">Mã có hiệu lực trong</string>
+    <string name="verify_otp_resend_action">Gửi lại mã</string>
+    <string name="verify_otp_warning_callout">Tuyệt đối không chia sẻ mã xác thực này cho bất kỳ ai, kể cả cán bộ hỗ trợ hay nhân viên nhà trường.</string>
+    <string name="verify_otp_submit_btn">Xác nhận OTP</string>
+    <string name="verify_otp_error_invalid">Mã xác thực không chính xác hoặc đã hết hạn.</string>
+    <string name="verify_otp_resend_success">Đã gửi lại mã OTP mới đến email trường.</string>
+
+    <!-- 1.6: Reset Password Screen Strings -->
+    <string name="reset_password_title">Đặt lại mật khẩu mới</string>
+    <string name="reset_password_subtitle">Mật khẩu mới của bạn phải khác với các mật khẩu đã sử dụng gần đây để bảo vệ tài khoản.</string>
+    <string name="reset_password_new_label">Mật khẩu mới</string>
+    <string name="reset_password_new_placeholder">Nhập mật khẩu mới (tối thiểu 8 ký tự)</string>
+    <string name="reset_password_confirm_label">Xác nhận mật khẩu mới</string>
+    <string name="reset_password_confirm_placeholder">Nhập lại mật khẩu mới</string>
+    <string name="reset_password_logout_all_devices">Đăng xuất khỏi tất cả thiết bị khác</string>
+    <string name="reset_password_logout_all_devices_desc">Khuyến nghị bật để đảm bảo các phiên mở trên máy công cộng được đóng an toàn.</string>
+    <string name="reset_password_submit_btn">Lưu mật khẩu mới</string>
+    <string name="reset_password_submitting_btn">Đang cập nhật...</string>
+    <string name="reset_password_cancel">Hủy và quay lại đăng nhập</string>
+    <string name="reset_password_success">Đổi mật khẩu thành công! Bạn có thể đăng nhập lại an toàn.</string>
+    <string name="reset_password_error_mismatch">Mật khẩu xác nhận chưa khớp, bạn vui lòng kiểm tra lại nhé.</string>
     
     <!-- Home Screen Strings -->
     <string name="home_greeting_label">Hỗ trợ tâm lý sinh viên</string>
@@ -268,6 +309,12 @@
     <string name="emergency_alert_counselor_label">Người phụ trách</string>
     <string name="emergency_alert_location_label">Vị trí</string>
     <string name="emergency_alert_location_not_shared">Không chia sẻ</string>
+    <string name="emergency_alert_location_card_title">Vị trí ghi nhận của sinh viên</string>
+    <string name="emergency_alert_location_gps_badge">GPS khẩn cấp</string>
+    <string name="emergency_alert_location_default_campus">ĐHQG-HCM</string>
+    <string name="emergency_alert_location_time_prefix">Định vị lúc: %s</string>
+    <string name="emergency_alert_location_view_map">Xem trên bản đồ</string>
+    <string name="emergency_alert_location_privacy_note">Vị trí chỉ được chia sẻ một lần khi sinh viên kích hoạt SOS theo quyền đã cấp trong Cài đặt.</string>
     <string name="emergency_alert_btn_call">Gọi người phụ trách</string>
     <string name="emergency_alert_question">Bạn có thể hỗ trợ không?</string>
     <string name="emergency_alert_btn_can_support">Có thể hỗ trợ</string>
@@ -275,6 +322,8 @@
     <string name="emergency_alert_btn_confirm_received">Xác nhận đã nhận</string>
     <string name="emergency_alert_footer_disclaimer">Bạn chỉ thấy thông tin tối thiểu theo phạm vi sinh viên đã cho phép. Nội dung tham vấn không được chia sẻ.</string>
     <string name="emergency_alert_response_recorded">Đã ghi nhận phản hồi của bạn.</string>
+    <string name="alerts_back_to_login">Về trang đăng nhập thông thường</string>
+    <string name="alerts_logout_cd">Đăng xuất hoặc về trang đăng nhập</string>
     <string name="module5_access_denied">Bạn không có quyền truy cập chức năng này theo vai trò hiện tại.</string>
 
     <!-- Module 6: SOS Emergency Screens -->
@@ -323,6 +372,100 @@
     <string name="sos_off_hours_btn_send_note">Gửi lời nhắn cho ca trực</string>
     <string name="sos_off_hours_note_saved">Đã lưu lời nhắn cho ca trực tiếp theo.</string>
     <string name="module6_access_denied">Chỉ sinh viên mới có quyền sử dụng tính năng SOS khẩn cấp.</string>
+
+    <!-- Module 7: Additional Screens & System Settings Strings -->
+    <!-- 7.1: Personal Info Screen -->
+    <string name="personal_info_title">Thông tin cá nhân</string>
+    <string name="personal_info_section_id">Định danh sinh viên</string>
+    <string name="personal_info_sso_badge">SSO Đồng bộ</string>
+    <string name="personal_info_mssv_label">Mã số sinh viên</string>
+    <string name="personal_info_email_label">Email trường cấp</string>
+    <string name="personal_info_name_label">Họ và tên khai sinh</string>
+    <string name="personal_info_dob_label">Ngày sinh</string>
+    <string name="personal_info_gender_label">Giới tính</string>
+    <string name="personal_info_section_contact">Thông tin liên lạc</string>
+    <string name="personal_info_phone_label">Số điện thoại di động</string>
+    <string name="personal_info_change_phone_btn">Chỉnh sửa</string>
+    <string name="personal_info_phone_dialog_title">Thay đổi số điện thoại</string>
+    <string name="personal_info_phone_dialog_desc">Nhập số điện thoại liên lạc mới của bạn:</string>
+    <string name="personal_info_phone_update_success">Đã cập nhật thông tin cá nhân thành công.</string>
+    <string name="personal_info_phone_error">Vui lòng nhập số điện thoại hợp lệ (tối thiểu 9 số).</string>
+    <string name="personal_info_status_active">Đang hoạt động</string>
+    <string name="personal_info_personal_email_label">Email cá nhân (nhận tin khẩn cấp)</string>
+    <string name="personal_info_address_label">Địa chỉ nơi cư trú hiện tại</string>
+    <string name="personal_info_privacy_title">Cam kết bảo mật thông tin</string>
+    <string name="personal_info_privacy_desc">Thông tin học vụ được đồng bộ tự động từ cổng quản lý đào tạo. Chỉ số điện thoại liên lạc được dùng để chuyên viên tâm lý hỗ trợ khi bạn gửi yêu cầu.</string>
+    <string name="personal_info_btn_save">Lưu thay đổi</string>
+    <string name="personal_info_btn_edit">Chỉnh sửa thông tin liên lạc</string>
+    <string name="personal_info_btn_cancel">Hủy</string>
+
+    <!-- 7.2: Change Password Screen -->
+    <string name="change_pass_title">Đổi mật khẩu</string>
+    <string name="change_pass_guidance">Mật khẩu mới cần có tối thiểu 8 ký tự, nên bao gồm chữ hoa, chữ thường và số để tăng tính bảo mật.</string>
+    <string name="change_pass_current_label">Mật khẩu hiện tại</string>
+    <string name="change_pass_current_placeholder">Nhập mật khẩu đang dùng</string>
+    <string name="change_pass_forgot">Quên mật khẩu?</string>
+    <string name="change_pass_new_label">Mật khẩu mới</string>
+    <string name="change_pass_new_placeholder">Tối thiểu 8 ký tự</string>
+    <string name="change_pass_confirm_label">Nhập lại mật khẩu mới</string>
+    <string name="change_pass_confirm_placeholder">Xác nhận mật khẩu mới</string>
+    <string name="change_pass_callout">Sau khi đổi mật khẩu thành công, bạn sẽ cần đăng nhập lại trên các thiết bị khác để tiếp tục sử dụng.</string>
+    <string name="change_pass_submit_btn">Cập nhật mật khẩu</string>
+    <string name="change_pass_success">Đổi mật khẩu thành công!</string>
+    <string name="change_pass_error_empty">Vui lòng nhập mật khẩu hiện tại.</string>
+    <string name="change_pass_error_short">Mật khẩu mới cần tối thiểu 8 ký tự.</string>
+    <string name="change_pass_error_mismatch">Mật khẩu xác nhận không khớp.</string>
+
+    <!-- 7.3: Contact Settings Screen -->
+    <string name="contact_settings_title">Cài đặt người liên hệ</string>
+    <string name="contact_settings_subtitle">Tối đa 2 người. Họ chỉ nhận cảnh báo khi bạn cho phép và luôn tuân thủ bảo mật y tế.</string>
+    <string name="contact_settings_section_dispatch">Cài đặt thông báo &amp; điều phối</string>
+    <string name="contact_settings_counselor_call">Cuộc gọi hỗ trợ khẩn từ chuyên viên</string>
+    <string name="contact_settings_counselor_call_desc">Chuyên viên được phép liên hệ trực tiếp số này khi cần trợ giúp y tế khẩn cấp.</string>
+    <string name="contact_settings_location_view">Xem vị trí sự cố khẩn cấp</string>
+    <string name="contact_settings_location_view_desc">Chia sẻ tọa độ GPS thời gian thực khi kích hoạt nút SOS khẩn cấp.</string>
+    <string name="contact_settings_save_btn">Lưu thay đổi cài đặt</string>
+    <string name="contact_settings_unlink_btn">Hủy liên kết vai trò Người liên hệ</string>
+    <string name="contact_settings_unlink_dialog_title">Hủy liên kết người liên hệ?</string>
+    <string name="contact_settings_unlink_dialog_desc">Người này sẽ không còn nhận được các cảnh báo khẩn cấp từ bạn nữa.</string>
+    <string name="contact_settings_save_success">Đã lưu thay đổi cài đặt người liên hệ.</string>
+    <string name="contact_settings_unlink_success">Đã hủy liên kết vai trò Người liên hệ.</string>
+
+    <!-- 7.4: Location Settings Screen -->
+    <string name="location_settings_title">Quyền chia sẻ vị trí</string>
+    <string name="location_settings_headline">Bảo mật và Chia sẻ Vị trí Khẩn cấp</string>
+    <string name="location_settings_desc">Vị trí của bạn chỉ được tự động chia sẻ khi bạn kích hoạt nút SOS khẩn cấp hoặc khi hệ thống phát hiện tín hiệu nguy cấp cần hỗ trợ. Dữ liệu được mã hóa và không bao giờ bị theo dõi trong sinh hoạt bình thường.</string>
+    <string name="location_settings_master_label">Kích hoạt định vị GPS khi bấm SOS</string>
+    <string name="location_settings_master_desc">Tự động gửi tọa độ khi kích hoạt gọi cứu trợ</string>
+    <string name="location_settings_section_privacy">Tùy chọn quyền riêng tư &amp; minh bạch</string>
+    <string name="location_settings_opt_sos">Chỉ chia sẻ khi kích hoạt nút SOS</string>
+    <string name="location_settings_opt_sos_tag">Khuyên dùng</string>
+    <string name="location_settings_opt_sos_desc">Tọa độ chỉ được ghi nhận một lần duy nhất tại thời điểm nhấn SOS. Không bao giờ theo dõi nền.</string>
+    <string name="location_settings_opt_appointment">Chia sẻ khi có phiên tham vấn trực tiếp</string>
+    <string name="location_settings_opt_appointment_desc">Tự động hiển thị vị trí phòng tham vấn khi bạn đến gần cơ sở tư vấn.</string>
+    <string name="location_settings_opt_never">Không bao giờ chia sẻ vị trí</string>
+    <string name="location_settings_opt_never_desc">Chuyên viên chỉ liên lạc qua số điện thoại hoặc địa chỉ sinh viên đã xác nhận.</string>
+    <string name="location_settings_callout">Bạn có thể thay đổi hoặc tắt quyền này bất cứ lúc nào trong mục Cài đặt cá nhân. SOS luôn sẵn sàng.</string>
+    <string name="location_settings_btn_confirm">Xác nhận và tiếp tục</string>
+    <string name="location_settings_btn_os">Mở Cài đặt hệ điều hành máy</string>
+    <string name="location_settings_save_success">Đã cập nhật bảo mật GPS thành công.</string>
+
+    <!-- 7.5: Network Error Screen -->
+    <string name="network_error_title">Lỗi kết nối máy chủ</string>
+    <string name="network_error_headline">Chưa kết nối được máy chủ</string>
+    <string name="network_error_desc">Thiết bị đang mất kết nối nên chưa gửi dữ liệu đến máy chủ. Dữ liệu ghi chép gần nhất vẫn được lưu an toàn trên máy.</string>
+    <string name="network_error_checking">Đang kiểm tra kết nối định kỳ</string>
+    <string name="network_error_latency_format">Độ trễ: %dms</string>
+    <string name="network_error_retry_counter_format">Thử lại sau %ds</string>
+    <string name="network_error_section_services">Chi tiết tình trạng dịch vụ</string>
+    <string name="network_error_auto_badge">Tự động</string>
+    <string name="network_error_btn_retry_now">Thử kết nối lại ngay</string>
+    <string name="network_error_btn_home">Về trang chủ</string>
+    <string name="network_error_offline_note">Ghi chú &amp; phiên tư vấn được lưu trữ an toàn trên máy</string>
+    <string name="network_error_emergency_title">Cần trợ giúp khẩn cấp? Đừng chờ kết nối.</string>
+    <string name="network_error_emergency_desc">Nếu bạn đang cảm thấy khủng hoảng hoặc chịu áp lực lớn, hãy kết nối trực tiếp với đường dây hỗ trợ 24/7 của nhà trường.</string>
+    <string name="network_error_emergency_call_btn">Gọi khẩn cấp: %s</string>
+    <string name="module7_access_denied">Chỉ sinh viên mới có quyền truy cập chức năng này.</string>
 
     <!-- Accessibility and common helper strings -->
     <string name="brand_logo_desc">Biểu trưng Hỗ trợ tâm lý sinh viên</string>
