@@ -1,0 +1,368 @@
+package com.example.studentpsychologicalsupport.ui.screens.alerts
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.studentpsychologicalsupport.R
+import com.example.studentpsychologicalsupport.domain.model.StudentAlert
+import com.example.studentpsychologicalsupport.ui.components.AppBadge
+import com.example.studentpsychologicalsupport.ui.components.AppBadgeStyle
+import com.example.studentpsychologicalsupport.ui.components.NoticeCallout
+import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
+import com.example.studentpsychologicalsupport.ui.theme.spacing
+
+/**
+ * Màn hình Danh sách cảnh báo dành cho Người liên hệ an toàn (Screen 5.4).
+ * Vai trò: [UserRole.CONTACT].
+ */
+@Composable
+fun AlertsScreen(
+    modifier: Modifier = Modifier,
+    viewModel: AlertsViewModel = viewModel(),
+    onAlertClick: (String) -> Unit = {}
+) {
+    val uiState by viewModel.uiState.collectAsState()
+
+    AlertsContent(
+        modifier = modifier,
+        uiState = uiState,
+        onAlertClick = onAlertClick
+    )
+}
+
+@Composable
+fun AlertsContent(
+    uiState: AlertsUiState,
+    modifier: Modifier = Modifier,
+    onAlertClick: (String) -> Unit = {}
+) {
+    Scaffold(
+        modifier = modifier.fillMaxSize(),
+        containerColor = MaterialTheme.colorScheme.background
+    ) { paddingValues ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+        ) {
+            if (uiState.isLoading && uiState.studentName.isEmpty()) {
+                CircularProgressIndicator(
+                    modifier = Modifier.align(Alignment.Center),
+                    color = MaterialTheme.colorScheme.primary
+                )
+            } else if (uiState.isAccessDenied) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(MaterialTheme.spacing.medium),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    NoticeCallout(text = stringResource(R.string.module5_access_denied))
+                }
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = MaterialTheme.spacing.medium, vertical = MaterialTheme.spacing.large)
+                ) {
+                    // Header
+                    Text(
+                        text = stringResource(R.string.alerts_title),
+                        style = MaterialTheme.typography.headlineMedium.copy(
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 26.sp
+                        ),
+                        color = Color(0xFF111827)
+                    )
+
+                    Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
+
+                    if (uiState.errorMessage != null) {
+                        NoticeCallout(text = uiState.errorMessage)
+                        Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
+                    }
+
+                    // Student & Role Info Card
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(Color.White)
+                            .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(18.dp))
+                            .padding(horizontal = 16.dp, vertical = 6.dp)
+                    ) {
+                        Column {
+                            InfoRow(
+                                label = stringResource(R.string.alerts_label_student),
+                                value = uiState.studentName
+                            )
+                            HorizontalDivider(color = Color(0xFFEEF2F6))
+                            InfoRow(
+                                label = stringResource(R.string.alerts_label_role),
+                                value = uiState.roleTitle
+                            )
+                            HorizontalDivider(color = Color(0xFFEEF2F6))
+                            InfoRow(
+                                label = stringResource(R.string.alerts_label_permission),
+                                value = uiState.permissionStatus
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(MaterialTheme.spacing.large))
+
+                    // Section: Cảnh báo đang mở
+                    Text(
+                        text = stringResource(R.string.alerts_section_active),
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = Color(0xFF111827)
+                    )
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    if (uiState.activeAlerts.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.alerts_empty_active),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        uiState.activeAlerts.forEach { alert ->
+                            ActiveAlertCard(
+                                alert = alert,
+                                onRespondClick = { onAlertClick(alert.id) }
+                            )
+                            Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
+
+                    // Section: Trước đây
+                    Text(
+                        text = stringResource(R.string.alerts_section_past),
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                        color = Color(0xFF111827)
+                    )
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    if (uiState.pastAlerts.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.alerts_empty_past),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        uiState.pastAlerts.forEach { alert ->
+                            PastAlertCard(alert = alert)
+                            Spacer(modifier = Modifier.height(10.dp))
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(MaterialTheme.spacing.extraLarge))
+
+                    // Footer Note
+                    Text(
+                        text = stringResource(R.string.alerts_footer_note),
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            fontSize = 12.sp,
+                            lineHeight = 16.sp
+                        ),
+                        color = Color(0xFF64748B)
+                    )
+
+                    Spacer(modifier = Modifier.height(MaterialTheme.spacing.large))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun InfoRow(label: String, value: String) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 12.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.bodyMedium,
+            color = Color(0xFF526071)
+        )
+        Text(
+            text = value,
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+            color = Color(0xFF0F172A)
+        )
+    }
+}
+
+@Composable
+private fun ActiveAlertCard(
+    alert: StudentAlert,
+    onRespondClick: () -> Unit
+) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color.White)
+            .border(1.5.dp, Color(0xFFB83A14), RoundedCornerShape(18.dp))
+            .padding(MaterialTheme.spacing.medium)
+    ) {
+        Column {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.Top
+            ) {
+                Text(
+                    text = stringResource(R.string.alerts_item_title),
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 15.sp
+                    ),
+                    color = Color(0xFF9E2B08)
+                )
+
+                AppBadge(
+                    text = alert.statusText,
+                    style = AppBadgeStyle.Danger
+                )
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
+
+            Text(
+                text = "${alert.eventCode} · ${alert.timestamp}",
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
+                color = Color(0xFF5F6D7E)
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Text(
+                text = stringResource(R.string.alerts_action_respond),
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 13.5.sp
+                ),
+                color = Color(0xFF0D59B8),
+                modifier = Modifier.clickable { onRespondClick() }
+            )
+        }
+    }
+}
+
+@Composable
+private fun PastAlertCard(alert: StudentAlert) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color.White)
+            .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(18.dp))
+            .padding(MaterialTheme.spacing.medium)
+    ) {
+        Column {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = alert.eventCode,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    color = Color(0xFF111827)
+                )
+
+                AppBadge(
+                    text = alert.statusText,
+                    style = if (alert.statusText.contains("bấm nhầm", ignoreCase = true)) {
+                        AppBadgeStyle.Info
+                    } else {
+                        AppBadgeStyle.Neutral
+                    }
+                )
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = alert.timestamp,
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                color = Color(0xFF64748B)
+            )
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+private fun AlertsScreenPreview() {
+    StudentPsychologicalSupportTheme {
+        AlertsContent(
+            uiState = AlertsUiState(
+                studentName = "Nguyễn Văn A",
+                roleTitle = "Liên hệ chính",
+                permissionStatus = "Đang hiệu lực",
+                activeAlerts = listOf(
+                    StudentAlert(
+                        id = "1",
+                        eventCode = "SK-8921",
+                        studentName = "Nguyễn Văn A",
+                        timestamp = "14:30, 23/10/2026",
+                        isClosed = false,
+                        statusText = "Chưa phản hồi"
+                    )
+                ),
+                pastAlerts = listOf(
+                    StudentAlert(
+                        id = "2",
+                        eventCode = "SK-7712",
+                        studentName = "Nguyễn Văn A",
+                        timestamp = "20/10/2026",
+                        isClosed = true,
+                        statusText = "Đã kết thúc"
+                    )
+                )
+            )
+        )
+    }
+}

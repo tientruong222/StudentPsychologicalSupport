@@ -19,20 +19,30 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.navigation
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import com.example.studentpsychologicalsupport.ui.components.BottomNavBar
 import com.example.studentpsychologicalsupport.ui.components.NavTab
+import com.example.studentpsychologicalsupport.ui.screens.addcontact.AddContactScreen
+import com.example.studentpsychologicalsupport.ui.screens.alerts.AlertsScreen
 import com.example.studentpsychologicalsupport.ui.screens.appointments.AppointmentsScreen
 import com.example.studentpsychologicalsupport.ui.screens.booking.BookingScreen
 import com.example.studentpsychologicalsupport.ui.screens.dataprivacy.DataPrivacyScreen
+import com.example.studentpsychologicalsupport.ui.screens.emergencyalert.EmergencyAlertScreen
 import com.example.studentpsychologicalsupport.ui.screens.home.HomeScreen
 import com.example.studentpsychologicalsupport.ui.screens.login.LoginScreen
 import com.example.studentpsychologicalsupport.ui.screens.profile.ProfileScreen
 import com.example.studentpsychologicalsupport.ui.screens.register.RegisterScreen
 import com.example.studentpsychologicalsupport.ui.screens.requestsent.RequestSentScreen
+import com.example.studentpsychologicalsupport.ui.screens.safecontacts.SafeContactsScreen
+import com.example.studentpsychologicalsupport.ui.screens.sosfailed.SosFailedScreen
+import com.example.studentpsychologicalsupport.ui.screens.sosoffhours.SosOffHoursScreen
+import com.example.studentpsychologicalsupport.ui.screens.sossent.SosSentScreen
 import com.example.studentpsychologicalsupport.ui.screens.studentdetail.StudentDetailScreen
 import com.example.studentpsychologicalsupport.ui.screens.supportrequest.SupportRequestScreen
 import com.example.studentpsychologicalsupport.ui.screens.survey.SurveyScreen
 import com.example.studentpsychologicalsupport.ui.screens.surveyresult.SurveyResultScreen
+import com.example.studentpsychologicalsupport.ui.screens.verifycontact.VerifyContactScreen
 
 /**
  * NavHost gốc của ứng dụng (ARCHITECTURE.md mục 6).
@@ -103,7 +113,17 @@ fun NavGraphBuilder.authGraph(navController: NavHostController) {
         }
 
         composable(Routes.Auth.VERIFY_CONTACT) {
-            ScreenPlaceholder(title = "Người liên hệ – Xác minh (Chờ triển khai)")
+            VerifyContactScreen(
+                onBackClick = { navController.popBackStack() },
+                onVerifySuccess = {
+                    navController.navigate(Routes.Contact.ROOT) {
+                        popUpTo(Routes.Auth.ROOT) { inclusive = true }
+                    }
+                },
+                onRejectSuccess = {
+                    navController.popBackStack()
+                }
+            )
         }
     }
 }
@@ -123,6 +143,7 @@ fun NavGraphBuilder.studentGraph(navController: NavHostController) {
                 onContactsClick = { navController.navigate(Routes.Student.SAFE_CONTACTS) },
                 onSupportRequestClick = { navController.navigate(Routes.Student.SUPPORT_REQUEST) },
                 onAppointmentClick = { navController.navigate(Routes.Student.APPOINTMENTS) },
+                onSosTriggered = { navController.navigate(Routes.Student.SOS_SENT) },
                 onTabSelected = { tab ->
                     when (tab) {
                         NavTab.HOME -> Unit
@@ -207,11 +228,7 @@ fun NavGraphBuilder.studentGraph(navController: NavHostController) {
             SupportRequestScreen(
                 onBackClick = { navController.popBackStack() },
                 onViewSentRequestsClick = { navController.navigate(Routes.Student.REQUEST_SENT) },
-                onSosClick = {
-                    navController.navigate(Routes.Student.HOME) {
-                        popUpTo(Routes.Student.HOME) { inclusive = true }
-                    }
-                },
+                onSosClick = { navController.navigate(Routes.Student.SOS_SENT) },
                 onSubmitSuccess = {
                     navController.navigate(Routes.Student.REQUEST_SENT) {
                         popUpTo(Routes.Student.SUPPORT_REQUEST) { inclusive = true }
@@ -263,11 +280,48 @@ fun NavGraphBuilder.studentGraph(navController: NavHostController) {
         }
 
         composable(Routes.Student.SAFE_CONTACTS) {
-            ScreenPlaceholder(title = "Người liên hệ an toàn (Chờ triển khai)")
+            SafeContactsScreen(
+                onBackClick = { navController.popBackStack() },
+                onAddContactClick = { navController.navigate(Routes.Student.ADD_CONTACT) }
+            )
         }
 
         composable(Routes.Student.ADD_CONTACT) {
-            ScreenPlaceholder(title = "Thêm người liên hệ (Chờ triển khai)")
+            AddContactScreen(
+                onBackClick = { navController.popBackStack() },
+                onInviteSentSuccess = {
+                    navController.popBackStack()
+                }
+            )
+        }
+
+        // Module 6: Tình huống khẩn cấp (từ nút SOS)
+        composable(Routes.Student.SOS_SENT) {
+            SosSentScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onSosCancelled = {
+                    navController.navigate(Routes.Student.HOME) {
+                        popUpTo(Routes.Student.HOME) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable(Routes.Student.SOS_FAILED) {
+            SosFailedScreen(
+                onNavigateBack = { navController.popBackStack() },
+                onRetrySuccess = {
+                    navController.navigate(Routes.Student.SOS_SENT) {
+                        popUpTo(Routes.Student.SOS_FAILED) { inclusive = true }
+                    }
+                }
+            )
+        }
+
+        composable(Routes.Student.SOS_OFF_HOURS) {
+            SosOffHoursScreen(
+                onNavigateBack = { navController.popBackStack() }
+            )
         }
     }
 }
@@ -281,11 +335,27 @@ fun NavGraphBuilder.contactGraph(navController: NavHostController) {
         route = Routes.Contact.ROOT
     ) {
         composable(Routes.Contact.ALERTS) {
-            ScreenPlaceholder(title = "Danh sách cảnh báo - Người liên hệ (Chờ triển khai)")
+            AlertsScreen(
+                onAlertClick = { alertId ->
+                    navController.navigate(Routes.Contact.emergencyAlert(alertId))
+                }
+            )
         }
 
-        composable(Routes.Contact.EMERGENCY_ALERT) {
-            ScreenPlaceholder(title = "Cảnh báo khẩn cấp (Chờ triển khai)")
+        composable(
+            route = Routes.Contact.EMERGENCY_ALERT,
+            arguments = listOf(
+                navArgument("alertId") {
+                    type = NavType.StringType
+                    defaultValue = "al-01"
+                }
+            )
+        ) { backStackEntry ->
+            val alertId = backStackEntry.arguments?.getString("alertId") ?: "al-01"
+            EmergencyAlertScreen(
+                alertId = alertId,
+                onBackClick = { navController.popBackStack() }
+            )
         }
     }
 }

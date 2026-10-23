@@ -35,6 +35,11 @@ object Routes {
         const val SURVEY_RESULT = "surveyresult"
         const val SAFE_CONTACTS = "safecontacts"
         const val ADD_CONTACT = "addcontact"
+
+        // Module 6: Tình huống khẩn cấp (từ nút SOS)
+        const val SOS_SENT = "sossent"
+        const val SOS_FAILED = "sosfailed"
+        const val SOS_OFF_HOURS = "sosoffhours"
     }
 
     // Nhánh 3: Không gian của Người liên hệ (Contact Graph)

@@ -194,6 +194,136 @@
     <string name="survey_result_btn_home">Về trang chủ</string>
     <string name="survey_result_empty">Chưa có kết quả khảo sát nào được ghi nhận.</string>
 
+    <!-- Module 5.1: Safe Contacts Screen Strings -->
+    <string name="safe_contacts_title">Người liên hệ an toàn</string>
+    <string name="safe_contacts_subtitle">Tối đa 2 người. Họ chỉ nhận cảnh báo khi bạn cho phép.</string>
+    <string name="safe_contacts_primary_label">1 · LIÊN HỆ CHÍNH</string>
+    <string name="safe_contacts_backup_label">2 · DỰ PHÒNG</string>
+    <string name="safe_contacts_verified">Đã xác minh</string>
+    <string name="safe_contacts_unverified">Chưa xác minh</string>
+    <string name="safe_contacts_sos_toggle">Cho phép nhận cảnh báo SOS</string>
+    <string name="safe_contacts_granted_format">Cấp quyền lúc %s. Bạn có thể thu hồi bất kỳ lúc nào.</string>
+    <string name="safe_contacts_unverified_notice">Đang chờ người này cài ứng dụng và xác minh số điện thoại bằng mã OTP.</string>
+    <string name="safe_contacts_btn_resend_invite">Gửi lại lời mời</string>
+    <string name="safe_contacts_privacy_notice">Người liên hệ chỉ nhận yêu cầu liên hệ khẩn và mã sự kiện. Họ không xem được ghi chú tham vấn hay kết quả khảo sát của bạn.</string>
+    <string name="safe_contacts_btn_limit_reached">Đã đủ 2 người liên hệ</string>
+    <string name="safe_contacts_btn_add">Thêm người liên hệ</string>
+    <string name="safe_contacts_empty">Bạn chưa thiết lập người liên hệ an toàn nào.</string>
+    <string name="safe_contacts_resend_success">Đã gửi lại lời mời thành công.</string>
+
+    <!-- Module 5.2: Add Contact Screen Strings -->
+    <string name="add_contact_title">Thêm người liên hệ</string>
+    <string name="add_contact_name_label">Họ tên</string>
+    <string name="add_contact_name_placeholder">[Họ tên người liên hệ]</string>
+    <string name="add_contact_relationship_label">Quan hệ với bạn</string>
+    <string name="add_contact_phone_label">Số điện thoại</string>
+    <string name="add_contact_phone_placeholder">09xx xxx xxx</string>
+    <string name="add_contact_priority_section">Thứ tự liên hệ</string>
+    <string name="add_contact_priority_primary">Liên hệ chính</string>
+    <string name="add_contact_priority_primary_desc">Được báo đầu tiên khi có SOS</string>
+    <string name="add_contact_priority_backup">Dự phòng</string>
+    <string name="add_contact_priority_backup_desc">Được gọi nếu không liên lạc được người chính</string>
+    <string name="add_contact_sos_checkbox">Cho phép người này nhận cảnh báo SOS</string>
+    <string name="add_contact_callout_info">Người này nhận lời mời, cài ứng dụng và xác minh số điện thoại bằng mã OTP. Chưa xác minh thì chưa nhận được cảnh báo.</string>
+    <string name="add_contact_btn_submit">Gửi lời mời</string>
+    <string name="add_contact_error_name">Vui lòng nhập họ tên người liên hệ.</string>
+    <string name="add_contact_error_phone">Vui lòng nhập số điện thoại hợp lệ.</string>
+    <string name="add_contact_success">Đã gửi lời mời thành công!</string>
+
+    <!-- Module 5.3: Verify Contact Screen Strings -->
+    <string name="verify_contact_title">Người liên hệ – Xác minh</string>
+    <string name="verify_contact_headline_format">%s mời bạn làm người liên hệ an toàn</string>
+    <string name="verify_contact_benefit_title">Bạn sẽ nhận gì</string>
+    <string name="verify_contact_benefit_desc">Yêu cầu liên hệ khẩn và mã sự kiện khi sinh viên gửi SOS hoặc chuyên viên cần phối hợp.</string>
+    <string name="verify_contact_restriction_title">Bạn không xem được</string>
+    <string name="verify_contact_restriction_desc">Ghi chú tham vấn, kết quả khảo sát hay hồ sơ của sinh viên.</string>
+    <string name="verify_contact_phone_label">Số điện thoại của bạn</string>
+    <string name="verify_contact_otp_label">Mã OTP</string>
+    <string name="verify_contact_btn_resend_otp">Gửi lại mã</string>
+    <string name="verify_contact_btn_confirm">Đồng ý và xác minh</string>
+    <string name="verify_contact_btn_reject">Từ chối lời mời</string>
+    <string name="verify_contact_error_otp">Vui lòng nhập đủ 6 chữ số mã OTP.</string>
+    <string name="verify_contact_success">Xác minh người liên hệ an toàn thành công!</string>
+    <string name="verify_contact_reject_success">Đã từ chối lời mời.</string>
+
+    <!-- Module 5.4: Alerts Screen Strings -->
+    <string name="alerts_title">Cảnh báo</string>
+    <string name="alerts_label_student">Sinh viên</string>
+    <string name="alerts_label_role">Vai trò của bạn</string>
+    <string name="alerts_label_permission">Quyền nhận cảnh báo</string>
+    <string name="alerts_section_active">Cảnh báo đang mở</string>
+    <string name="alerts_section_past">Trước đây</string>
+    <string name="alerts_item_title">Yêu cầu liên hệ khẩn</string>
+    <string name="alerts_action_respond">Mở và phản hồi</string>
+    <string name="alerts_footer_note">Sự kiện chỉ do chuyên viên nhà trường kết thúc. Phản hồi của bạn giúp họ phối hợp.</string>
+    <string name="alerts_empty_active">Không có cảnh báo nào đang mở.</string>
+    <string name="alerts_empty_past">Chưa có lịch sử cảnh báo nào.</string>
+
+    <!-- Module 5.5: Emergency Alert Screen Strings -->
+    <string name="emergency_alert_header_tag">Cảnh báo từ Hỗ trợ tâm lý sinh viên</string>
+    <string name="emergency_alert_header_title">Yêu cầu liên hệ khẩn</string>
+    <string name="emergency_alert_header_desc_format">%s vừa cần hỗ trợ. Vui lòng liên hệ người phụ trách của nhà trường.</string>
+    <string name="emergency_alert_event_code_label">Mã sự kiện</string>
+    <string name="emergency_alert_time_label">Thời điểm</string>
+    <string name="emergency_alert_counselor_label">Người phụ trách</string>
+    <string name="emergency_alert_location_label">Vị trí</string>
+    <string name="emergency_alert_location_not_shared">Không chia sẻ</string>
+    <string name="emergency_alert_btn_call">Gọi người phụ trách</string>
+    <string name="emergency_alert_question">Bạn có thể hỗ trợ không?</string>
+    <string name="emergency_alert_btn_can_support">Có thể hỗ trợ</string>
+    <string name="emergency_alert_btn_cannot_support">Không thể hỗ trợ</string>
+    <string name="emergency_alert_btn_confirm_received">Xác nhận đã nhận</string>
+    <string name="emergency_alert_footer_disclaimer">Bạn chỉ thấy thông tin tối thiểu theo phạm vi sinh viên đã cho phép. Nội dung tham vấn không được chia sẻ.</string>
+    <string name="emergency_alert_response_recorded">Đã ghi nhận phản hồi của bạn.</string>
+    <string name="module5_access_denied">Bạn không có quyền truy cập chức năng này theo vai trò hiện tại.</string>
+
+    <!-- Module 6: SOS Emergency Screens -->
+    <!-- 6.1: SOS Sent Screen Strings -->
+    <string name="sos_sent_title">Yêu cầu khẩn cấp</string>
+    <string name="sos_sent_badge">ĐÃ GỬI YÊU CẦU SOS</string>
+    <string name="sos_sent_code_label">Mã sự kiện</string>
+    <string name="sos_sent_time_label">Thời điểm</string>
+    <string name="sos_sent_contact_label">Người liên hệ</string>
+    <string name="sos_sent_timeline_title">Tiến trình xử lý</string>
+    <string name="sos_sent_note_label">Ghi chú thêm (không bắt buộc)</string>
+    <string name="sos_sent_note_placeholder">Nếu tiện, hãy cho biết bạn đang ở đâu hoặc có an toàn không...</string>
+    <string name="sos_sent_btn_save_note">Gửi thêm ghi chú</string>
+    <string name="sos_sent_note_saved">Đã lưu ghi chú bổ sung.</string>
+    <string name="sos_sent_btn_hotline">Gọi đường dây khẩn cấp nhà trường</string>
+    <string name="sos_sent_cancel_link">Tôi bấm nhầm / Tôi đã ổn (Hủy yêu cầu)</string>
+    <string name="sos_sent_cancel_dialog_title">Hủy yêu cầu SOS?</string>
+    <string name="sos_sent_cancel_dialog_desc">Bạn có chắc chắn muốn hủy yêu cầu khẩn cấp này không?</string>
+    <string name="sos_sent_cancel_confirm">Xác nhận hủy</string>
+    <string name="sos_sent_cancel_dismiss">Quay lại</string>
+    <string name="sos_sent_cancel_success">Đã hủy yêu cầu khẩn cấp thành công.</string>
+
+    <!-- 6.2: SOS Failed Screen Strings -->
+    <string name="sos_failed_title">SOS - Chưa gửi được</string>
+    <string name="sos_failed_badge">CHƯA GỬI ĐƯỢC</string>
+    <string name="sos_failed_headline">Mạng gián đoạn hoặc máy chủ chưa phản hồi.</string>
+    <string name="sos_failed_queue_desc">Yêu cầu SOS đã được lưu tạm trên thiết bị và sẽ tự động gửi lại ngay khi có kết nối mạng.</string>
+    <string name="sos_failed_call_label">Trong lúc chờ, vui lòng gọi trực tiếp đường dây khẩn cấp:</string>
+    <string name="sos_failed_btn_hotline">Gọi đường dây khẩn cấp ngay</string>
+    <string name="sos_failed_btn_retry">Thử gửi lại ngay</string>
+    <string name="sos_failed_retry_success">Gửi lại SOS thành công!</string>
+    <string name="sos_failed_retry_still_failed">Vẫn chưa thể kết nối mạng. Vui lòng bấm gọi khẩn cấp bên dưới.</string>
+
+    <!-- 6.3: SOS Off-Hours Screen Strings -->
+    <string name="sos_off_hours_title">SOS - Ngoài giờ phục vụ</string>
+    <string name="sos_off_hours_badge">NGOÀI GIỜ PHỤC VỤ</string>
+    <string name="sos_off_hours_headline">Hiện tại là ngoài giờ làm việc của Trung tâm Tham vấn.</string>
+    <string name="sos_off_hours_next_shift_label">Ca trực tiếp theo</string>
+    <string name="sos_off_hours_next_shift_value">08:00 sáng mai</string>
+    <string name="sos_off_hours_disclaimer">Yêu cầu của bạn đã được ghi nhận vào hệ thống và chuyên viên trực sẽ kiểm tra ngay đầu ca sáng.</string>
+    <string name="sos_off_hours_warning_title">Nếu bạn đang gặp nguy cơ tức thì:</string>
+    <string name="sos_off_hours_warning_desc">Đừng chờ đến sáng mai. Hãy gọi trực tiếp hotline cấp cứu 115 hoặc đường dây khẩn cấp 24/7 của trường.</string>
+    <string name="sos_off_hours_btn_call">Gọi đường dây khẩn cấp 24/7</string>
+    <string name="sos_off_hours_note_label">Để lại lời nhắn cho ca sáng</string>
+    <string name="sos_off_hours_note_placeholder">Nội dung cần hỗ trợ hoặc thời gian bạn tiện tiếp nhận cuộc gọi...</string>
+    <string name="sos_off_hours_btn_send_note">Gửi lời nhắn cho ca trực</string>
+    <string name="sos_off_hours_note_saved">Đã lưu lời nhắn cho ca trực tiếp theo.</string>
+    <string name="module6_access_denied">Chỉ sinh viên mới có quyền sử dụng tính năng SOS khẩn cấp.</string>
+
     <!-- Accessibility and common helper strings -->
     <string name="brand_logo_desc">Biểu trưng Hỗ trợ tâm lý sinh viên</string>
     <string name="password_toggle_desc">Chuyển trạng thái hiển thị mật khẩu</string>

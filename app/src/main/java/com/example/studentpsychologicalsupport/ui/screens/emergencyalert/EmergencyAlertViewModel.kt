@@ -1,0 +1,89 @@
+package com.example.studentpsychologicalsupport.ui.screens.emergencyalert
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.studentpsychologicalsupport.data.fake.FakeSafeContactRepository
+import com.example.studentpsychologicalsupport.domain.model.AlertResponseChoice
+import com.example.studentpsychologicalsupport.domain.model.UserRole
+import com.example.studentpsychologicalsupport.domain.repository.SafeContactRepository
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+/**
+ * ViewModel xử lý phản hồi yêu cầu liên hệ khẩn cấp (Screen 5.5).
+ * Vai trò bắt buộc: [UserRole.CONTACT].
+ */
+class EmergencyAlertViewModel(
+    private val alertId: String = "al-01",
+    private val repository: SafeContactRepository = FakeSafeContactRepository(),
+    private val userRole: UserRole = UserRole.CONTACT,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(EmergencyAlertUiState(alertId = alertId, isLoading = true))
+    val uiState: StateFlow<EmergencyAlertUiState> = _uiState.asStateFlow()
+
+    init {
+        loadAlert()
+    }
+
+    fun loadAlert() {
+        if (userRole != UserRole.CONTACT) {
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    isAccessDenied = true,
+                    errorMessage = "Bạn không có quyền truy cập chức năng này theo vai trò hiện tại."
+                )
+            }
+            return
+        }
+
+        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+        viewModelScope.launch(dispatcher) {
+            val result = repository.getEmergencyAlert(alertId, userRole)
+            if (result.isSuccess) {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        alert = result.getOrNull(),
+                        errorMessage = null
+                    )
+                }
+            } else {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = result.exceptionOrNull()?.message ?: "Không thể tải chi tiết yêu cầu liên hệ khẩn."
+                    )
+                }
+            }
+        }
+    }
+
+    fun selectChoice(choice: AlertResponseChoice) {
+        _uiState.update { it.copy(selectedChoice = choice, userMessage = null) }
+        viewModelScope.launch(dispatcher) {
+            repository.respondToAlert(alertId, choice, userRole)
+            _uiState.update { it.copy(userMessage = "Đã ghi nhận phản hồi của bạn.") }
+        }
+    }
+
+    fun confirmReceived() {
+        _uiState.update {
+            it.copy(
+                isConfirmedReceived = true,
+                userMessage = "Đã xác nhận tiếp nhận thông tin cảnh báo."
+            )
+        }
+    }
+
+    fun dismissUserMessage() {
+        _uiState.update { it.copy(userMessage = null, errorMessage = null) }
+    }
+}

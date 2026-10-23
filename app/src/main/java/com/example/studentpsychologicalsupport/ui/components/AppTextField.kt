@@ -49,6 +49,8 @@ fun AppTextField(
     isPassword: Boolean = false,
     isError: Boolean = false,
     errorMessage: String? = null,
+    readOnly: Boolean = false,
+    enabled: Boolean = true,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     singleLine: Boolean = true
@@ -69,6 +71,8 @@ fun AppTextField(
             onValueChange = onValueChange,
             modifier = Modifier.fillMaxWidth(),
             textStyle = MaterialTheme.typography.bodyMedium,
+            readOnly = readOnly,
+            enabled = enabled,
             placeholder = {
                 if (placeholder.isNotEmpty()) {
                     Text(
