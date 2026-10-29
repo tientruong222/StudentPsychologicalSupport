@@ -9,7 +9,9 @@ data class RegisterUiState(
     val password: String = "",
     val confirmPassword: String = "",
     val isLoading: Boolean = false,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val isSuccess: Boolean = false,
+    val successMessage: String? = null
 ) {
     val isRegisterEnabled: Boolean
         get() = studentId.isNotBlank() &&

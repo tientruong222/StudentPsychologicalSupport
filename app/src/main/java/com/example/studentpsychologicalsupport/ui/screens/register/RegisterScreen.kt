@@ -55,8 +55,7 @@ fun RegisterScreen(
         onPasswordChange = viewModel::onPasswordChange,
         onConfirmPasswordChange = viewModel::onConfirmPasswordChange,
         onRegisterClick = {
-            viewModel.onRegisterClick()
-            onRegisterSuccess()
+            viewModel.onRegisterClick(onSuccess = onRegisterSuccess)
         },
         onBackClick = onBackClick,
         modifier = modifier
@@ -112,6 +111,13 @@ fun RegisterContent(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+
+            if (uiState.errorMessage != null) {
+                Spacer(modifier = Modifier.height(8.dp))
+                NoticeCallout(
+                    text = uiState.errorMessage
+                )
+            }
 
             Spacer(modifier = Modifier.height(16.dp))
 

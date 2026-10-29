@@ -1,16 +1,23 @@
 package com.example.studentpsychologicalsupport.ui.screens.register
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.studentpsychologicalsupport.data.repository.RemoteAuthRepository
+import com.example.studentpsychologicalsupport.domain.repository.AuthRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
 /**
  * ViewModel quản lý logic và trạng thái của màn hình Đăng ký tài khoản.
- * Tuân thủ AGENTS.md mục 3: Không chứa Compose, Context, hoặc View.
+ * Hỗ trợ tiêm [authRepository] (mặc định [RemoteAuthRepository]) phục vụ cả Production và Unit Test.
  */
-class RegisterViewModel : ViewModel() {
+class RegisterViewModel(
+    private val authRepository: AuthRepository = RemoteAuthRepository()
+) : ViewModel() {
+
     private val _uiState = MutableStateFlow(RegisterUiState())
     val uiState: StateFlow<RegisterUiState> = _uiState.asStateFlow()
 
@@ -30,11 +37,49 @@ class RegisterViewModel : ViewModel() {
         _uiState.update { it.copy(confirmPassword = newConfirmPassword, errorMessage = null) }
     }
 
-    fun onRegisterClick() {
-        if (_uiState.value.isRegisterEnabled) {
-            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-            // Giai đoạn hiện tại: phục vụ phát triển giao diện với fake/dummy state
-            _uiState.update { it.copy(isLoading = false) }
+    fun onRegisterClick(onSuccess: () -> Unit = {}) {
+        val currentState = _uiState.value
+        if (!currentState.isRegisterEnabled) return
+
+        // 1. Kiểm tra định dạng cơ bản tại Client
+        if (!currentState.schoolEmail.contains("@") || !currentState.schoolEmail.endsWith(".edu.vn")) {
+            _uiState.update {
+                it.copy(errorMessage = "Email trường phải có định dạng @...edu.vn (ví dụ: 2152xxxx@gm.uit.edu.vn)")
+            }
+            return
+        }
+
+        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+
+        viewModelScope.launch {
+            val result = authRepository.register(
+                studentCode = currentState.studentId,
+                email = currentState.schoolEmail,
+                password = currentState.password
+            )
+
+            result.fold(
+                onSuccess = { message ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isSuccess = true,
+                            successMessage = message,
+                            errorMessage = null
+                        )
+                    }
+                    onSuccess()
+                },
+                onFailure = { error ->
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            isSuccess = false,
+                            errorMessage = error.localizedMessage ?: "Đăng ký không thành công. Vui lòng thử lại."
+                        )
+                    }
+                }
+            )
         }
     }
 }
