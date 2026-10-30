@@ -147,6 +147,14 @@ class RemoteAuthRepository(
         return sessionManager?.getSession()
     }
 
+    override suspend fun resetPassword(
+        email: String,
+        newPassword: String,
+        logoutAllDevices: Boolean
+    ): Result<Unit> {
+        return Result.success(Unit)
+    }
+
     private fun parseErrorMessage(errorJson: String?, httpCode: Int): String {
         if (errorJson.isNullOrBlank()) {
             return "Lỗi máy chủ ($httpCode). Vui lòng thử lại sau."
