@@ -13,6 +13,25 @@ class FakeAuthRepository(
     var mockValidOtp: String = "123456"
 ) : AuthRepository {
 
+    override suspend fun register(
+        studentCode: String,
+        email: String,
+        password: String,
+        fullName: String?,
+        phoneNumber: String?
+    ): Result<String> {
+        if (shouldReturnError) {
+            return Result.failure(Exception("Không thể kết nối đến máy chủ. Vui lòng thử lại sau."))
+        }
+        if (studentCode.isBlank() || email.isBlank() || password.isBlank()) {
+            return Result.failure(IllegalArgumentException("Vui lòng điền đầy đủ các thông tin bắt buộc."))
+        }
+        if (!email.contains("@") || !email.endsWith(".edu.vn")) {
+            return Result.failure(IllegalArgumentException("Email trường phải có định dạng @...edu.vn"))
+        }
+        return Result.success("Đăng ký tài khoản sinh viên thành công!")
+    }
+
     override suspend fun sendPasswordRecoveryOtp(
         studentId: String,
         email: String

@@ -1,0 +1,62 @@
+package com.example.studentpsychologicalsupport.data.remote
+
+import com.example.studentpsychologicalsupport.data.remote.api.AuthApiService
+import okhttp3.OkHttpClient
+import okhttp3.logging.HttpLoggingInterceptor
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
+
+/**
+ * Singleton quản lý cấu hình kết nối mạng Retrofit tới Backend Spring Boot.
+ */
+object NetworkModule {
+
+    /**
+     * Địa chỉ Backend:
+     * - Android Emulator dùng: "http://10.0.2.2:8080/"
+     * - Thiết bị thật dùng IP mạng nội bộ (hoặc URL server triển khai)
+     */
+    private const val DEFAULT_BASE_URL = "http://10.0.2.2:8080/"
+
+    @Volatile
+    private var baseUrl: String = DEFAULT_BASE_URL
+
+    fun setBaseUrl(url: String) {
+        baseUrl = if (url.endsWith("/")) url else "$url/"
+        retrofitInstance = null
+    }
+
+    private val loggingInterceptor by lazy {
+        HttpLoggingInterceptor().apply {
+            level = HttpLoggingInterceptor.Level.BODY
+        }
+    }
+
+    private val okHttpClient by lazy {
+        OkHttpClient.Builder()
+            .addInterceptor(loggingInterceptor)
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(15, TimeUnit.SECONDS)
+            .writeTimeout(15, TimeUnit.SECONDS)
+            .build()
+    }
+
+    @Volatile
+    private var retrofitInstance: Retrofit? = null
+
+    private fun getRetrofit(): Retrofit {
+        return retrofitInstance ?: synchronized(this) {
+            retrofitInstance ?: Retrofit.Builder()
+                .baseUrl(baseUrl)
+                .client(okHttpClient)
+                .addConverterFactory(GsonConverterFactory.create())
+                .build()
+                .also { retrofitInstance = it }
+        }
+    }
+
+    val authApiService: AuthApiService by lazy {
+        getRetrofit().create(AuthApiService::class.java)
+    }
+}
