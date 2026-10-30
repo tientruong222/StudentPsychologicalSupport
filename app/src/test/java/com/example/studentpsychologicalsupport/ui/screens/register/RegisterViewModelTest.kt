@@ -48,7 +48,7 @@ class RegisterViewModelTest {
     }
 
     @Test
-    fun passwordMismatch_disablesRegisterButton() {
+    fun passwordMismatch_showsErrorMessageOnClick() = runBlocking {
         val viewModel = RegisterViewModel(
             authRepository = FakeAuthRepository()
         )
@@ -59,7 +59,12 @@ class RegisterViewModelTest {
         viewModel.onConfirmPasswordChange("MatKhau@456")
 
         val state = viewModel.uiState.value
-        assertFalse(state.isRegisterEnabled)
+        // Nút vẫn sáng vì đã điền cả 4 ô
+        assertTrue(state.isRegisterEnabled)
+
+        // Khi bấm nút mới báo lỗi cụ thể
+        viewModel.onRegisterClick()
+        assertEquals("Mật khẩu xác nhận không khớp.", viewModel.uiState.value.errorMessage)
     }
 
     @Test

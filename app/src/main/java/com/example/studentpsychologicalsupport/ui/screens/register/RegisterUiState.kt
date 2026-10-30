@@ -13,11 +13,14 @@ data class RegisterUiState(
     val isSuccess: Boolean = false,
     val successMessage: String? = null
 ) {
+    /**
+     * Nút "Tạo tài khoản" sáng lên khi người dùng đã nhập đầy đủ cả 4 ô (không ô nào để trống).
+     * Các bước kiểm tra định dạng cụ thể (độ dài, trùng khớp, đuôi email) sẽ được thực thi khi bấm nút.
+     */
     val isRegisterEnabled: Boolean
         get() = studentId.isNotBlank() &&
                 schoolEmail.isNotBlank() &&
-                password.length >= 8 &&
+                password.isNotBlank() &&
                 confirmPassword.isNotBlank() &&
-                password == confirmPassword &&
                 !isLoading
 }

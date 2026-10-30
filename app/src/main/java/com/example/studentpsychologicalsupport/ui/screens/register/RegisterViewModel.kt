@@ -41,23 +41,41 @@ class RegisterViewModel(
         val currentState = _uiState.value
         if (!currentState.isRegisterEnabled) return
 
-        // 1. Chuẩn hóa mã sinh viên: Nếu người dùng lỡ nhập cả email vào ô MSSV, tự động cắt lấy phần MSSV
-        val sanitizedStudentId = currentState.studentId.trim().substringBefore("@")
+        // BƯỚC 1: Kiểm tra mật khẩu tối thiểu 8 ký tự
+        if (currentState.password.length < 8) {
+            _uiState.update {
+                it.copy(errorMessage = "Mật khẩu phải có tối thiểu 8 ký tự.")
+            }
+            return
+        }
 
-        // 2. Kiểm tra định dạng cơ bản tại Client
-        if (!currentState.schoolEmail.contains("@") || !currentState.schoolEmail.endsWith(".edu.vn")) {
+        // BƯỚC 2: Kiểm tra mật khẩu xác nhận phải trùng khớp
+        if (currentState.password != currentState.confirmPassword) {
+            _uiState.update {
+                it.copy(errorMessage = "Mật khẩu xác nhận không khớp.")
+            }
+            return
+        }
+
+        // BƯỚC 3: Kiểm tra định dạng email trường hợp lệ
+        val email = currentState.schoolEmail.trim().lowercase()
+        if (!email.contains("@") || !email.endsWith(".edu.vn")) {
             _uiState.update {
                 it.copy(errorMessage = "Email trường phải có định dạng @...edu.vn (ví dụ: 2152xxxx@gm.uit.edu.vn)")
             }
             return
         }
 
+        // BƯỚC 4: Chuẩn hóa mã sinh viên (tự động cắt đuôi @... nếu người dùng gõ nhầm email vào ô MSSV)
+        val sanitizedStudentId = currentState.studentId.trim().substringBefore("@")
+
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
+        // BƯỚC 5: Gửi lên Backend Spring Boot để đối soát với bảng Student_Roster và Database
         viewModelScope.launch {
             val result = authRepository.register(
                 studentCode = sanitizedStudentId,
-                email = currentState.schoolEmail.trim().lowercase(),
+                email = email,
                 password = currentState.password
             )
 
