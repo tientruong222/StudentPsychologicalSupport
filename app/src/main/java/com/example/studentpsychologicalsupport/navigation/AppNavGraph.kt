@@ -97,6 +97,12 @@ fun NavGraphBuilder.authGraph(navController: NavHostController) {
     ) {
         composable(Routes.Auth.LOGIN) {
             LoginScreen(
+                onLoginSuccess = {
+                    // Đăng nhập thành công: vào không gian chính của sinh viên và xoá Auth khỏi BackStack
+                    navController.navigate(Routes.Student.ROOT) {
+                        popUpTo(Routes.Auth.ROOT) { inclusive = true }
+                    }
+                },
                 onRegisterClick = {
                     navController.navigate(Routes.Auth.REGISTER)
                 },

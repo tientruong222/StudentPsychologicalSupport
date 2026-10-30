@@ -38,6 +38,7 @@ import com.example.studentpsychologicalsupport.core.EmergencyContacts
 import com.example.studentpsychologicalsupport.ui.components.ActionCard
 import com.example.studentpsychologicalsupport.ui.components.AppTextField
 import com.example.studentpsychologicalsupport.ui.components.BrandHeader
+import com.example.studentpsychologicalsupport.ui.components.NoticeCallout
 import com.example.studentpsychologicalsupport.ui.components.PrimaryButton
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
 import com.example.studentpsychologicalsupport.ui.theme.appColors
@@ -52,7 +53,15 @@ import com.example.studentpsychologicalsupport.ui.theme.spacing
 @Composable
 fun LoginScreen(
     modifier: Modifier = Modifier,
-    viewModel: LoginViewModel = remember { LoginViewModel() },
+    viewModel: LoginViewModel = remember {
+        val context = androidx.compose.ui.platform.LocalContext.current
+        LoginViewModel(
+            com.example.studentpsychologicalsupport.data.repository.RemoteAuthRepository(
+                sessionManager = com.example.studentpsychologicalsupport.data.local.SessionManager.getInstance(context)
+            )
+        )
+    },
+    onLoginSuccess: () -> Unit = {},
     onForgotPasswordClick: () -> Unit = {},
     onRegisterClick: () -> Unit = {},
     onVerifyContactClick: () -> Unit = {},
@@ -64,7 +73,9 @@ fun LoginScreen(
         uiState = uiState,
         onStudentIdChange = viewModel::onStudentIdChange,
         onPasswordChange = viewModel::onPasswordChange,
-        onLoginClick = viewModel::onLoginClick,
+        onLoginClick = {
+            viewModel.onLoginClick(onSuccess = onLoginSuccess)
+        },
         onForgotPasswordClick = onForgotPasswordClick,
         onRegisterClick = onRegisterClick,
         onVerifyContactClick = onVerifyContactClick,
@@ -114,6 +125,15 @@ fun LoginContent(
                 title = stringResource(R.string.login_title),
                 subtitle = stringResource(R.string.login_subtitle)
             )
+
+            // Banner thông báo lỗi xác thực từ backend
+            if (!uiState.errorMessage.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(14.dp))
+                NoticeCallout(
+                    message = uiState.errorMessage,
+                    isAlert = true
+                )
+            }
 
             Spacer(modifier = Modifier.height(20.dp))
 

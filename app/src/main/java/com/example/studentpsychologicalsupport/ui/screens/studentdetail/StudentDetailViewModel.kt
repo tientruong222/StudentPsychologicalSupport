@@ -18,6 +18,7 @@ import kotlinx.coroutines.launch
  */
 class StudentDetailViewModel(
     private val repository: StudentProfileRepository = FakeStudentProfileRepository(),
+    private val authRepository: com.example.studentpsychologicalsupport.domain.repository.AuthRepository = com.example.studentpsychologicalsupport.data.repository.RemoteAuthRepository(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
 
@@ -62,14 +63,17 @@ class StudentDetailViewModel(
     fun onConfirmLogout() {
         _uiState.update { it.copy(showLogoutDialog = false, isLoading = true) }
         viewModelScope.launch(dispatcher) {
+            val authLogoutResult = authRepository.logout()
             val logoutResult = repository.logout()
-            if (logoutResult.isSuccess) {
+            if (authLogoutResult.isSuccess && logoutResult.isSuccess) {
                 _uiState.update { it.copy(isLoading = false, isLoggedOut = true) }
             } else {
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        errorMessage = logoutResult.exceptionOrNull()?.message ?: "Đăng xuất thất bại."
+                        errorMessage = authLogoutResult.exceptionOrNull()?.message
+                            ?: logoutResult.exceptionOrNull()?.message
+                            ?: "Đăng xuất thất bại."
                     )
                 }
             }
