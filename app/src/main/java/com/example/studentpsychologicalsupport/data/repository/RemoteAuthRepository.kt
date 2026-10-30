@@ -12,11 +12,14 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
+import com.example.studentpsychologicalsupport.data.local.SessionManager
+
 /**
  * Triển khai Remote của [AuthRepository] kết nối trực tiếp với Backend Spring Boot.
  */
 class RemoteAuthRepository(
     private val apiService: AuthApiService = NetworkModule.authApiService,
+    private val sessionManager: SessionManager? = null,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val gson: Gson = Gson()
 ) : AuthRepository {
@@ -74,6 +77,74 @@ class RemoteAuthRepository(
 
     override suspend fun verifyOtp(email: String, otp: String): Result<Boolean> {
         return Result.success(true)
+    }
+
+    override suspend fun studentLogin(
+        identifier: String,
+        password: String
+    ): Result<com.example.studentpsychologicalsupport.domain.model.UserSession> = withContext(ioDispatcher) {
+        try {
+            val requestDto = com.example.studentpsychologicalsupport.data.remote.dto.StudentLoginRequestDto(
+                identifier = identifier.trim(),
+                password = password
+            )
+
+            val response = apiService.studentLogin(requestDto)
+            if (response.isSuccessful && response.body()?.data != null) {
+                val data = response.body()!!.data!!
+                val tokens = com.example.studentpsychologicalsupport.domain.model.AuthTokens(
+                    accessToken = data.accessToken,
+                    refreshToken = data.refreshToken,
+                    tokenType = data.tokenType ?: "Bearer",
+                    expiresIn = data.expiresIn
+                )
+                val session = com.example.studentpsychologicalsupport.domain.model.UserSession(
+                    userId = data.userId,
+                    username = data.username,
+                    fullName = data.fullName,
+                    studentCode = data.studentCode,
+                    role = data.role ?: "STUDENT",
+                    tokens = tokens
+                )
+                // Lưu token và thông tin phiên làm việc vào máy khách (Task SE1-61)
+                sessionManager?.saveSession(session)
+                Result.success(session)
+            } else {
+                val errorBodyString = response.errorBody()?.string()
+                val message = parseErrorMessage(errorBodyString, response.code())
+                Result.failure(Exception(message))
+            }
+        } catch (e: Exception) {
+            val friendlyMessage = when {
+                e is java.net.ConnectException -> "Không thể kết nối đến máy chủ Backend. Vui lòng kiểm tra địa chỉ mạng."
+                e is java.net.SocketTimeoutException -> "Quá thời gian kết nối đến máy chủ. Vui lòng thử lại sau."
+                else -> e.localizedMessage ?: "Đã xảy ra lỗi khi đăng nhập."
+            }
+            Result.failure(Exception(friendlyMessage, e))
+        }
+    }
+
+    override suspend fun logout(): Result<Unit> = withContext(ioDispatcher) {
+        try {
+            val refreshToken = sessionManager?.getRefreshToken()
+            if (!refreshToken.isNullOrBlank()) {
+                val logoutRequest = com.example.studentpsychologicalsupport.data.remote.dto.LogoutRequestDto(
+                    refreshToken = refreshToken
+                )
+                // Gửi request thu hồi refresh token trên backend
+                apiService.logout(logoutRequest)
+            }
+        } catch (_: Exception) {
+            // Ngay cả khi backend lỗi kết nối, vẫn tiếp tục xóa session ở máy khách để đảm bảo an toàn
+        } finally {
+            // Xóa toàn bộ token và phiên lưu ở máy khách (Task SE1-61)
+            sessionManager?.clearSession()
+        }
+        Result.success(Unit)
+    }
+
+    override suspend fun getActiveSession(): com.example.studentpsychologicalsupport.domain.model.UserSession? {
+        return sessionManager?.getSession()
     }
 
     override suspend fun resetPassword(

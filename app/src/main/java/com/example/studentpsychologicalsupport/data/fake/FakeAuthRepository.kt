@@ -82,4 +82,40 @@ class FakeAuthRepository(
         }
         return Result.success(Unit)
     }
+
+    override suspend fun studentLogin(
+        identifier: String,
+        password: String
+    ): Result<com.example.studentpsychologicalsupport.domain.model.UserSession> {
+        if (shouldReturnError) {
+            return Result.failure(Exception("Tài khoản hoặc mật khẩu không chính xác."))
+        }
+        if (identifier.isBlank() || password.isBlank()) {
+            return Result.failure(IllegalArgumentException("Vui lòng điền đầy đủ MSSV/Email và mật khẩu."))
+        }
+        return Result.success(
+            com.example.studentpsychologicalsupport.domain.model.UserSession(
+                userId = 1,
+                username = identifier.trim(),
+                fullName = "Sinh viên UIT",
+                studentCode = identifier.substringBefore("@"),
+                role = "STUDENT",
+                tokens = com.example.studentpsychologicalsupport.domain.model.AuthTokens(
+                    accessToken = "mock_jwt_access_token",
+                    refreshToken = "mock_jwt_refresh_token"
+                )
+            )
+        )
+    }
+
+    override suspend fun logout(): Result<Unit> {
+        if (shouldReturnError) {
+            return Result.failure(Exception("Đăng xuất không thành công."))
+        }
+        return Result.success(Unit)
+    }
+
+    override suspend fun getActiveSession(): com.example.studentpsychologicalsupport.domain.model.UserSession? {
+        return null
+    }
 }

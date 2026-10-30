@@ -31,6 +31,21 @@ interface AuthRepository {
     suspend fun verifyOtp(email: String, otp: String): Result<Boolean>
 
     /**
+     * Đăng nhập sinh viên bằng MSSV hoặc email trường (Task SE1-60 / SE1-61).
+     */
+    suspend fun studentLogin(identifier: String, password: String): Result<com.example.studentpsychologicalsupport.domain.model.UserSession>
+
+    /**
+     * Đăng xuất khỏi hệ thống: thu hồi token trên backend và xoá session máy khách (Task SE1-61).
+     */
+    suspend fun logout(): Result<Unit>
+
+    /**
+     * Kiểm tra phiên đăng nhập hiện tại trên máy khách.
+     */
+    suspend fun getActiveSession(): com.example.studentpsychologicalsupport.domain.model.UserSession?
+
+    /**
      * Đặt lại mật khẩu mới sau khi xác thực OTP thành công.
      */
     suspend fun resetPassword(email: String, newPassword: String, logoutAllDevices: Boolean): Result<Unit>
