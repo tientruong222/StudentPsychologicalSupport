@@ -91,6 +91,16 @@ class RemoteAuthRepository(
         return try {
             val type = object : TypeToken<ApiResponseDto<Any>>() {}.type
             val apiError = gson.fromJson<ApiResponseDto<Any>>(errorJson, type)
+
+            // Nếu data là Map chứa lỗi validation chi tiết từng field (ví dụ: {"email": "..."})
+            val dataObj = apiError.data
+            if (dataObj is Map<*, *> && dataObj.isNotEmpty()) {
+                val firstDetail = dataObj.values.firstOrNull()?.toString()
+                if (!firstDetail.isNullOrBlank()) {
+                    return firstDetail
+                }
+            }
+
             apiError.message.ifBlank { "Yêu cầu không hợp lệ ($httpCode)." }
         } catch (_: Exception) {
             "Lỗi máy chủ ($httpCode): $errorJson"

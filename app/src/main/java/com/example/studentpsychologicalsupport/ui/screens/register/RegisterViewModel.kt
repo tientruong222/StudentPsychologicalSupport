@@ -41,7 +41,10 @@ class RegisterViewModel(
         val currentState = _uiState.value
         if (!currentState.isRegisterEnabled) return
 
-        // 1. Kiểm tra định dạng cơ bản tại Client
+        // 1. Chuẩn hóa mã sinh viên: Nếu người dùng lỡ nhập cả email vào ô MSSV, tự động cắt lấy phần MSSV
+        val sanitizedStudentId = currentState.studentId.trim().substringBefore("@")
+
+        // 2. Kiểm tra định dạng cơ bản tại Client
         if (!currentState.schoolEmail.contains("@") || !currentState.schoolEmail.endsWith(".edu.vn")) {
             _uiState.update {
                 it.copy(errorMessage = "Email trường phải có định dạng @...edu.vn (ví dụ: 2152xxxx@gm.uit.edu.vn)")
@@ -53,8 +56,8 @@ class RegisterViewModel(
 
         viewModelScope.launch {
             val result = authRepository.register(
-                studentCode = currentState.studentId,
-                email = currentState.schoolEmail,
+                studentCode = sanitizedStudentId,
+                email = currentState.schoolEmail.trim().lowercase(),
                 password = currentState.password
             )
 
