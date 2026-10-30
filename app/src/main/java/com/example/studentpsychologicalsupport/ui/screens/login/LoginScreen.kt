@@ -53,8 +53,8 @@ import com.example.studentpsychologicalsupport.ui.theme.spacing
 @Composable
 fun LoginScreen(
     modifier: Modifier = Modifier,
-    viewModel: LoginViewModel = remember {
-        val context = androidx.compose.ui.platform.LocalContext.current
+    context: android.content.Context = androidx.compose.ui.platform.LocalContext.current,
+    viewModel: LoginViewModel = remember(context) {
         LoginViewModel(
             com.example.studentpsychologicalsupport.data.repository.RemoteAuthRepository(
                 sessionManager = com.example.studentpsychologicalsupport.data.local.SessionManager.getInstance(context)
@@ -130,8 +130,10 @@ fun LoginContent(
             if (!uiState.errorMessage.isNullOrBlank()) {
                 Spacer(modifier = Modifier.height(14.dp))
                 NoticeCallout(
-                    message = uiState.errorMessage,
-                    isAlert = true
+                    text = uiState.errorMessage,
+                    backgroundColor = MaterialTheme.colorScheme.errorContainer,
+                    textColor = MaterialTheme.colorScheme.onErrorContainer,
+                    iconColor = MaterialTheme.colorScheme.error
                 )
             }
 
