@@ -145,3 +145,4 @@ class RemoteSupportRepositoryTest {
         assertEquals(SupportRequestStatus.ACCEPTED, list[0].status)
     }
 }
+

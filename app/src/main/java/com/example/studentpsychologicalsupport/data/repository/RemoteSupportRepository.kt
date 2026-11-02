@@ -25,11 +25,13 @@ import kotlinx.coroutines.withContext
  */
 class RemoteSupportRepository(
     private val supportApiService: SupportApiService = NetworkModule.supportApiService,
-    private val sessionManager: SessionManager? = null,
+    sessionManager: SessionManager? = null,
     private val fallbackRepository: SupportRepository = FakeSupportRepository(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val gson: Gson = Gson()
 ) : SupportRepository {
+
+    private val sessionManager: SessionManager? = sessionManager ?: SessionManager.getInstanceOrNull()
 
     override suspend fun submitSupportRequest(
         category: String,
@@ -197,3 +199,4 @@ class RemoteSupportRepository(
         }
     }
 }
+
