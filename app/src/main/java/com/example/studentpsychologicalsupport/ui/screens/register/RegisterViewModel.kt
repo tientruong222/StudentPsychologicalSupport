@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studentpsychologicalsupport.data.repository.RemoteAuthRepository
 import com.example.studentpsychologicalsupport.domain.repository.AuthRepository
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,7 +17,8 @@ import kotlinx.coroutines.launch
  * Hỗ trợ tiêm [authRepository] (mặc định [RemoteAuthRepository]) phục vụ cả Production và Unit Test.
  */
 class RegisterViewModel(
-    private val authRepository: AuthRepository = RemoteAuthRepository()
+    private val authRepository: AuthRepository = RemoteAuthRepository(),
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Main
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(RegisterUiState())
@@ -72,7 +75,7 @@ class RegisterViewModel(
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
         // BƯỚC 5: Gửi lên Backend Spring Boot để đối soát với bảng Student_Roster và Database
-        viewModelScope.launch {
+        viewModelScope.launch(dispatcher) {
             val result = authRepository.register(
                 studentCode = sanitizedStudentId,
                 email = email,

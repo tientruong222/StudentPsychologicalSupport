@@ -29,7 +29,8 @@ object NetworkModule {
 
     private val loggingInterceptor by lazy {
         HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
+            // Không dùng BODY: request đăng ký chứa mật khẩu dạng rõ, sẽ lộ ra Logcat
+            level = HttpLoggingInterceptor.Level.BASIC
         }
     }
 

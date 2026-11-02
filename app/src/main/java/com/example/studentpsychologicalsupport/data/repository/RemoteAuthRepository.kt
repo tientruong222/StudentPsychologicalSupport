@@ -8,6 +8,7 @@ import com.example.studentpsychologicalsupport.domain.model.OtpDispatchResult
 import com.example.studentpsychologicalsupport.domain.repository.AuthRepository
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -51,10 +52,12 @@ class RemoteAuthRepository(
                 val message = parseErrorMessage(errorBodyString, response.code())
                 Result.failure(Exception(message))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             val friendlyMessage = when {
-                e is java.net.ConnectException -> "Không thể kết nối đến máy chủ Backend. Vui lòng kiểm tra địa chỉ mạng."
                 e is java.net.SocketTimeoutException -> "Quá thời gian kết nối đến máy chủ. Vui lòng thử lại sau."
+                e is java.io.IOException -> "Không thể kết nối đến máy chủ Backend. Vui lòng kiểm tra địa chỉ mạng."
                 else -> e.localizedMessage ?: "Đã xảy ra lỗi khi kết nối máy chủ."
             }
             Result.failure(Exception(friendlyMessage, e))

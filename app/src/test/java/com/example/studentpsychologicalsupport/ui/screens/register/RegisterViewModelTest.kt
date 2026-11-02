@@ -1,6 +1,7 @@
 package com.example.studentpsychologicalsupport.ui.screens.register
 
 import com.example.studentpsychologicalsupport.data.fake.FakeAuthRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -86,9 +87,10 @@ class RegisterViewModelTest {
     }
 
     @Test
-    fun register_validInputs_triggersSuccess() = runBlocking {
+    fun register_validInputs_triggersSuccess() {
         val viewModel = RegisterViewModel(
-            authRepository = FakeAuthRepository()
+            authRepository = FakeAuthRepository(),
+            dispatcher = Dispatchers.Unconfined
         )
 
         viewModel.onStudentIdChange("21520001")
@@ -101,12 +103,33 @@ class RegisterViewModelTest {
             isCallbackInvoked = true
         }
 
-        // Đợi coroutine hoàn tất
-        Thread.sleep(100)
-
         val state = viewModel.uiState.value
         assertTrue(state.isSuccess)
         assertNull(state.errorMessage)
         assertTrue(isCallbackInvoked)
+    }
+
+    @Test
+    fun register_serverError_showsMessageAndSkipsCallback() {
+        val viewModel = RegisterViewModel(
+            authRepository = FakeAuthRepository(shouldReturnError = true),
+            dispatcher = Dispatchers.Unconfined
+        )
+
+        viewModel.onStudentIdChange("21520001")
+        viewModel.onSchoolEmailChange("21520001@gm.uit.edu.vn")
+        viewModel.onPasswordChange("MatKhau@123")
+        viewModel.onConfirmPasswordChange("MatKhau@123")
+
+        var isCallbackInvoked = false
+        viewModel.onRegisterClick {
+            isCallbackInvoked = true
+        }
+
+        val state = viewModel.uiState.value
+        assertFalse(state.isSuccess)
+        assertFalse(state.isLoading)
+        assertNotNull(state.errorMessage)
+        assertFalse(isCallbackInvoked)
     }
 }
