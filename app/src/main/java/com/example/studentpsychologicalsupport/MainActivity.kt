@@ -17,6 +17,7 @@ import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupp
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.example.studentpsychologicalsupport.data.local.SessionManager.getInstance(this)
         enableEdgeToEdge()
         setContent {
             StudentPsychologicalSupportTheme {

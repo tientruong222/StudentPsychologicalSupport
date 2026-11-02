@@ -1,6 +1,7 @@
 package com.example.studentpsychologicalsupport.data.remote
 
 import com.example.studentpsychologicalsupport.data.remote.api.AuthApiService
+import com.example.studentpsychologicalsupport.data.remote.api.SupportApiService
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -29,7 +30,7 @@ object NetworkModule {
 
     private val loggingInterceptor by lazy {
         HttpLoggingInterceptor().apply {
-            // Không dùng BODY: request đăng ký chứa mật khẩu dạng rõ, sẽ lộ ra Logcat
+            // Không dùng BODY: request chứa dữ liệu nhạy cảm
             level = HttpLoggingInterceptor.Level.BASIC
         }
     }
@@ -59,5 +60,9 @@ object NetworkModule {
 
     val authApiService: AuthApiService by lazy {
         getRetrofit().create(AuthApiService::class.java)
+    }
+
+    val supportApiService: SupportApiService by lazy {
+        getRetrofit().create(SupportApiService::class.java)
     }
 }

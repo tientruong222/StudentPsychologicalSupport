@@ -27,6 +27,8 @@ class SessionManager(context: Context) {
         @Volatile
         private var instance: SessionManager? = null
 
+        fun getInstanceOrNull(): SessionManager? = instance
+
         fun getInstance(context: Context): SessionManager {
             return instance ?: synchronized(this) {
                 instance ?: SessionManager(context.applicationContext).also { instance = it }

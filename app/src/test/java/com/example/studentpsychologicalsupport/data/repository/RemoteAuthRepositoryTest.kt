@@ -51,14 +51,16 @@ class RemoteAuthRepositoryTest {
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(AuthApiService::class.java)
-        return RemoteAuthRepository(api, Dispatchers.Unconfined)
+        return RemoteAuthRepository(apiService = api, ioDispatcher = Dispatchers.Unconfined)
     }
 
     private fun repositoryThrowing(error: Exception) = RemoteAuthRepository(
-        object : AuthApiService {
+        apiService = object : AuthApiService {
             override suspend fun register(request: RegisterRequestDto): Response<ApiResponseDto<String?>> = throw error
+            override suspend fun studentLogin(request: com.example.studentpsychologicalsupport.data.remote.dto.StudentLoginRequestDto): Response<ApiResponseDto<com.example.studentpsychologicalsupport.data.remote.dto.LoginResponseDto>> = throw error
+            override suspend fun logout(request: com.example.studentpsychologicalsupport.data.remote.dto.LogoutRequestDto): Response<ApiResponseDto<Void?>> = throw error
         },
-        Dispatchers.Unconfined
+        ioDispatcher = Dispatchers.Unconfined
     )
 
     private suspend fun RemoteAuthRepository.registerSample() =
