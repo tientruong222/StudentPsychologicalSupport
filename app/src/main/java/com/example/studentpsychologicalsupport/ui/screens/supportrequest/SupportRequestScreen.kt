@@ -203,6 +203,19 @@ fun SupportRequestContent(
                 minLines = 3
             )
 
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 4.dp),
+                horizontalArrangement = Arrangement.End
+            ) {
+                Text(
+                    text = "${uiState.description.length}/${uiState.maxDescriptionLength}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+
             if (uiState.errorMessage != null) {
                 Spacer(modifier = Modifier.height(8.dp))
                 NoticeCallout(text = uiState.errorMessage)

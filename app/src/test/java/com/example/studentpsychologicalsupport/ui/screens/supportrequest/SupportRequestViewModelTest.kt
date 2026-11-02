@@ -37,6 +37,35 @@ class SupportRequestViewModelTest {
     }
 
     @Test
+    fun submitRequest_descriptionLessThan10CharsAfterTrim_setsError() {
+        val viewModel = SupportRequestViewModel(
+            dispatcher = Dispatchers.Unconfined
+        )
+
+        viewModel.onDescriptionChange("   ngắn   ")
+        viewModel.submitRequest()
+
+        assertNotNull(viewModel.uiState.value.errorMessage)
+        assertTrue(viewModel.uiState.value.errorMessage!!.contains("10 ký tự"))
+        assertFalse(viewModel.uiState.value.isSubmitSuccess)
+    }
+
+    @Test
+    fun onDescriptionChange_maxLength1000_doesNotExceed() {
+        val viewModel = SupportRequestViewModel(
+            dispatcher = Dispatchers.Unconfined
+        )
+
+        val text1000 = "a".repeat(1000)
+        viewModel.onDescriptionChange(text1000)
+        assertEquals(1000, viewModel.uiState.value.description.length)
+
+        val text1005 = "a".repeat(1005)
+        viewModel.onDescriptionChange(text1005)
+        assertEquals(1000, viewModel.uiState.value.description.length)
+    }
+
+    @Test
     fun submitRequest_success_setsSuccessFlag() = runBlocking {
         val fakeRepo = FakeSupportRepository()
         val viewModel = SupportRequestViewModel(
@@ -62,7 +91,7 @@ class SupportRequestViewModelTest {
             dispatcher = Dispatchers.Unconfined
         )
 
-        viewModel.onDescriptionChange("Em bị stress nặng.")
+        viewModel.onDescriptionChange("Em cần hỗ trợ vì áp lực học tập quá lớn.")
         viewModel.submitRequest()
 
         val state = viewModel.uiState.value
