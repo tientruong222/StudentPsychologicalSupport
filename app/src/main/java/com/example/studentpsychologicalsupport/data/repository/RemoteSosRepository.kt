@@ -27,7 +27,7 @@ import java.util.*
 
 /**
  * Triển khai Remote của [SosRepository] kết nối với Backend Spring Boot (SE1-69).
- * - Resolve SessionManager và SosPendingStorage lười (lazy getter) để không bị null khi tạo sớm.
+ * - Resolve SessionManager và SosPendingStorage lười (lazy getter) với Context để không bị null token.
  * - Idempotency: Giữ nguyên khóa duy nhất cho mọi lần thử lại cho đến khi thành công hoặc hết hạn.
  * - Ngoại lệ 401: Trả về [UnauthorizedSosException] để UI không điều hướng về màn hình đăng nhập.
  * - Ngoại lệ mạng: Xếp hàng tự gửi lại qua [SosAlertWorker] với ExistingWorkPolicy.KEEP.
@@ -47,7 +47,7 @@ class RemoteSosRepository(
 ) : SosRepository {
 
     private val sessionManager: SessionManager?
-        get() = explicitSessionManager ?: SessionManager.getInstanceOrNull()
+        get() = explicitSessionManager ?: (context?.let { SessionManager.getInstance(it) } ?: SessionManager.getInstanceOrNull())
 
     private val pendingStorage: SosPendingStorage?
         get() = explicitPendingStorage ?: (context?.let { SosPendingStorage.getInstance(it) } ?: SosPendingStorage.getInstanceOrNull())
@@ -193,8 +193,34 @@ class RemoteSosRepository(
         eventId: String,
         note: String,
         role: UserRole
-    ): Result<Unit> {
-        return fallbackRepository.sendSupplementaryNote(eventId, note, role)
+    ): Result<Unit> = withContext(ioDispatcher) {
+        try {
+            val token = sessionManager?.getAccessToken()
+            if (!token.isNullOrBlank()) {
+                val authHeader = "Bearer $token"
+                val requestDto = com.example.studentpsychologicalsupport.data.remote.dto.AddSosNoteRequestDto(
+                    content = note,
+                    isMisclick = false
+                )
+                val response = sosApiService.addSosNote(authHeader, requestDto)
+                if (response.isSuccessful) {
+                    fallbackRepository.sendSupplementaryNote(eventId, note, role)
+                    return@withContext Result.success(Unit)
+                } else {
+                    val code = response.code()
+                    if (code == 401) {
+                        return@withContext Result.failure(UnauthorizedSosException())
+                    }
+                    val errorMsg = parseErrorMessage(response.errorBody()?.string(), code)
+                    return@withContext Result.failure(Exception(errorMsg))
+                }
+            }
+            fallbackRepository.sendSupplementaryNote(eventId, note, role)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
 
     override suspend fun cancelSosMisclick(eventId: String, role: UserRole): Result<Unit> = withContext(ioDispatcher) {
@@ -203,16 +229,29 @@ class RemoteSosRepository(
             val token = sessionManager?.getAccessToken()
             if (!token.isNullOrBlank()) {
                 val authHeader = "Bearer $token"
-                val response = sosApiService.cancelActiveSos(authHeader)
+                val requestDto = com.example.studentpsychologicalsupport.data.remote.dto.AddSosNoteRequestDto(
+                    content = "Sinh viên báo lỡ tay bấm nhầm / hiện đã an toàn",
+                    isMisclick = true
+                )
+                val response = sosApiService.addSosNote(authHeader, requestDto)
                 if (response.isSuccessful) {
+                    fallbackRepository.cancelSosMisclick(eventId, role)
                     return@withContext Result.success(Unit)
+                } else {
+                    val code = response.code()
+                    if (code == 401) {
+                        return@withContext Result.failure(UnauthorizedSosException())
+                    }
+                    val errorMsg = parseErrorMessage(response.errorBody()?.string(), code)
+                    return@withContext Result.failure(Exception(errorMsg))
                 }
+            } else {
+                return@withContext Result.failure(UnauthorizedSosException())
             }
-            fallbackRepository.cancelSosMisclick(eventId, role)
         } catch (e: CancellationException) {
             throw e
-        } catch (_: Exception) {
-            fallbackRepository.cancelSosMisclick(eventId, role)
+        } catch (e: Exception) {
+            Result.failure(e)
         }
     }
 

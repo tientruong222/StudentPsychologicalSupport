@@ -29,4 +29,10 @@ interface SosApiService {
     suspend fun cancelActiveSos(
         @Header("Authorization") authHeader: String
     ): Response<ApiResponseDto<SosResponseDto?>>
+
+    @POST("api/v1/sos/note")
+    suspend fun addSosNote(
+        @Header("Authorization") authHeader: String,
+        @Body request: com.example.studentpsychologicalsupport.data.remote.dto.AddSosNoteRequestDto
+    ): Response<ApiResponseDto<SosResponseDto?>>
 }
