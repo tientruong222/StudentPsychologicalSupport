@@ -9,9 +9,23 @@ import com.example.studentpsychologicalsupport.domain.model.UserSession
  * Quản lý lưu trữ phiên đăng nhập và Token JWT ở máy khách (Task SE1-61).
  * Tuân thủ AGENTS.md: Tránh rò rỉ bộ nhớ, cung cấp các hàm lưu, đọc, xoá token an toàn.
  */
-class SessionManager(context: Context) {
+open class SessionManager {
 
-    private val prefs: SharedPreferences = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+    private val prefs: SharedPreferences?
+    private val inMemoryMap: MutableMap<String, Any?>?
+
+    constructor(context: Context) {
+        this.prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
+        this.inMemoryMap = null
+    }
+
+    /**
+     * Dành cho Unit Test hoặc môi trường kiểm thử JVM không có Context Android.
+     */
+    constructor(inMemoryMap: MutableMap<String, Any?> = mutableMapOf()) {
+        this.prefs = null
+        this.inMemoryMap = inMemoryMap
+    }
 
     companion object {
         private const val PREF_NAME = "student_support_auth_prefs"
@@ -29,6 +43,10 @@ class SessionManager(context: Context) {
 
         fun getInstanceOrNull(): SessionManager? = instance
 
+        fun setInstanceForTesting(testInstance: SessionManager?) {
+            instance = testInstance
+        }
+
         fun getInstance(context: Context): SessionManager {
             return instance ?: synchronized(this) {
                 instance ?: SessionManager(context.applicationContext).also { instance = it }
@@ -39,8 +57,8 @@ class SessionManager(context: Context) {
     /**
      * Lưu trữ toàn bộ thông tin phiên làm việc và cặp JWT tokens khi đăng nhập thành công.
      */
-    fun saveSession(session: UserSession) {
-        prefs.edit().apply {
+    open fun saveSession(session: UserSession) {
+        prefs?.edit()?.apply {
             putString(KEY_ACCESS_TOKEN, session.tokens.accessToken)
             putString(KEY_REFRESH_TOKEN, session.tokens.refreshToken)
             putString(KEY_TOKEN_TYPE, session.tokens.tokenType)
@@ -51,31 +69,53 @@ class SessionManager(context: Context) {
             putString(KEY_ROLE, session.role)
             apply()
         }
+        inMemoryMap?.apply {
+            put(KEY_ACCESS_TOKEN, session.tokens.accessToken)
+            put(KEY_REFRESH_TOKEN, session.tokens.refreshToken)
+            put(KEY_TOKEN_TYPE, session.tokens.tokenType)
+            put(KEY_USER_ID, session.userId)
+            put(KEY_USERNAME, session.username)
+            put(KEY_FULL_NAME, session.fullName)
+            put(KEY_STUDENT_CODE, session.studentCode)
+            put(KEY_ROLE, session.role)
+        }
     }
 
     /**
      * Lấy token truy cập (Access Token) để gửi kèm Header HTTP request.
      */
-    fun getAccessToken(): String? = prefs.getString(KEY_ACCESS_TOKEN, null)
+    open fun getAccessToken(): String? =
+        prefs?.getString(KEY_ACCESS_TOKEN, null) ?: (inMemoryMap?.get(KEY_ACCESS_TOKEN) as? String)
 
     /**
      * Lấy token làm mới (Refresh Token) để xin cấp lại Access Token hoặc đăng xuất.
      */
-    fun getRefreshToken(): String? = prefs.getString(KEY_REFRESH_TOKEN, null)
+    open fun getRefreshToken(): String? =
+        prefs?.getString(KEY_REFRESH_TOKEN, null) ?: (inMemoryMap?.get(KEY_REFRESH_TOKEN) as? String)
 
     /**
      * Lấy thông tin phiên làm việc hiện tại của sinh viên đã đăng nhập.
      */
-    fun getSession(): UserSession? {
-        val accessToken = prefs.getString(KEY_ACCESS_TOKEN, null) ?: return null
-        val refreshToken = prefs.getString(KEY_REFRESH_TOKEN, null) ?: return null
-        val tokenType = prefs.getString(KEY_TOKEN_TYPE, "Bearer") ?: "Bearer"
-        val userId = prefs.getInt(KEY_USER_ID, -1)
+    open fun getSession(): UserSession? {
+        val accessToken = getAccessToken() ?: return null
+        val refreshToken = getRefreshToken() ?: return null
+        val tokenType = prefs?.getString(KEY_TOKEN_TYPE, "Bearer")
+            ?: (inMemoryMap?.get(KEY_TOKEN_TYPE) as? String)
+            ?: "Bearer"
+        val userId = prefs?.getInt(KEY_USER_ID, -1)
+            ?: (inMemoryMap?.get(KEY_USER_ID) as? Int)
+            ?: -1
         if (userId == -1) return null
-        val username = prefs.getString(KEY_USERNAME, "") ?: ""
-        val fullName = prefs.getString(KEY_FULL_NAME, null)
-        val studentCode = prefs.getString(KEY_STUDENT_CODE, null)
-        val role = prefs.getString(KEY_ROLE, "STUDENT") ?: "STUDENT"
+        val username = prefs?.getString(KEY_USERNAME, "")
+            ?: (inMemoryMap?.get(KEY_USERNAME) as? String)
+            ?: ""
+        val fullName = prefs?.getString(KEY_FULL_NAME, null)
+            ?: (inMemoryMap?.get(KEY_FULL_NAME) as? String)
+        val studentCode = prefs?.getString(KEY_STUDENT_CODE, null)
+            ?: (inMemoryMap?.get(KEY_STUDENT_CODE) as? String)
+        val role = prefs?.getString(KEY_ROLE, "STUDENT")
+            ?: (inMemoryMap?.get(KEY_ROLE) as? String)
+            ?: "STUDENT"
 
         return UserSession(
             userId = userId,
@@ -94,12 +134,13 @@ class SessionManager(context: Context) {
     /**
      * Kiểm tra xem người dùng hiện tại đã đăng nhập hay chưa.
      */
-    fun isLoggedIn(): Boolean = !getAccessToken().isNullOrBlank()
+    open fun isLoggedIn(): Boolean = !getAccessToken().isNullOrBlank()
 
     /**
      * Xóa sạch toàn bộ token và thông tin phiên khi đăng xuất (Task SE1-61).
      */
-    fun clearSession() {
-        prefs.edit().clear().apply()
+    open fun clearSession() {
+        prefs?.edit()?.clear()?.apply()
+        inMemoryMap?.clear()
     }
 }

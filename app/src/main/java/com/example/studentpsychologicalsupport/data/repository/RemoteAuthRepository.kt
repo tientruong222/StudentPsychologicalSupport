@@ -20,10 +20,18 @@ import com.example.studentpsychologicalsupport.data.local.SessionManager
  */
 class RemoteAuthRepository(
     private val apiService: AuthApiService = NetworkModule.authApiService,
-    private val sessionManager: SessionManager? = null,
+    sessionManager: SessionManager? = null,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val gson: Gson = Gson()
 ) : AuthRepository {
+
+    private val explicitSessionManager: SessionManager? = sessionManager
+
+    /**
+     * Resolve SessionManager lười mỗi lần dùng, không gán một lần lúc tạo.
+     */
+    private val sessionManager: SessionManager?
+        get() = explicitSessionManager ?: SessionManager.getInstanceOrNull()
 
     override suspend fun register(
         studentCode: String,
