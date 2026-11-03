@@ -144,5 +144,47 @@ class RemoteSupportRepositoryTest {
         // ACKNOWLEDGED -> ACCEPTED
         assertEquals(SupportRequestStatus.ACCEPTED, list[0].status)
     }
+
+    @Test
+    fun getSupportRequests_withNullIssueGroupAndSosCode_mapsToEmergencySosCategorySuccessfully() = runBlocking {
+        val fakeApi = object : SupportApiService {
+            override suspend fun createSupportRequest(
+                authorization: String,
+                request: CreateSupportRequestDto
+            ): Response<ApiResponseDto<SupportRequestResponseDto>> = throw UnsupportedOperationException()
+
+            override suspend fun getMySupportRequests(
+                authorization: String
+            ): Response<ApiResponseDto<List<SupportRequestResponseDto>>> {
+                val list = listOf(
+                    SupportRequestResponseDto(
+                        requestId = 99,
+                        requestCode = "SOS-20261103-XYZ123",
+                        issueGroup = null, // Backend SOS trả về null
+                        description = "Tín hiệu khẩn cấp SOS từ ứng dụng sinh viên",
+                        status = "PENDING",
+                        statusNote = null,
+                        createdAt = "2026-11-03T19:00:00"
+                    )
+                )
+                return Response.success(ApiResponseDto(code = 200, message = "OK", data = list))
+            }
+        }
+
+        val repository = RemoteSupportRepository(
+            supportApiService = fakeApi,
+            ioDispatcher = Dispatchers.Unconfined
+        )
+
+        val result = repository.getSupportRequests()
+
+        assertTrue(result.isSuccess)
+        val requests = result.getOrNull()
+        assertNotNull(requests)
+        assertEquals(1, requests!!.size)
+        assertEquals("Khẩn cấp (SOS)", requests[0].category)
+        assertEquals("SOS-20261103-XYZ123", requests[0].code)
+        assertEquals(SupportRequestStatus.PENDING, requests[0].status)
+    }
 }
 
