@@ -58,36 +58,40 @@ class HomeViewModelSosTest {
     }
 
     @Test
-    fun triggerSos_debounce_blocksSecondCallWithin5sAfterSuccess() = runBlocking {
+    fun triggerSos_debounce_blocksSubsequentCallsWithin5Seconds() = runBlocking {
         val repo = MockSosRepository()
         val viewModel = HomeViewModel(
             sosRepository = repo,
             dispatcher = Dispatchers.Unconfined
         )
 
-        var successCount = 0
-
-        // Lần 1: Thành công
+        // Lần 1: Gọi thành công
+        var call1Success = false
         viewModel.onSosTriggered(
-            onSuccess = { successCount++ },
+            onSuccess = { call1Success = true },
             onFailure = {}
         )
-        assertEquals(1, successCount)
+        assertTrue(call1Success)
         assertEquals(1, repo.triggerCallCount)
 
-        // Lần 2: Bấm ngay lập tức (trong vòng 5s) -> Bị debounce chặn
+        // Lần 2: Gọi ngay lập tức (dưới 5s) -> Bị chặn bởi debounce
+        var call2Success = false
+        var call2Failure = false
         viewModel.onSosTriggered(
-            onSuccess = { successCount++ },
-            onFailure = {}
+            onSuccess = { call2Success = true },
+            onFailure = { call2Failure = true }
         )
-        assertEquals(1, successCount)
-        assertEquals(1, repo.triggerCallCount) // Không tăng!
+
+        // Lần 2 không được gọi vào repository
+        assertEquals(1, repo.triggerCallCount)
+        assertFalse(call2Success)
+        assertFalse(call2Failure)
     }
 
     @Test
     fun triggerSos_failure_allowsImmediateRetryWithoutDebounce() = runBlocking {
         val repo = MockSosRepository(
-            triggerResult = Result.failure(NetworkSosException())
+            triggerResult = Result.failure(Exception("Lỗi máy chủ"))
         )
         val viewModel = HomeViewModel(
             sosRepository = repo,
@@ -96,7 +100,7 @@ class HomeViewModelSosTest {
 
         var failureCount = 0
 
-        // Lần 1: Thất bại do mất mạng
+        // Lần 1: Thất bại
         viewModel.onSosTriggered(
             onSuccess = {},
             onFailure = { failureCount++ }
@@ -132,5 +136,37 @@ class HomeViewModelSosTest {
 
         assertNotNull(capturedError)
         assertTrue(capturedError is UnauthorizedSosException)
+    }
+
+    @Test
+    fun init_withActiveSos_setsIsSosActiveTrue() = runBlocking {
+        val repo = MockSosRepository()
+        val viewModel = HomeViewModel(
+            sosRepository = repo,
+            dispatcher = Dispatchers.Unconfined
+        )
+
+        assertTrue(viewModel.uiState.value.isSosActive)
+        assertEquals("SOS-20261103-0001", viewModel.uiState.value.activeSosEvent?.eventCode)
+    }
+
+    @Test
+    fun onCancelActiveSos_success_resetsIsSosActive() = runBlocking {
+        val repo = MockSosRepository()
+        val viewModel = HomeViewModel(
+            sosRepository = repo,
+            dispatcher = Dispatchers.Unconfined
+        )
+
+        assertTrue(viewModel.uiState.value.isSosActive)
+
+        var cancelSuccess = false
+        viewModel.onCancelActiveSos(
+            onSuccess = { cancelSuccess = true }
+        )
+
+        assertTrue(cancelSuccess)
+        assertFalse(viewModel.uiState.value.isSosActive)
+        assertNull(viewModel.uiState.value.activeSosEvent)
     }
 }

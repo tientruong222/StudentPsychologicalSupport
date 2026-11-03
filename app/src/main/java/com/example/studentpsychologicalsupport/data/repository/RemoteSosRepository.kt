@@ -32,6 +32,7 @@ import java.util.*
  * - Ngoại lệ 401: Trả về [UnauthorizedSosException] để UI không điều hướng về màn hình đăng nhập.
  * - Ngoại lệ mạng: Xếp hàng tự gửi lại qua [SosAlertWorker] với ExistingWorkPolicy.KEEP.
  * - Tọa độ: Nhận từ LocationHelper (tối đa 2s, không chặn) và xóa sạch khi hoàn tất.
+ * - Hỗ trợ kiểm tra active SOS và hủy SOS trực tiếp lên backend.
  */
 class RemoteSosRepository(
     private val sosApiService: SosApiService = NetworkModule.sosApiService,
@@ -162,6 +163,32 @@ class RemoteSosRepository(
         }
     }
 
+    /**
+     * Kiểm tra nhanh xem sinh viên hiện tại có tín hiệu SOS nào đang hoạt động trên server không.
+     */
+    suspend fun checkActiveSos(): Result<SosEvent?> = withContext(ioDispatcher) {
+        try {
+            val token = sessionManager?.getAccessToken()
+            if (token.isNullOrBlank()) return@withContext Result.success(null)
+            val authHeader = "Bearer $token"
+            val response = sosApiService.getActiveSos(authHeader)
+            if (response.isSuccessful) {
+                val data = response.body()?.data
+                if (data != null) {
+                    Result.success(mapDtoToDomain(data))
+                } else {
+                    Result.success(null)
+                }
+            } else {
+                Result.success(null)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            Result.success(null)
+        }
+    }
+
     override suspend fun sendSupplementaryNote(
         eventId: String,
         note: String,
@@ -170,8 +197,23 @@ class RemoteSosRepository(
         return fallbackRepository.sendSupplementaryNote(eventId, note, role)
     }
 
-    override suspend fun cancelSosMisclick(eventId: String, role: UserRole): Result<Unit> {
-        return fallbackRepository.cancelSosMisclick(eventId, role)
+    override suspend fun cancelSosMisclick(eventId: String, role: UserRole): Result<Unit> = withContext(ioDispatcher) {
+        try {
+            pendingStorage?.clearPendingSos()
+            val token = sessionManager?.getAccessToken()
+            if (!token.isNullOrBlank()) {
+                val authHeader = "Bearer $token"
+                val response = sosApiService.cancelActiveSos(authHeader)
+                if (response.isSuccessful) {
+                    return@withContext Result.success(Unit)
+                }
+            }
+            fallbackRepository.cancelSosMisclick(eventId, role)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            fallbackRepository.cancelSosMisclick(eventId, role)
+        }
     }
 
     private fun enqueueWorkerSafe() {

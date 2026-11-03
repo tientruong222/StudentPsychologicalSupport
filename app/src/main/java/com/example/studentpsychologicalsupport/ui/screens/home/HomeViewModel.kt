@@ -2,6 +2,7 @@ package com.example.studentpsychologicalsupport.ui.screens.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.studentpsychologicalsupport.data.repository.RemoteSosRepository
 import com.example.studentpsychologicalsupport.domain.model.Appointment
 import com.example.studentpsychologicalsupport.domain.model.AppointmentStatus
 import com.example.studentpsychologicalsupport.domain.model.SosEvent
@@ -18,7 +19,9 @@ import kotlinx.coroutines.launch
 
 /**
  * ViewModel quản lý logic và trạng thái của màn hình Trang chủ.
- * Cung cấp cơ chế Debounce 5 giây chống kích hoạt lặp SOS khi đang gửi hoặc sau khi gửi thành công.
+ * - Kiểm tra trạng thái SOS đang hoạt động khi khởi tạo (GET /api/v1/sos/active).
+ * - Cung cấp cơ chế Debounce 5 giây chống kích hoạt lặp SOS khi đang gửi hoặc sau khi gửi thành công.
+ * - Cho phép sinh viên chủ động hủy/đóng sự kiện SOS khi đã an toàn.
  */
 class HomeViewModel(
     private val sosRepository: SosRepository? = null,
@@ -46,8 +49,35 @@ class HomeViewModel(
     private var isSending: Boolean = false
     private var lastSuccessTimestamp: Long = 0L
 
+    init {
+        refreshActiveSos()
+    }
+
     fun onTabSelected(tab: NavTab) {
         _uiState.update { it.copy(selectedTab = tab) }
+    }
+
+    /**
+     * Tải và kiểm tra trạng thái SOS đang hoạt động từ server.
+     */
+    fun refreshActiveSos() {
+        val repo = sosRepository ?: return
+        viewModelScope.launch(dispatcher) {
+            val result = if (repo is RemoteSosRepository) {
+                repo.checkActiveSos()
+            } else {
+                repo.getSosEvent("CURRENT_SOS", UserRole.STUDENT).getOrNull()?.let { Result.success(it) } ?: Result.success(null)
+            }
+
+            result.onSuccess { activeEvent ->
+                _uiState.update {
+                    it.copy(
+                        isSosActive = activeEvent != null && !activeEvent.isCancelled,
+                        activeSosEvent = activeEvent
+                    )
+                }
+            }
+        }
     }
 
     /**
@@ -68,7 +98,7 @@ class HomeViewModel(
         }
 
         isSending = true
-        _uiState.update { it.copy(isSosSending = true, isSosActive = true) }
+        _uiState.update { it.copy(isSosSending = true) }
 
         viewModelScope.launch(dispatcher) {
             val repo = sosRepository
@@ -85,10 +115,43 @@ class HomeViewModel(
 
             result.onSuccess { event ->
                 lastSuccessTimestamp = System.currentTimeMillis()
+                _uiState.update {
+                    it.copy(
+                        isSosActive = true,
+                        activeSosEvent = event
+                    )
+                }
                 onSuccess(event)
             }.onFailure { throwable ->
                 // Khi thất bại: reset ngay để cho phép thử lại lập tức
                 lastSuccessTimestamp = 0L
+                onFailure(throwable)
+            }
+        }
+    }
+
+    /**
+     * Sinh viên hủy/đóng sự kiện SOS khi đã an toàn hoặc bấm nhầm.
+     */
+    fun onCancelActiveSos(
+        onSuccess: () -> Unit = {},
+        onFailure: (Throwable) -> Unit = {}
+    ) {
+        val repo = sosRepository ?: return
+        val currentEvent = _uiState.value.activeSosEvent
+        val eventId = currentEvent?.id ?: "CURRENT_SOS"
+
+        viewModelScope.launch(dispatcher) {
+            val result = repo.cancelSosMisclick(eventId, UserRole.STUDENT)
+            result.onSuccess {
+                _uiState.update {
+                    it.copy(
+                        isSosActive = false,
+                        activeSosEvent = null
+                    )
+                }
+                onSuccess()
+            }.onFailure { throwable ->
                 onFailure(throwable)
             }
         }

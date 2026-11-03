@@ -20,12 +20,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -55,13 +57,17 @@ import kotlinx.coroutines.launch
  * - Rung haptic khi hoàn thành 3s và kích hoạt onSosTriggered.
  * - Hiển thị hotline khẩn cấp liên kết qua EmergencyContacts (luôn nhìn thấy và bấm được).
  * - Trạng thái "Đang gửi..." hiển thị rõ ràng khi đang phát tín hiệu lên máy chủ.
+ * - Hiển thị trạng thái SOS đang kích hoạt kèm nút hủy "Tôi đã an toàn".
  */
 @Composable
 fun SosCard(
     onSosTriggered: () -> Unit,
     onEmergencyCallClick: () -> Unit,
     modifier: Modifier = Modifier,
-    isSending: Boolean = false
+    isSending: Boolean = false,
+    isSosActive: Boolean = false,
+    activeSosCode: String? = null,
+    onCancelSosClick: (() -> Unit)? = null
 ) {
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
@@ -82,6 +88,48 @@ fun SosCard(
                 .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // Banner hiển thị khi có SOS đang kích hoạt
+            if (isSosActive) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.appColors.statusPendingBg)
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Tín hiệu SOS đang hoạt động",
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.error
+                            )
+                            if (!activeSosCode.isNullOrBlank()) {
+                                Text(
+                                    text = "Mã: $activeSosCode",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                        if (onCancelSosClick != null) {
+                            TextButton(onClick = onCancelSosClick) {
+                                Text(
+                                    text = "Tôi đã ổn (Hủy)",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                    }
+                }
+                Spacer(modifier = Modifier.height(14.dp))
+            }
+
             // Nút bấm tròn SOS kèm vòng tiến trình chạy quanh
             Box(
                 modifier = Modifier
@@ -119,33 +167,41 @@ fun SosCard(
                     ),
                 contentAlignment = Alignment.Center
             ) {
-                // Vòng tiến trình viền đậm (khi nhấn giữ)
-                if (!isSending && progress.value > 0f) {
-                    Canvas(modifier = Modifier.fillMaxSize()) {
+                // Vòng bo tròn chỉ báo tiến trình nhấn giữ
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val strokeWidth = 5.dp.toPx()
+                    drawCircle(
+                        color = terracottaColor.copy(alpha = 0.2f),
+                        style = Stroke(width = strokeWidth)
+                    )
+                    if (progress.value > 0f) {
                         drawArc(
                             color = terracottaColor,
                             startAngle = -90f,
                             sweepAngle = 360f * progress.value,
                             useCenter = false,
-                            style = Stroke(width = 6.dp.toPx(), cap = StrokeCap.Round)
+                            style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
                         )
                     }
                 }
 
-                // Nút tròn SOS trung tâm
+                // Nút tròn bên trong
                 Box(
                     modifier = Modifier
-                        .size(116.dp)
+                        .size(108.dp)
                         .clip(CircleShape)
                         .background(terracottaColor),
                     contentAlignment = Alignment.Center
                 ) {
                     if (isSending) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
                             CircularProgressIndicator(
-                                modifier = Modifier.size(32.dp),
+                                modifier = Modifier.size(24.dp),
                                 color = MaterialTheme.colorScheme.onTertiary,
-                                strokeWidth = 3.dp
+                                strokeWidth = 2.5.dp
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(

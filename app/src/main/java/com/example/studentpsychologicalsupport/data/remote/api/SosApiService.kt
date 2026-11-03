@@ -24,4 +24,9 @@ interface SosApiService {
     suspend fun getActiveSos(
         @Header("Authorization") authHeader: String
     ): Response<ApiResponseDto<SosResponseDto?>>
+
+    @POST("api/v1/sos/cancel")
+    suspend fun cancelActiveSos(
+        @Header("Authorization") authHeader: String
+    ): Response<ApiResponseDto<SosResponseDto?>>
 }
