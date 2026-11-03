@@ -42,8 +42,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.studentpsychologicalsupport.R
 import com.example.studentpsychologicalsupport.core.EmergencyContacts
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
@@ -57,7 +59,7 @@ import kotlinx.coroutines.launch
  * - Rung haptic khi hoàn thành 3s và kích hoạt onSosTriggered.
  * - Hiển thị hotline khẩn cấp liên kết qua EmergencyContacts (luôn nhìn thấy và bấm được).
  * - Trạng thái "Đang gửi..." hiển thị rõ ràng khi đang phát tín hiệu lên máy chủ.
- * - Hiển thị trạng thái SOS đang kích hoạt kèm nút hủy "Tôi đã an toàn".
+ * - Hiển thị trạng thái SOS đang kích hoạt và thông báo chuyên viên đang tiếp nhận.
  */
 @Composable
 fun SosCard(
@@ -97,34 +99,26 @@ fun SosCard(
                         .background(MaterialTheme.appColors.statusPendingBg)
                         .padding(horizontal = 12.dp, vertical = 8.dp)
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Tín hiệu SOS đang hoạt động",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.error
+                        )
+                        if (!activeSosCode.isNullOrBlank()) {
                             Text(
-                                text = "Tín hiệu SOS đang hoạt động",
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.error
+                                text = "Mã sự kiện: $activeSosCode",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
-                            if (!activeSosCode.isNullOrBlank()) {
-                                Text(
-                                    text = "Mã: $activeSosCode",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
                         }
-                        if (onCancelSosClick != null) {
-                            TextButton(onClick = onCancelSosClick) {
-                                Text(
-                                    text = "Tôi đã ổn (Hủy)",
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.primary
-                                )
-                            }
-                        }
+                        Text(
+                            text = "Phòng tham vấn đang tiếp nhận tín hiệu và sẽ liên hệ hỗ trợ bạn.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
                     }
                 }
                 Spacer(modifier = Modifier.height(14.dp))
@@ -211,20 +205,35 @@ fun SosCard(
                             )
                         }
                     } else {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
                             Text(
                                 text = stringResource(R.string.home_sos_title),
-                                style = MaterialTheme.typography.displaySmall,
-                                color = MaterialTheme.colorScheme.onTertiary
+                                style = MaterialTheme.typography.headlineMedium.copy(
+                                    fontWeight = FontWeight.Black,
+                                    letterSpacing = 1.sp
+                                ),
+                                color = MaterialTheme.colorScheme.onTertiary,
+                                textAlign = TextAlign.Center
                             )
+                            Spacer(modifier = Modifier.height(2.dp))
                             Text(
                                 text = if (progress.value > 0f) {
-                                    stringResource(R.string.home_sos_holding)
+                                    "Đang kích hoạt..."
                                 } else {
                                     stringResource(R.string.home_sos_subtitle)
                                 },
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.95f)
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = if (progress.value > 0f) FontWeight.Bold else FontWeight.Medium
+                                ),
+                                color = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.95f),
+                                textAlign = TextAlign.Center,
+                                maxLines = 1
                             )
                         }
                     }

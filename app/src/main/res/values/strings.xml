@@ -339,12 +339,12 @@
     <string name="sos_sent_btn_save_note">Gửi thêm ghi chú</string>
     <string name="sos_sent_note_saved">Đã lưu ghi chú bổ sung.</string>
     <string name="sos_sent_btn_hotline">Gọi đường dây khẩn cấp nhà trường</string>
-    <string name="sos_sent_cancel_link">Tôi bấm nhầm / Tôi đã ổn (Hủy yêu cầu)</string>
-    <string name="sos_sent_cancel_dialog_title">Hủy yêu cầu SOS?</string>
-    <string name="sos_sent_cancel_dialog_desc">Bạn có chắc chắn muốn hủy yêu cầu khẩn cấp này không?</string>
-    <string name="sos_sent_cancel_confirm">Xác nhận hủy</string>
+    <string name="sos_sent_cancel_link">Báo bấm nhầm / Tôi đã an toàn</string>
+    <string name="sos_sent_cancel_dialog_title">Báo bấm nhầm / Đã an toàn</string>
+    <string name="sos_sent_cancel_dialog_desc">Hệ thống sẽ gửi thông báo đến chuyên viên tham vấn để biết bạn hiện đã ổn hoặc thao tác nhầm. Bạn có muốn gửi thông báo này?</string>
+    <string name="sos_sent_cancel_confirm">Gửi xác nhận</string>
     <string name="sos_sent_cancel_dismiss">Quay lại</string>
-    <string name="sos_sent_cancel_success">Đã hủy yêu cầu khẩn cấp thành công.</string>
+    <string name="sos_sent_cancel_success">Đã ghi nhận bạn báo bấm nhầm. Chuyên viên sẽ ghi nhận và hoàn tất đóng sự kiện.</string>
 
     <!-- 6.2: SOS Failed Screen Strings -->
     <string name="sos_failed_title">SOS - Chưa gửi được</string>
