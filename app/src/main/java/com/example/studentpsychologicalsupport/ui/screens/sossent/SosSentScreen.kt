@@ -70,8 +70,13 @@ import com.example.studentpsychologicalsupport.ui.theme.spacing
 
 @Composable
 fun SosSentScreen(
-    viewModel: SosSentViewModel = remember {
-        SosSentViewModel(FakeSosRepository(targetStatus = SosStatus.SENT))
+    context: android.content.Context = androidx.compose.ui.platform.LocalContext.current,
+    viewModel: SosSentViewModel = remember(context) {
+        SosSentViewModel(
+            repository = com.example.studentpsychologicalsupport.data.repository.RemoteSosRepository(
+                context = context
+            )
+        )
     },
     onNavigateBack: () -> Unit = {},
     onSosCancelled: () -> Unit = {}
@@ -138,7 +143,7 @@ fun SosSentScreen(
         onNoteChanged = viewModel::onNoteChanged,
         onSubmitNote = viewModel::submitSupplementaryNote,
         onCallEmergencyHotline = {
-            val phone = EmergencyContacts.CAMPUS_EMERGENCY_PHONE_NUMBER
+            val phone = EmergencyContacts.getEffectiveEmergencyNumber()
             val intent = Intent(Intent.ACTION_DIAL).apply {
                 data = Uri.parse("tel:$phone")
             }
@@ -262,7 +267,7 @@ fun SosSentContent(
                                 label = stringResource(R.string.sos_sent_time_label),
                                 value = event.timestamp
                             )
-                            event.primaryContactName?.let { contact ->
+                            event.primaryContactName?.takeIf { it.isNotBlank() }?.let { contact ->
                                 DetailRow(
                                     label = stringResource(R.string.sos_sent_contact_label),
                                     value = "$contact · Đã báo qua SMS/App"

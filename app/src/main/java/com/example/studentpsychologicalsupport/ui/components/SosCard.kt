@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,13 +53,15 @@ import kotlinx.coroutines.launch
  * - Áp dụng cơ chế Nhấn giữ 3 giây (Press & Hold) chống bấm nhầm.
  * - Vòng tiến trình bo tròn (Circular Progress Ring) chạy quanh nút trong 3s.
  * - Rung haptic khi hoàn thành 3s và kích hoạt onSosTriggered.
- * - Hiển thị hotline khẩn cấp liên kết qua EmergencyContacts.
+ * - Hiển thị hotline khẩn cấp liên kết qua EmergencyContacts (luôn nhìn thấy và bấm được).
+ * - Trạng thái "Đang gửi..." hiển thị rõ ràng khi đang phát tín hiệu lên máy chủ.
  */
 @Composable
 fun SosCard(
     onSosTriggered: () -> Unit,
     onEmergencyCallClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isSending: Boolean = false
 ) {
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
@@ -85,35 +88,39 @@ fun SosCard(
                     .size(136.dp)
                     .clip(CircleShape)
                     .background(terracottaLightColor)
-                    .pointerInput(Unit) {
-                        detectTapGestures(
-                            onPress = {
-                                val job = scope.launch {
-                                    progress.animateTo(
-                                        targetValue = 1f,
-                                        animationSpec = tween(durationMillis = 3000, easing = LinearEasing)
-                                    )
-                                    if (progress.value >= 1f) {
-                                        try {
-                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        } catch (_: Exception) {}
-                                        onSosTriggered()
+                    .then(
+                        if (!isSending) {
+                            Modifier.pointerInput(Unit) {
+                                detectTapGestures(
+                                    onPress = {
+                                        val job = scope.launch {
+                                            progress.animateTo(
+                                                targetValue = 1f,
+                                                animationSpec = tween(durationMillis = 3000, easing = LinearEasing)
+                                            )
+                                            if (progress.value >= 1f) {
+                                                try {
+                                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                } catch (_: Exception) {}
+                                                onSosTriggered()
+                                            }
+                                        }
+                                        val released = tryAwaitRelease()
+                                        if (released) {
+                                            job.cancel()
+                                            scope.launch {
+                                                progress.snapTo(0f)
+                                            }
+                                        }
                                     }
-                                }
-                                val released = tryAwaitRelease()
-                                if (released) {
-                                    job.cancel()
-                                    scope.launch {
-                                        progress.snapTo(0f)
-                                    }
-                                }
+                                )
                             }
-                        )
-                    },
+                        } else Modifier
+                    ),
                 contentAlignment = Alignment.Center
             ) {
                 // Vòng tiến trình viền đậm (khi nhấn giữ)
-                if (progress.value > 0f) {
+                if (!isSending && progress.value > 0f) {
                     Canvas(modifier = Modifier.fillMaxSize()) {
                         drawArc(
                             color = terracottaColor,
@@ -133,21 +140,37 @@ fun SosCard(
                         .background(terracottaColor),
                     contentAlignment = Alignment.Center
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = stringResource(R.string.home_sos_title),
-                            style = MaterialTheme.typography.displaySmall,
-                            color = MaterialTheme.colorScheme.onTertiary
-                        )
-                        Text(
-                            text = if (progress.value > 0f) {
-                                stringResource(R.string.home_sos_holding)
-                            } else {
-                                stringResource(R.string.home_sos_subtitle)
-                            },
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.95f)
-                        )
+                    if (isSending) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(32.dp),
+                                color = MaterialTheme.colorScheme.onTertiary,
+                                strokeWidth = 3.dp
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "Đang gửi...",
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onTertiary
+                            )
+                        }
+                    } else {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = stringResource(R.string.home_sos_title),
+                                style = MaterialTheme.typography.displaySmall,
+                                color = MaterialTheme.colorScheme.onTertiary
+                            )
+                            Text(
+                                text = if (progress.value > 0f) {
+                                    stringResource(R.string.home_sos_holding)
+                                } else {
+                                    stringResource(R.string.home_sos_subtitle)
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.95f)
+                            )
+                        }
                     }
                 }
             }
@@ -156,7 +179,7 @@ fun SosCard(
 
             // Mô tả hành vi nhấn giữ 3 giây
             Text(
-                text = stringResource(R.string.home_sos_description),
+                text = if (isSending) "Đang kết nối tới tổng đài hỗ trợ..." else stringResource(R.string.home_sos_description),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -169,7 +192,7 @@ fun SosCard(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Dòng liên hệ đường dây khẩn cấp
+            // Dòng liên hệ đường dây khẩn cấp (luôn nhìn thấy và hoạt động)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center

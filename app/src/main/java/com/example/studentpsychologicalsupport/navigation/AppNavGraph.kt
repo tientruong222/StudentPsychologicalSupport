@@ -1,5 +1,10 @@
 package com.example.studentpsychologicalsupport.navigation
 
+import android.content.Intent
+import android.net.Uri
+import androidx.compose.ui.platform.LocalContext
+import com.example.studentpsychologicalsupport.core.EmergencyContacts
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -218,7 +223,17 @@ fun NavGraphBuilder.studentGraph(navController: NavHostController) {
                 onContactsClick = { navController.navigate(Routes.Student.SAFE_CONTACTS) },
                 onSupportRequestClick = { navController.navigate(Routes.Student.SUPPORT_REQUEST) },
                 onAppointmentClick = { navController.navigate(Routes.Student.APPOINTMENTS) },
-                onSosTriggered = { navController.navigate(Routes.Student.SOS_SENT) },
+                onSosSuccess = { navController.navigate(Routes.Student.SOS_SENT) },
+                onSosFailed = { isUnauthorized ->
+                    navController.navigate(Routes.Student.SOS_FAILED)
+                },
+                onEmergencyCallClick = {
+                    val phone = EmergencyContacts.getEffectiveEmergencyNumber()
+                    val intent = Intent(Intent.ACTION_DIAL).apply {
+                        data = Uri.parse("tel:$phone")
+                    }
+                    navController.context.startActivity(intent)
+                },
                 onTabSelected = { tab ->
                     when (tab) {
                         NavTab.HOME -> Unit
@@ -303,7 +318,7 @@ fun NavGraphBuilder.studentGraph(navController: NavHostController) {
             SupportRequestScreen(
                 onBackClick = { navController.popBackStack() },
                 onViewSentRequestsClick = { navController.navigate(Routes.Student.REQUEST_SENT) },
-                onSosClick = { navController.navigate(Routes.Student.SOS_SENT) },
+                onSosClick = { navController.navigate(Routes.Student.HOME) },
                 onSubmitSuccess = {
                     navController.navigate(Routes.Student.REQUEST_SENT) {
                         popUpTo(Routes.Student.SUPPORT_REQUEST) { inclusive = true }

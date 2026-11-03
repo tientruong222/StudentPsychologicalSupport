@@ -60,8 +60,15 @@ import com.example.studentpsychologicalsupport.ui.theme.spacing
 
 @Composable
 fun SosFailedScreen(
-    viewModel: SosFailedViewModel = remember {
-        SosFailedViewModel(FakeSosRepository(targetStatus = SosStatus.FAILED))
+    context: android.content.Context = androidx.compose.ui.platform.LocalContext.current,
+    isUnauthorized: Boolean = false,
+    viewModel: SosFailedViewModel = remember(context, isUnauthorized) {
+        SosFailedViewModel(
+            repository = com.example.studentpsychologicalsupport.data.repository.RemoteSosRepository(
+                context = context
+            ),
+            initialIsUnauthorized = isUnauthorized
+        )
     },
     onNavigateBack: () -> Unit = {},
     onRetrySuccess: () -> Unit = {}
@@ -96,7 +103,7 @@ fun SosFailedScreen(
         onNavigateBack = onNavigateBack,
         onRetry = { viewModel.retrySos() },
         onCallEmergencyHotline = {
-            val phone = EmergencyContacts.CAMPUS_EMERGENCY_PHONE_NUMBER
+            val phone = EmergencyContacts.getEffectiveEmergencyNumber()
             val intent = Intent(Intent.ACTION_DIAL).apply {
                 data = Uri.parse("tel:$phone")
             }
@@ -205,13 +212,16 @@ fun SosFailedContent(
                     verticalArrangement = Arrangement.spacedBy(spacing.small)
                 ) {
                     Text(
-                        text = "Lưu hàng đợi tự động",
+                        text = if (uiState.isUnauthorized) "Phiên đăng nhập đã hết hạn" else "Lưu hàng đợi tự động",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.Bold,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = stringResource(R.string.sos_failed_queue_desc),
+                        text = if (uiState.isUnauthorized)
+                            "Phiên làm việc của bạn đã hết hạn và hệ thống chưa hỗ trợ tự làm mới phiên. Yêu cầu SOS không thể tự gửi lại. Vui lòng bấm gọi đường dây khẩn cấp bên dưới để được trợ giúp ngay lập tức!"
+                        else
+                            stringResource(R.string.sos_failed_queue_desc),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

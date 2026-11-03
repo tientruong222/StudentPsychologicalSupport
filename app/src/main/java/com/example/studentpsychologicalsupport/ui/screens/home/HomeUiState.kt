@@ -11,5 +11,6 @@ data class HomeUiState(
     val upcomingAppointment: Appointment? = null,
     val selectedTab: NavTab = NavTab.HOME,
     val isSosActive: Boolean = false,
+    val isSosSending: Boolean = false,
     val hasUnreadNotifications: Boolean = false
 )

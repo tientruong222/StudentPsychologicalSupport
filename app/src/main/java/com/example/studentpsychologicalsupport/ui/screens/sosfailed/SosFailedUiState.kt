@@ -8,6 +8,7 @@ import com.example.studentpsychologicalsupport.domain.model.SosEvent
 data class SosFailedUiState(
     val isRetrying: Boolean = false,
     val isSuccess: Boolean = false,
+    val isUnauthorized: Boolean = false,
     val event: SosEvent? = null,
     val errorMessage: String? = null,
     val userMessage: String? = null
