@@ -35,3 +35,18 @@ data class SosEvent(
     val supplementaryNote: String? = null,
     val isCancelled: Boolean = false
 )
+
+/**
+ * Ngoại lệ khi phiên đăng nhập hết hạn (401) lúc gửi SOS.
+ * Không điều hướng về đăng nhập, chuyển sang SosFailedScreen và giữ nút gọi hoạt động.
+ */
+class UnauthorizedSosException(
+    message: String = "Phiên đăng nhập đã hết hạn. Vui lòng bấm gọi đường dây khẩn cấp bên dưới để được hỗ trợ ngay lập tức."
+) : RuntimeException(message)
+
+/**
+ * Ngoại lệ mất kết nối mạng khi gửi SOS. Tín hiệu được lưu bền để gửi lại.
+ */
+class NetworkSosException(
+    message: String = "Không thể kết nối mạng. Tín hiệu SOS đã được xếp hàng tự gửi lại khi có mạng."
+) : RuntimeException(message)

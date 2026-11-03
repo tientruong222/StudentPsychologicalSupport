@@ -1,0 +1,38 @@
+package com.example.studentpsychologicalsupport.data.remote.dto
+
+import com.google.gson.annotations.SerializedName
+
+/**
+ * DTO nhận thông tin phản hồi sau khi kích hoạt SOS (khớp với SE1-69 SosResponse).
+ */
+data class SosResponseDto(
+    @SerializedName("requestId")
+    val requestId: Int? = null,
+
+    @SerializedName("requestCode")
+    val requestCode: String? = null,
+
+    @SerializedName("status")
+    val status: String? = null,
+
+    @SerializedName("source")
+    val source: String? = null,
+
+    @SerializedName("latitude")
+    val latitude: Double? = null,
+
+    @SerializedName("longitude")
+    val longitude: Double? = null,
+
+    @SerializedName("triggeredAt")
+    val triggeredAt: String? = null,
+
+    @SerializedName("createdAt")
+    val createdAt: String? = null,
+
+    @SerializedName("primaryContactName")
+    val primaryContactName: String? = null,
+
+    @SerializedName("primaryContactPhone")
+    val primaryContactPhone: String? = null
+)

@@ -1,8 +1,11 @@
 package com.example.studentpsychologicalsupport.ui.screens.sosfailed
 
 import com.example.studentpsychologicalsupport.data.fake.FakeSosRepository
+import com.example.studentpsychologicalsupport.domain.model.SosEvent
 import com.example.studentpsychologicalsupport.domain.model.SosStatus
+import com.example.studentpsychologicalsupport.domain.model.UnauthorizedSosException
 import com.example.studentpsychologicalsupport.domain.model.UserRole
+import com.example.studentpsychologicalsupport.domain.repository.SosRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -68,6 +71,30 @@ class SosFailedViewModelTest {
         val state = viewModel.uiState.value
         assertFalse(state.isRetrying)
         assertFalse(state.isSuccess)
+        assertNotNull(state.errorMessage)
+    }
+
+    @Test
+    fun retrySos_401Error_setsIsUnauthorizedTrue() = runBlocking {
+        val repo = object : SosRepository {
+            override suspend fun triggerSos(role: UserRole): Result<SosEvent> = Result.failure(UnauthorizedSosException())
+            override suspend fun retrySos(role: UserRole): Result<SosEvent> = Result.failure(UnauthorizedSosException())
+            override suspend fun getSosEvent(eventId: String, role: UserRole): Result<SosEvent> = Result.failure(UnauthorizedSosException())
+            override suspend fun sendSupplementaryNote(eventId: String, note: String, role: UserRole): Result<Unit> = Result.success(Unit)
+            override suspend fun cancelSosMisclick(eventId: String, role: UserRole): Result<Unit> = Result.success(Unit)
+        }
+        val viewModel = SosFailedViewModel(
+            repository = repo,
+            currentUserRole = UserRole.STUDENT,
+            dispatcher = Dispatchers.Unconfined
+        )
+
+        viewModel.retrySos()
+
+        val state = viewModel.uiState.value
+        assertFalse(state.isRetrying)
+        assertFalse(state.isSuccess)
+        assertTrue(state.isUnauthorized)
         assertNotNull(state.errorMessage)
     }
 }

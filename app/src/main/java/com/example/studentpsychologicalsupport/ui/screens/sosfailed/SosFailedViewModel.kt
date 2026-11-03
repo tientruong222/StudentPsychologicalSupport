@@ -3,6 +3,7 @@ package com.example.studentpsychologicalsupport.ui.screens.sosfailed
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studentpsychologicalsupport.domain.model.SosEvent
+import com.example.studentpsychologicalsupport.domain.model.UnauthorizedSosException
 import com.example.studentpsychologicalsupport.domain.model.UserRole
 import com.example.studentpsychologicalsupport.domain.repository.SosRepository
 import kotlinx.coroutines.CoroutineDispatcher
@@ -19,10 +20,11 @@ import kotlinx.coroutines.launch
 class SosFailedViewModel(
     private val repository: SosRepository,
     private val currentUserRole: UserRole = UserRole.STUDENT,
-    private val dispatcher: CoroutineDispatcher = Dispatchers.Main
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
+    initialIsUnauthorized: Boolean = false
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(SosFailedUiState())
+    private val _uiState = MutableStateFlow(SosFailedUiState(isUnauthorized = initialIsUnauthorized))
     val uiState: StateFlow<SosFailedUiState> = _uiState.asStateFlow()
 
     fun retrySos(onSuccess: (SosEvent) -> Unit = {}) {
@@ -34,15 +36,18 @@ class SosFailedViewModel(
                     it.copy(
                         isRetrying = false,
                         isSuccess = true,
+                        isUnauthorized = false,
                         event = event,
                         userMessage = "Gửi lại SOS thành công!"
                     )
                 }
                 onSuccess(event)
             }.onFailure { throwable ->
+                val isAuthError = throwable is UnauthorizedSosException
                 _uiState.update {
                     it.copy(
                         isRetrying = false,
+                        isUnauthorized = isAuthError,
                         errorMessage = throwable.message ?: "Vẫn chưa thể kết nối mạng. Vui lòng bấm gọi khẩn cấp bên dưới."
                     )
                 }

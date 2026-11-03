@@ -1,6 +1,7 @@
 package com.example.studentpsychologicalsupport.data.remote
 
 import com.example.studentpsychologicalsupport.data.remote.api.AuthApiService
+import com.example.studentpsychologicalsupport.data.remote.api.SosApiService
 import com.example.studentpsychologicalsupport.data.remote.api.SupportApiService
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -26,6 +27,7 @@ object NetworkModule {
     fun setBaseUrl(url: String) {
         baseUrl = if (url.endsWith("/")) url else "$url/"
         retrofitInstance = null
+        sosRetrofitInstance = null
     }
 
     private val loggingInterceptor by lazy {
@@ -44,8 +46,23 @@ object NetworkModule {
             .build()
     }
 
+    /**
+     * Client riêng cho SOS với hạn chờ 10 giây theo yêu cầu NFR SOS (không đổi timeout chung 15s).
+     */
+    private val sosOkHttpClient by lazy {
+        okHttpClient.newBuilder()
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(10, TimeUnit.SECONDS)
+            .writeTimeout(10, TimeUnit.SECONDS)
+            .callTimeout(10, TimeUnit.SECONDS)
+            .build()
+    }
+
     @Volatile
     private var retrofitInstance: Retrofit? = null
+
+    @Volatile
+    private var sosRetrofitInstance: Retrofit? = null
 
     private fun getRetrofit(): Retrofit {
         return retrofitInstance ?: synchronized(this) {
@@ -58,11 +75,26 @@ object NetworkModule {
         }
     }
 
+    private fun getSosRetrofit(): Retrofit {
+        return sosRetrofitInstance ?: synchronized(this) {
+            sosRetrofitInstance ?: Retrofit.Builder()
+                .baseUrl(baseUrl)
+                .client(sosOkHttpClient)
+                .addConverterFactory(GsonConverterFactory.create())
+                .build()
+                .also { sosRetrofitInstance = it }
+        }
+    }
+
     val authApiService: AuthApiService by lazy {
         getRetrofit().create(AuthApiService::class.java)
     }
 
     val supportApiService: SupportApiService by lazy {
         getRetrofit().create(SupportApiService::class.java)
+    }
+
+    val sosApiService: SosApiService by lazy {
+        getSosRetrofit().create(SosApiService::class.java)
     }
 }

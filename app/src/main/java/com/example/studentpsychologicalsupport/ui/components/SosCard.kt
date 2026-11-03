@@ -20,11 +20,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -39,8 +42,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.studentpsychologicalsupport.R
 import com.example.studentpsychologicalsupport.core.EmergencyContacts
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
@@ -52,13 +57,19 @@ import kotlinx.coroutines.launch
  * - Áp dụng cơ chế Nhấn giữ 3 giây (Press & Hold) chống bấm nhầm.
  * - Vòng tiến trình bo tròn (Circular Progress Ring) chạy quanh nút trong 3s.
  * - Rung haptic khi hoàn thành 3s và kích hoạt onSosTriggered.
- * - Hiển thị hotline khẩn cấp liên kết qua EmergencyContacts.
+ * - Hiển thị hotline khẩn cấp liên kết qua EmergencyContacts (luôn nhìn thấy và bấm được).
+ * - Trạng thái "Đang gửi..." hiển thị rõ ràng khi đang phát tín hiệu lên máy chủ.
+ * - Hiển thị trạng thái SOS đang kích hoạt và thông báo chuyên viên đang tiếp nhận.
  */
 @Composable
 fun SosCard(
     onSosTriggered: () -> Unit,
     onEmergencyCallClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    isSending: Boolean = false,
+    isSosActive: Boolean = false,
+    activeSosCode: String? = null,
+    onCancelSosClick: (() -> Unit)? = null
 ) {
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
@@ -79,75 +90,152 @@ fun SosCard(
                 .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            // Banner hiển thị khi có SOS đang kích hoạt
+            if (isSosActive) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.appColors.statusPendingBg)
+                        .padding(horizontal = 12.dp, vertical = 8.dp)
+                ) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(
+                            text = "Tín hiệu SOS đang hoạt động",
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.error
+                        )
+                        if (!activeSosCode.isNullOrBlank()) {
+                            Text(
+                                text = "Mã sự kiện: $activeSosCode",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Text(
+                            text = "Phòng tham vấn đang tiếp nhận tín hiệu và sẽ liên hệ hỗ trợ bạn.",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+                Spacer(modifier = Modifier.height(14.dp))
+            }
+
             // Nút bấm tròn SOS kèm vòng tiến trình chạy quanh
             Box(
                 modifier = Modifier
                     .size(136.dp)
                     .clip(CircleShape)
                     .background(terracottaLightColor)
-                    .pointerInput(Unit) {
-                        detectTapGestures(
-                            onPress = {
-                                val job = scope.launch {
-                                    progress.animateTo(
-                                        targetValue = 1f,
-                                        animationSpec = tween(durationMillis = 3000, easing = LinearEasing)
-                                    )
-                                    if (progress.value >= 1f) {
-                                        try {
-                                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                        } catch (_: Exception) {}
-                                        onSosTriggered()
+                    .then(
+                        if (!isSending) {
+                            Modifier.pointerInput(Unit) {
+                                detectTapGestures(
+                                    onPress = {
+                                        val job = scope.launch {
+                                            progress.animateTo(
+                                                targetValue = 1f,
+                                                animationSpec = tween(durationMillis = 3000, easing = LinearEasing)
+                                            )
+                                            if (progress.value >= 1f) {
+                                                try {
+                                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                                } catch (_: Exception) {}
+                                                onSosTriggered()
+                                            }
+                                        }
+                                        val released = tryAwaitRelease()
+                                        if (released) {
+                                            job.cancel()
+                                            scope.launch {
+                                                progress.snapTo(0f)
+                                            }
+                                        }
                                     }
-                                }
-                                val released = tryAwaitRelease()
-                                if (released) {
-                                    job.cancel()
-                                    scope.launch {
-                                        progress.snapTo(0f)
-                                    }
-                                }
+                                )
                             }
-                        )
-                    },
+                        } else Modifier
+                    ),
                 contentAlignment = Alignment.Center
             ) {
-                // Vòng tiến trình viền đậm (khi nhấn giữ)
-                if (progress.value > 0f) {
-                    Canvas(modifier = Modifier.fillMaxSize()) {
+                // Vòng bo tròn chỉ báo tiến trình nhấn giữ
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    val strokeWidth = 5.dp.toPx()
+                    drawCircle(
+                        color = terracottaColor.copy(alpha = 0.2f),
+                        style = Stroke(width = strokeWidth)
+                    )
+                    if (progress.value > 0f) {
                         drawArc(
                             color = terracottaColor,
                             startAngle = -90f,
                             sweepAngle = 360f * progress.value,
                             useCenter = false,
-                            style = Stroke(width = 6.dp.toPx(), cap = StrokeCap.Round)
+                            style = Stroke(width = strokeWidth, cap = StrokeCap.Round)
                         )
                     }
                 }
 
-                // Nút tròn SOS trung tâm
+                // Nút tròn bên trong
                 Box(
                     modifier = Modifier
-                        .size(116.dp)
+                        .size(108.dp)
                         .clip(CircleShape)
                         .background(terracottaColor),
                     contentAlignment = Alignment.Center
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = stringResource(R.string.home_sos_title),
-                            style = MaterialTheme.typography.displaySmall,
-                            color = MaterialTheme.colorScheme.onTertiary
-                        )
-                        Text(
-                            text = if (progress.value > 0f) {
-                                stringResource(R.string.home_sos_holding)
-                            } else {
-                                stringResource(R.string.home_sos_subtitle)
-                            },
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.95f)
-                        )
+                    if (isSending) {
+                        Column(
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(24.dp),
+                                color = MaterialTheme.colorScheme.onTertiary,
+                                strokeWidth = 2.5.dp
+                            )
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "Đang gửi...",
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onTertiary
+                            )
+                        }
+                    } else {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 8.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center
+                        ) {
+                            Text(
+                                text = stringResource(R.string.home_sos_title),
+                                style = MaterialTheme.typography.headlineMedium.copy(
+                                    fontWeight = FontWeight.Black,
+                                    letterSpacing = 1.sp
+                                ),
+                                color = MaterialTheme.colorScheme.onTertiary,
+                                textAlign = TextAlign.Center
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = if (progress.value > 0f) {
+                                    "Đang kích hoạt..."
+                                } else {
+                                    stringResource(R.string.home_sos_subtitle)
+                                },
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontWeight = if (progress.value > 0f) FontWeight.Bold else FontWeight.Medium
+                                ),
+                                color = MaterialTheme.colorScheme.onTertiary.copy(alpha = 0.95f),
+                                textAlign = TextAlign.Center,
+                                maxLines = 1
+                            )
+                        }
                     }
                 }
             }
@@ -156,7 +244,7 @@ fun SosCard(
 
             // Mô tả hành vi nhấn giữ 3 giây
             Text(
-                text = stringResource(R.string.home_sos_description),
+                text = if (isSending) "Đang kết nối tới tổng đài hỗ trợ..." else stringResource(R.string.home_sos_description),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -169,7 +257,7 @@ fun SosCard(
 
             Spacer(modifier = Modifier.height(10.dp))
 
-            // Dòng liên hệ đường dây khẩn cấp
+            // Dòng liên hệ đường dây khẩn cấp (luôn nhìn thấy và hoạt động)
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.Center

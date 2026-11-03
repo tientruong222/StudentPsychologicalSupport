@@ -13,20 +13,19 @@ data class CreateSupportRequestDto(
 
 data class SupportRequestResponseDto(
     @SerializedName("requestId")
-    val requestId: Int,
+    val requestId: Int? = null,
     @SerializedName("requestCode")
-    val requestCode: String,
+    val requestCode: String? = null,
     @SerializedName("issueGroup")
-    val issueGroup: String,
+    val issueGroup: String? = null,
     @SerializedName("description")
-    val description: String,
+    val description: String? = null,
     @SerializedName("contactPhone")
     val contactPhone: String? = null,
     @SerializedName("status")
-    val status: String,
+    val status: String? = null,
     @SerializedName("statusNote")
     val statusNote: String? = null,
     @SerializedName("createdAt")
-    val createdAt: String
+    val createdAt: String? = null
 )
-

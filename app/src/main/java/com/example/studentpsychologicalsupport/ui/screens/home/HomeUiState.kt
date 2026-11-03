@@ -1,6 +1,7 @@
 package com.example.studentpsychologicalsupport.ui.screens.home
 
 import com.example.studentpsychologicalsupport.domain.model.Appointment
+import com.example.studentpsychologicalsupport.domain.model.SosEvent
 import com.example.studentpsychologicalsupport.ui.components.NavTab
 
 /**
@@ -11,5 +12,7 @@ data class HomeUiState(
     val upcomingAppointment: Appointment? = null,
     val selectedTab: NavTab = NavTab.HOME,
     val isSosActive: Boolean = false,
+    val activeSosEvent: SosEvent? = null,
+    val isSosSending: Boolean = false,
     val hasUnreadNotifications: Boolean = false
 )

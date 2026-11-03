@@ -20,7 +20,8 @@ import kotlinx.coroutines.withContext
  * Triển khai Remote của [SupportRepository] kết nối với Backend Spring Boot.
  * Tuân thủ quy tắc:
  * - Không log description, thông tin nhạy cảm.
- * - Ánh xạ an toàn từ enum backend sang UI model (có fallback dự phòng).
+ * - Ánh xạ an toàn từ enum backend sang UI model (có fallback dự phòng, null-safety).
+ * - Tự động nhận diện bản ghi từ luồng SOS để hiển thị đúng nhãn "Khẩn cấp (SOS)".
  * - Các hàm Lịch hẹn/Booking chưa có API backend được ủy quyền an toàn cho FakeRepository.
  */
 class RemoteSupportRepository(
@@ -31,14 +32,16 @@ class RemoteSupportRepository(
     private val gson: Gson = Gson()
 ) : SupportRepository {
 
-    private val sessionManager: SessionManager? = sessionManager ?: SessionManager.getInstanceOrNull()
+    private val explicitSessionManager: SessionManager? = sessionManager
+    private val currentSessionManager: SessionManager?
+        get() = explicitSessionManager ?: SessionManager.getInstanceOrNull()
 
     override suspend fun submitSupportRequest(
         category: String,
         description: String
     ): Result<SupportRequest> = withContext(ioDispatcher) {
         try {
-            val token = sessionManager?.getAccessToken()
+            val token = currentSessionManager?.getAccessToken()
             val authHeader = if (token.isNullOrBlank()) "" else "Bearer $token"
 
             val issueGroup = mapCategoryToIssueGroup(category)
@@ -71,12 +74,12 @@ class RemoteSupportRepository(
 
     override suspend fun getSupportRequests(): Result<List<SupportRequest>> = withContext(ioDispatcher) {
         try {
-            val token = sessionManager?.getAccessToken()
+            val token = currentSessionManager?.getAccessToken()
             val authHeader = if (token.isNullOrBlank()) "" else "Bearer $token"
 
             val response = supportApiService.getMySupportRequests(authHeader)
             if (response.isSuccessful && response.body()?.data != null) {
-                val dtoList = response.body()!!.data!!
+                val dtoList = response.body()!!.data ?: emptyList()
                 val list = dtoList.map { mapDtoToDomain(it) }
                 Result.success(list)
             } else {
@@ -141,8 +144,9 @@ class RemoteSupportRepository(
         }
     }
 
-    private fun mapIssueGroupToCategory(issueGroup: String): String {
-        return when (issueGroup.uppercase()) {
+    private fun mapIssueGroupToCategory(issueGroup: String?): String {
+        if (issueGroup.isNullOrBlank()) return "Khó khăn khác"
+        return when (issueGroup.trim().uppercase()) {
             "ACADEMIC" -> "Học tập"
             "RELATIONSHIP" -> "Quan hệ bạn bè/gia đình"
             "FINANCIAL" -> "Tài chính"
@@ -151,7 +155,7 @@ class RemoteSupportRepository(
     }
 
     private fun mapDtoToDomain(dto: SupportRequestResponseDto, originalCategory: String? = null): SupportRequest {
-        val domainStatus = when (dto.status.uppercase()) {
+        val domainStatus = when (dto.status?.trim()?.uppercase()) {
             "PENDING" -> SupportRequestStatus.PENDING
             "ACKNOWLEDGED", "IN_PROGRESS" -> SupportRequestStatus.ACCEPTED
             "CLOSED" -> SupportRequestStatus.CONVERTED_TO_APPOINTMENT
@@ -159,22 +163,35 @@ class RemoteSupportRepository(
             else -> SupportRequestStatus.PENDING
         }
 
-        val categoryText = originalCategory ?: mapIssueGroupToCategory(dto.issueGroup)
-        val formattedTime = if (dto.createdAt.contains("T")) {
-            val parts = dto.createdAt.split("T")
-            "Gửi ${parts[0]} ${parts[1].take(5)}"
+        val isSos = dto.issueGroup.isNullOrBlank() ||
+                dto.requestCode?.startsWith("SOS", ignoreCase = true) == true ||
+                dto.description?.contains("SOS", ignoreCase = true) == true
+
+        val categoryText = when {
+            !originalCategory.isNullOrBlank() -> originalCategory
+            isSos -> "Khẩn cấp (SOS)"
+            else -> mapIssueGroupToCategory(dto.issueGroup)
+        }
+
+        val createdAt = dto.createdAt.orEmpty()
+        val formattedTime = if (createdAt.contains("T")) {
+            val parts = createdAt.split("T")
+            val time = if (parts.size > 1) parts[1].take(5) else ""
+            "Gửi ${parts[0]} $time".trim()
+        } else if (createdAt.isNotBlank()) {
+            "Gửi $createdAt"
         } else {
-            "Gửi ${dto.createdAt}"
+            "Vừa gửi"
         }
 
         return SupportRequest(
-            id = dto.requestId.toString(),
-            code = dto.requestCode,
+            id = (dto.requestId ?: 0).toString(),
+            code = dto.requestCode ?: "YC-CHUA-RO",
             category = categoryText,
-            description = dto.description,
+            description = dto.description ?: "",
             status = domainStatus,
             submittedAt = formattedTime,
-            statusNote = dto.statusNote ?: "Chưa có chuyên viên tiếp nhận"
+            statusNote = dto.statusNote ?: if (isSos) "Đang trong quy trình trợ giúp khẩn cấp" else "Chưa có chuyên viên tiếp nhận"
         )
     }
 
@@ -199,4 +216,3 @@ class RemoteSupportRepository(
         }
     }
 }
-

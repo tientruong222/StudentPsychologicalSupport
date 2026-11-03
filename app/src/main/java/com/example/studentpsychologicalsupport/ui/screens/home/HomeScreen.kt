@@ -66,9 +66,18 @@ import com.example.studentpsychologicalsupport.ui.theme.spacing
 @Composable
 fun HomeScreen(
     modifier: Modifier = Modifier,
-    viewModel: HomeViewModel = remember { HomeViewModel() },
+    context: android.content.Context = androidx.compose.ui.platform.LocalContext.current,
+    viewModel: HomeViewModel = remember(context) {
+        HomeViewModel(
+            sosRepository = com.example.studentpsychologicalsupport.data.repository.RemoteSosRepository(
+                context = context,
+                locationHelper = com.example.studentpsychologicalsupport.data.local.LocationHelper(context)
+            )
+        )
+    },
     onNotificationClick: () -> Unit = {},
-    onSosTriggered: () -> Unit = {},
+    onSosSuccess: () -> Unit = {},
+    onSosFailed: (isUnauthorized: Boolean) -> Unit = {},
     onEmergencyCallClick: () -> Unit = {},
     onAppointmentClick: () -> Unit = {},
     onBookingClick: () -> Unit = {},
@@ -83,9 +92,15 @@ fun HomeScreen(
         uiState = uiState,
         onNotificationClick = onNotificationClick,
         onSosTriggered = {
-            viewModel.onSosTriggered()
-            onSosTriggered()
+            viewModel.onSosTriggered(
+                onSuccess = { onSosSuccess() },
+                onFailure = { error ->
+                    val isUnauthorized = error is com.example.studentpsychologicalsupport.domain.model.UnauthorizedSosException
+                    onSosFailed(isUnauthorized)
+                }
+            )
         },
+        onCancelActiveSos = { viewModel.onCancelActiveSos() },
         onEmergencyCallClick = onEmergencyCallClick,
         onAppointmentClick = onAppointmentClick,
         onBookingClick = onBookingClick,
@@ -114,6 +129,7 @@ fun HomeContent(
     uiState: HomeUiState,
     onNotificationClick: () -> Unit,
     onSosTriggered: () -> Unit,
+    onCancelActiveSos: () -> Unit = {},
     onEmergencyCallClick: () -> Unit,
     onAppointmentClick: () -> Unit,
     onBookingClick: () -> Unit,
@@ -183,7 +199,11 @@ fun HomeContent(
             // 2. Emergency SOS Card
             SosCard(
                 onSosTriggered = onSosTriggered,
-                onEmergencyCallClick = onEmergencyCallClick
+                onEmergencyCallClick = onEmergencyCallClick,
+                isSending = uiState.isSosSending,
+                isSosActive = uiState.isSosActive,
+                activeSosCode = uiState.activeSosEvent?.eventCode,
+                onCancelSosClick = onCancelActiveSos
             )
 
             Spacer(modifier = Modifier.height(20.dp))

@@ -58,7 +58,11 @@ dependencies {
     implementation(libs.okhttp.logging)
     implementation(libs.gson)
 
+    // WorkManager (Task SE1-68)
+    implementation(libs.androidx.work.runtime.ktx)
+
     testImplementation(libs.junit)
+    testImplementation(libs.mockwebserver)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.androidx.espresso.core)

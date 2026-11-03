@@ -82,7 +82,7 @@ class SosSentViewModelTest {
         val state = viewModel.uiState.value
         assertTrue(state.isCancelled)
         assertTrue(callbackCalled)
-        assertEquals("Đã hủy yêu cầu khẩn cấp thành công.", state.userMessage)
+        assertEquals("Đã ghi nhận bạn báo bấm nhầm. Chuyên viên sẽ kiểm tra và hoàn tất đóng sự kiện.", state.userMessage)
     }
 
     @Test

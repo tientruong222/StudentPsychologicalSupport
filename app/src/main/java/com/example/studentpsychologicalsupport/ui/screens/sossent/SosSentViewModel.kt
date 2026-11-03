@@ -106,7 +106,7 @@ class SosSentViewModel(
                     it.copy(
                         isLoading = false,
                         isCancelled = true,
-                        userMessage = "Đã hủy yêu cầu khẩn cấp thành công."
+                        userMessage = "Đã ghi nhận bạn báo bấm nhầm. Chuyên viên sẽ kiểm tra và hoàn tất đóng sự kiện."
                     )
                 }
                 onCancelledSuccess()

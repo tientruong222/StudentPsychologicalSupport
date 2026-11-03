@@ -1,0 +1,261 @@
+package com.example.studentpsychologicalsupport.data.repository
+
+import com.example.studentpsychologicalsupport.data.local.PendingSos
+import com.example.studentpsychologicalsupport.data.local.SessionManager
+import com.example.studentpsychologicalsupport.data.local.SosPendingStorage
+import com.example.studentpsychologicalsupport.data.remote.api.SosApiService
+import com.example.studentpsychologicalsupport.domain.model.NetworkSosException
+import com.example.studentpsychologicalsupport.domain.model.SosStatus
+import com.example.studentpsychologicalsupport.domain.model.UnauthorizedSosException
+import com.example.studentpsychologicalsupport.domain.model.UserRole
+import com.example.studentpsychologicalsupport.domain.model.UserSession
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import okhttp3.OkHttpClient
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
+import org.junit.After
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Test
+import retrofit2.Retrofit
+import retrofit2.converter.gson.GsonConverterFactory
+import java.util.concurrent.TimeUnit
+
+class RemoteSosRepositoryTest {
+
+    private lateinit var mockWebServer: MockWebServer
+    private lateinit var sosApiService: SosApiService
+    private lateinit var sessionManager: SessionManager
+    private lateinit var pendingStorage: SosPendingStorage
+    private var workerEnqueuedCount = 0
+
+    @Before
+    fun setUp() {
+        mockWebServer = MockWebServer()
+        mockWebServer.start()
+
+        val okHttpClient = OkHttpClient.Builder()
+            .connectTimeout(2, TimeUnit.SECONDS)
+            .readTimeout(2, TimeUnit.SECONDS)
+            .build()
+
+        sosApiService = Retrofit.Builder()
+            .baseUrl(mockWebServer.url("/"))
+            .client(okHttpClient)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(SosApiService::class.java)
+
+        val sessionMap = mutableMapOf<String, Any?>()
+        sessionManager = SessionManager(sessionMap)
+        sessionManager.saveSession(
+            UserSession(
+                userId = 101,
+                username = "21520001",
+                fullName = "Trương Tiến",
+                studentCode = "21520001",
+                role = "STUDENT",
+                tokens = com.example.studentpsychologicalsupport.domain.model.AuthTokens(
+                    accessToken = "valid-test-access-token",
+                    refreshToken = "valid-refresh-token"
+                )
+            )
+        )
+
+        val pendingMap = mutableMapOf<String, Any?>()
+        pendingStorage = SosPendingStorage(pendingMap)
+        workerEnqueuedCount = 0
+    }
+
+    @After
+    fun tearDown() {
+        mockWebServer.shutdown()
+    }
+
+    @Test
+    fun triggerSos_success_200_clearsPendingStorageAndReturnsEvent() = runBlocking {
+        val jsonResponse = """
+            {
+                "code": 201,
+                "message": "Kích hoạt tín hiệu SOS thành công",
+                "data": {
+                    "requestId": 999,
+                    "requestCode": "SOS-20261103-ABC123",
+                    "status": "PENDING",
+                    "source": "STUDENT_SOS",
+                    "latitude": 10.8700,
+                    "longitude": 106.8030,
+                    "primaryContactName": "Nguyễn Văn B",
+                    "primaryContactPhone": "0987654321",
+                    "createdAt": "2026-11-03T18:30:00"
+                }
+            }
+        """.trimIndent()
+
+        mockWebServer.enqueue(
+            MockResponse()
+                .setResponseCode(201)
+                .setHeader("Content-Type", "application/json")
+                .setBody(jsonResponse)
+        )
+
+        val repository = RemoteSosRepository(
+            sosApiService = sosApiService,
+            explicitSessionManager = sessionManager,
+            explicitPendingStorage = pendingStorage,
+            onEnqueueWorker = { workerEnqueuedCount++ },
+            ioDispatcher = Dispatchers.Unconfined
+        )
+
+        val result = repository.triggerSos(UserRole.STUDENT)
+
+        assertTrue(result.isSuccess)
+        val event = result.getOrNull()
+        assertNotNull(event)
+        assertEquals("999", event?.id)
+        assertEquals("SOS-20261103-ABC123", event?.eventCode)
+        assertEquals(SosStatus.SENT, event?.status)
+        assertEquals("Nguyễn Văn B", event?.primaryContactName)
+        assertEquals("0987654321", event?.primaryContactPhone)
+
+        // Storage phải được dọn sạch sau khi gửi thành công
+        assertNull(pendingStorage.getPendingSos())
+        assertEquals(0, workerEnqueuedCount)
+
+        // Kiểm tra request gửi đúng auth header
+        val recordedRequest = mockWebServer.takeRequest()
+        assertEquals("/api/v1/sos/trigger", recordedRequest.path)
+        assertEquals("Bearer valid-test-access-token", recordedRequest.getHeader("Authorization"))
+    }
+
+    @Test
+    fun triggerSos_sessionExpired_401_returnsUnauthorizedSosExceptionWithoutLogout() = runBlocking {
+        mockWebServer.enqueue(
+            MockResponse()
+                .setResponseCode(401)
+                .setHeader("Content-Type", "application/json")
+                .setBody("""{"code": 1002, "message": "Chưa xác thực, vui lòng đăng nhập"}""")
+        )
+
+        val repository = RemoteSosRepository(
+            sosApiService = sosApiService,
+            explicitSessionManager = sessionManager,
+            explicitPendingStorage = pendingStorage,
+            onEnqueueWorker = { workerEnqueuedCount++ },
+            ioDispatcher = Dispatchers.Unconfined
+        )
+
+        val result = repository.triggerSos(UserRole.STUDENT)
+
+        assertTrue(result.isFailure)
+        assertTrue(result.exceptionOrNull() is UnauthorizedSosException)
+
+        // Session cục bộ KHÔNG bị xóa để giữ ứng dụng ở trạng thái gọi khẩn cấp
+        assertNotNull(sessionManager.getAccessToken())
+        assertEquals(0, workerEnqueuedCount)
+    }
+
+    @Test
+    fun triggerSos_networkFailure_enqueuesWorkerAndStoresPending() = runBlocking {
+        // Tắt server mô phỏng mất kết nối mạng
+        mockWebServer.shutdown()
+
+        val repository = RemoteSosRepository(
+            sosApiService = sosApiService,
+            explicitSessionManager = sessionManager,
+            explicitPendingStorage = pendingStorage,
+            onEnqueueWorker = { workerEnqueuedCount++ },
+            ioDispatcher = Dispatchers.Unconfined
+        )
+
+        val result = repository.triggerSos(UserRole.STUDENT)
+
+        assertTrue(result.isFailure)
+        assertTrue(result.exceptionOrNull() is NetworkSosException)
+
+        // Worker được kích hoạt để gửi lại khi có mạng
+        assertEquals(1, workerEnqueuedCount)
+
+        // Tín hiệu SOS được lưu bền trong storage
+        val stored = pendingStorage.getPendingSos()
+        assertNotNull(stored)
+        assertNotNull(stored?.idempotencyKey)
+    }
+
+    @Test
+    fun triggerSos_reusesSameIdempotencyKeyOnRetry() = runBlocking {
+        // Đã có 1 SOS đang chờ với key cố định
+        val fixedKey = "existing-uuid-key-9999"
+        pendingStorage.savePendingSos(
+            PendingSos(
+                idempotencyKey = fixedKey,
+                latitude = 10.5,
+                longitude = 106.5,
+                triggeredAt = System.currentTimeMillis()
+            )
+        )
+
+        mockWebServer.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setHeader("Content-Type", "application/json")
+                .setBody("""{"code": 200, "data": {"requestId": 888, "requestCode": "SOS-RETRY", "status": "PENDING"}}""")
+        )
+
+        val repository = RemoteSosRepository(
+            sosApiService = sosApiService,
+            explicitSessionManager = sessionManager,
+            explicitPendingStorage = pendingStorage,
+            ioDispatcher = Dispatchers.Unconfined
+        )
+
+        val result = repository.retrySos(UserRole.STUDENT)
+
+        assertTrue(result.isSuccess)
+
+        val recordedRequest = mockWebServer.takeRequest()
+        val requestBody = recordedRequest.body.readUtf8()
+        assertTrue(requestBody.contains(fixedKey))
+        assertTrue(requestBody.contains("10.5"))
+    }
+
+    @Test
+    fun getSosEvent_activeSos_returnsMappedDomainEvent() = runBlocking {
+        val jsonResponse = """
+            {
+                "code": 200,
+                "data": {
+                    "requestId": 777,
+                    "requestCode": "SOS-ACTIVE-1",
+                    "status": "ACKNOWLEDGED",
+                    "createdAt": "2026-11-03T18:00:00",
+                    "primaryContactName": "Mẹ"
+                }
+            }
+        """.trimIndent()
+
+        mockWebServer.enqueue(
+            MockResponse()
+                .setResponseCode(200)
+                .setHeader("Content-Type", "application/json")
+                .setBody(jsonResponse)
+        )
+
+        val repository = RemoteSosRepository(
+            sosApiService = sosApiService,
+            explicitSessionManager = sessionManager,
+            explicitPendingStorage = pendingStorage,
+            ioDispatcher = Dispatchers.Unconfined
+        )
+
+        val result = repository.getSosEvent("CURRENT_SOS", UserRole.STUDENT)
+
+        assertTrue(result.isSuccess)
+        val event = result.getOrNull()
+        assertNotNull(event)
+        assertEquals("777", event?.id)
+        assertEquals("SOS-ACTIVE-1", event?.eventCode)
+        assertEquals("Mẹ", event?.primaryContactName)
+    }
+}
