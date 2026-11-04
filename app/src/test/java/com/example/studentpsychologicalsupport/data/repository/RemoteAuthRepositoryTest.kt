@@ -6,6 +6,9 @@ import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.LoginResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.LogoutRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.RegisterRequestDto
+import com.example.studentpsychologicalsupport.data.remote.dto.RegisterResponseDto
+import com.example.studentpsychologicalsupport.data.remote.dto.VerifyRegistrationRequestDto
+import com.example.studentpsychologicalsupport.domain.model.ConsentScopes
 import com.example.studentpsychologicalsupport.data.remote.dto.StudentLoginRequestDto
 import com.google.gson.JsonParser
 import com.sun.net.httpserver.HttpServer
@@ -61,7 +64,8 @@ class RemoteAuthRepositoryTest {
 
     private fun repositoryThrowing(error: Exception) = RemoteAuthRepository(
         apiService = object : AuthApiService {
-            override suspend fun register(request: RegisterRequestDto): Response<ApiResponseDto<String?>> = throw error
+            override suspend fun register(request: RegisterRequestDto): Response<ApiResponseDto<RegisterResponseDto>> = throw error
+            override suspend fun verifyRegistration(request: VerifyRegistrationRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw error
             override suspend fun studentLogin(request: StudentLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw error
             override suspend fun logout(request: LogoutRequestDto): Response<ApiResponseDto<Void?>> = throw error
         },
@@ -69,26 +73,87 @@ class RemoteAuthRepositoryTest {
     )
 
     private suspend fun RemoteAuthRepository.registerSample() =
-        register(" 21520001 ", " 21520001@GM.UIT.EDU.VN ", "MatKhau@123")
+        register(" 21520001 ", " 21520001@GM.UIT.EDU.VN ")
 
     @Test
-    fun register_created_sendsBackendContractAndReturnsServerMessage() = runBlocking {
+    fun register_codeSent_sendsBackendContractWithoutPassword() = runBlocking {
         val repository = repositoryRespondingWith(
-            201,
-            """{"code":200,"message":"Đăng ký tài khoản sinh viên thành công!"}"""
+            200,
+            """{"code":200,"message":"Đã gửi mã xác minh tới email trường","data":{"email":"21520001@gm.uit.edu.vn","codeExpiresAt":"2026-11-04T10:10:00","resendAvailableAt":"2026-11-04T10:01:00"}}"""
         )
 
         val result = repository.registerSample()
 
-        assertEquals("Đăng ký tài khoản sinh viên thành công!", result.getOrThrow())
+        assertEquals("21520001@gm.uit.edu.vn", result.getOrThrow().email)
         assertEquals("POST", requestMethod)
         assertEquals("/api/v1/auth/register", requestPath)
         val body = JsonParser.parseString(requestBody).asJsonObject
-        assertEquals("21520001", body["username"].asString)
         assertEquals("21520001", body["studentCode"].asString)
         assertEquals("21520001@gm.uit.edu.vn", body["email"].asString)
-        assertEquals("MatKhau@123", body["password"].asString)
+        // Mật khẩu chỉ gửi ở bước xác minh OTP
+        assertFalse(body.has("password"))
+        assertFalse(body.has("username"))
         assertFalse(body.has("fullName"))
+    }
+
+    @Test
+    fun register_resendTooSoon_returnsServerMessage() = runBlocking {
+        val repository = repositoryRespondingWith(
+            429,
+            """{"code":2016,"message":"Vui lòng đợi 42 giây trước khi yêu cầu mã xác minh mới"}"""
+        )
+
+        assertEquals(
+            "Vui lòng đợi 42 giây trước khi yêu cầu mã xác minh mới",
+            repository.registerSample().exceptionOrNull()?.message
+        )
+    }
+
+    @Test
+    fun verifyRegistration_sendsOtpPasswordConsentsAndSavesSession() = runBlocking {
+        val sessionManager = SessionManager(mutableMapOf())
+        SessionManager.setInstanceForTesting(sessionManager)
+        try {
+            val repository = repositoryRespondingWith(
+                200,
+                """{"code":200,"message":"Kích hoạt tài khoản thành công","data":{"accessToken":"acc","tokenType":"Bearer","expiresIn":900,"refreshToken":"ref","userId":12,"username":"21520001","fullName":"Nguyễn Văn A","role":"STUDENT","emailVerified":true,"missingConsents":[]}}"""
+            )
+
+            val session = repository.verifyRegistration(
+                " 21520001@gm.uit.edu.vn ", "123456", "MatKhau@123", ConsentScopes.ALL
+            ).getOrThrow()
+
+            assertEquals("/api/v1/auth/register/verify", requestPath)
+            val body = JsonParser.parseString(requestBody).asJsonObject
+            assertEquals("21520001@gm.uit.edu.vn", body["email"].asString)
+            assertEquals("123456", body["otp"].asString)
+            assertEquals("MatKhau@123", body["password"].asString)
+            assertEquals("MatKhau@123", body["confirmPassword"].asString)
+            assertEquals(4, body["consentScopes"].asJsonArray.size())
+            assertEquals(12, session.userId)
+            assertEquals("acc", sessionManager.getAccessToken())
+        } finally {
+            SessionManager.setInstanceForTesting(null)
+        }
+    }
+
+    @Test
+    fun verifyRegistration_wrongCode_returnsServerMessageAndKeepsLoggedOut() = runBlocking {
+        val sessionManager = SessionManager(mutableMapOf())
+        SessionManager.setInstanceForTesting(sessionManager)
+        try {
+            val repository = repositoryRespondingWith(
+                400,
+                """{"code":3004,"message":"Mã OTP không chính xác hoặc đã hết hạn"}"""
+            )
+
+            val result = repository.verifyRegistration("a@gm.uit.edu.vn", "000000", "MatKhau@123", ConsentScopes.ALL)
+
+            assertEquals("Mã OTP không chính xác hoặc đã hết hạn", result.exceptionOrNull()?.message)
+            assertFalse(sessionManager.isLoggedIn())
+        } finally {
+            SessionManager.setInstanceForTesting(null)
+        }
     }
 
     @Test
@@ -140,7 +205,8 @@ class RemoteAuthRepositoryTest {
         val testSessionManager = SessionManager(mutableMapOf())
         val repository = RemoteAuthRepository(
             apiService = object : AuthApiService {
-                override suspend fun register(request: RegisterRequestDto): Response<ApiResponseDto<String?>> = throw NotImplementedError()
+                override suspend fun register(request: RegisterRequestDto): Response<ApiResponseDto<RegisterResponseDto>> = throw NotImplementedError()
+                override suspend fun verifyRegistration(request: VerifyRegistrationRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
                 override suspend fun studentLogin(request: StudentLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> {
                     val loginData = LoginResponseDto(
                         accessToken = "mock_jwt_access_token_12345",
@@ -179,7 +245,8 @@ class RemoteAuthRepositoryTest {
             // Khởi tạo không truyền sessionManager (sessionManager = null) để kiểm tra lazy resolution
             val repository = RemoteAuthRepository(
                 apiService = object : AuthApiService {
-                    override suspend fun register(request: RegisterRequestDto): Response<ApiResponseDto<String?>> = throw NotImplementedError()
+                    override suspend fun register(request: RegisterRequestDto): Response<ApiResponseDto<RegisterResponseDto>> = throw NotImplementedError()
+                override suspend fun verifyRegistration(request: VerifyRegistrationRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
                     override suspend fun studentLogin(request: StudentLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> {
                         val loginData = LoginResponseDto(
                             accessToken = "lazy_resolved_access_token_999",

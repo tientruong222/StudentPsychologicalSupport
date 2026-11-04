@@ -4,6 +4,8 @@ import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.LoginResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.LogoutRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.RegisterRequestDto
+import com.example.studentpsychologicalsupport.data.remote.dto.RegisterResponseDto
+import com.example.studentpsychologicalsupport.data.remote.dto.VerifyRegistrationRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.StudentLoginRequestDto
 import retrofit2.Response
 import retrofit2.http.Body
@@ -17,7 +19,12 @@ interface AuthApiService {
     @POST("api/v1/auth/register")
     suspend fun register(
         @Body request: RegisterRequestDto
-    ): Response<ApiResponseDto<String?>>
+    ): Response<ApiResponseDto<RegisterResponseDto>>
+
+    @POST("api/v1/auth/register/verify")
+    suspend fun verifyRegistration(
+        @Body request: VerifyRegistrationRequestDto
+    ): Response<ApiResponseDto<LoginResponseDto>>
 
     @POST("api/v1/auth/student/login")
     suspend fun studentLogin(

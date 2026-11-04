@@ -2,6 +2,7 @@ package com.example.studentpsychologicalsupport.ui.screens.register
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.studentpsychologicalsupport.data.local.RegistrationDraft
 import com.example.studentpsychologicalsupport.data.repository.RemoteAuthRepository
 import com.example.studentpsychologicalsupport.domain.repository.AuthRepository
 import kotlinx.coroutines.CoroutineDispatcher
@@ -44,11 +45,14 @@ class RegisterViewModel(
         val currentState = _uiState.value
         if (!currentState.isRegisterEnabled) return
 
-        // BƯỚC 1: Kiểm tra mật khẩu tối thiểu 8 ký tự
-        if (currentState.password.length < 8) {
-            _uiState.update {
-                it.copy(errorMessage = "Mật khẩu phải có tối thiểu 8 ký tự.")
-            }
+        // BƯỚC 1: Chính sách mật khẩu giống Backend (PasswordPolicy): 8-72 ký tự, có chữ hoa, chữ thường, chữ số
+        val password = currentState.password
+        if (password.length !in 8..72) {
+            _uiState.update { it.copy(errorMessage = "Mật khẩu phải từ 8 đến 72 ký tự.") }
+            return
+        }
+        if (!password.any { it.isUpperCase() } || !password.any { it.isLowerCase() } || !password.any { it.isDigit() }) {
+            _uiState.update { it.copy(errorMessage = "Mật khẩu phải có ít nhất 1 chữ hoa, 1 chữ thường và 1 chữ số.") }
             return
         }
 
@@ -74,21 +78,22 @@ class RegisterViewModel(
 
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
-        // BƯỚC 5: Gửi lên Backend Spring Boot để đối soát với bảng Student_Roster và Database
+        // BƯỚC 5: Backend đối soát Student_Roster và gửi mã OTP về email trường.
+        // Mật khẩu chưa gửi đi: chỉ giữ trong bộ nhớ, gửi ở bước nhập OTP để chỉ chủ email mới đặt được mật khẩu
         viewModelScope.launch(dispatcher) {
             val result = authRepository.register(
                 studentCode = sanitizedStudentId,
-                email = email,
-                password = currentState.password
+                email = email
             )
 
             result.fold(
-                onSuccess = { message ->
+                onSuccess = { challenge ->
+                    RegistrationDraft.start(sanitizedStudentId, challenge.email, password)
                     _uiState.update {
                         it.copy(
                             isLoading = false,
                             isSuccess = true,
-                            successMessage = message,
+                            successMessage = "Đã gửi mã xác minh tới ${challenge.email}",
                             errorMessage = null
                         )
                     }

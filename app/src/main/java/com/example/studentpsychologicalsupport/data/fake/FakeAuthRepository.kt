@@ -16,20 +16,40 @@ class FakeAuthRepository(
     override suspend fun register(
         studentCode: String,
         email: String,
-        password: String,
         fullName: String?,
         phoneNumber: String?
-    ): Result<String> {
+    ): Result<com.example.studentpsychologicalsupport.domain.model.RegistrationChallenge> {
         if (shouldReturnError) {
             return Result.failure(Exception("Không thể kết nối đến máy chủ. Vui lòng thử lại sau."))
         }
-        if (studentCode.isBlank() || email.isBlank() || password.isBlank()) {
+        if (studentCode.isBlank() || email.isBlank()) {
             return Result.failure(IllegalArgumentException("Vui lòng điền đầy đủ các thông tin bắt buộc."))
         }
         if (!email.contains("@") || !email.endsWith(".edu.vn")) {
             return Result.failure(IllegalArgumentException("Email trường phải có định dạng @...edu.vn"))
         }
-        return Result.success("Đăng ký tài khoản sinh viên thành công!")
+        return Result.success(com.example.studentpsychologicalsupport.domain.model.RegistrationChallenge(email = email))
+    }
+
+    override suspend fun verifyRegistration(
+        email: String,
+        otp: String,
+        password: String,
+        consentScopes: Set<String>
+    ): Result<com.example.studentpsychologicalsupport.domain.model.UserSession> {
+        if (shouldReturnError || otp != mockValidOtp) {
+            return Result.failure(Exception("Mã OTP không chính xác hoặc đã hết hạn"))
+        }
+        return Result.success(
+            com.example.studentpsychologicalsupport.domain.model.UserSession(
+                userId = 1,
+                username = email.substringBefore("@"),
+                fullName = null,
+                studentCode = email.substringBefore("@"),
+                role = "STUDENT",
+                tokens = com.example.studentpsychologicalsupport.domain.model.AuthTokens("fake-access", "fake-refresh")
+            )
+        )
     }
 
     override suspend fun sendPasswordRecoveryOtp(

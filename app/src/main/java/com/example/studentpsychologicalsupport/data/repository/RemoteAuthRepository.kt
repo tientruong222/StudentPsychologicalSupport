@@ -3,8 +3,13 @@ package com.example.studentpsychologicalsupport.data.repository
 import com.example.studentpsychologicalsupport.data.remote.NetworkModule
 import com.example.studentpsychologicalsupport.data.remote.api.AuthApiService
 import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
+import com.example.studentpsychologicalsupport.data.remote.dto.LoginResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.RegisterRequestDto
+import com.example.studentpsychologicalsupport.data.remote.dto.VerifyRegistrationRequestDto
+import com.example.studentpsychologicalsupport.domain.model.AuthTokens
 import com.example.studentpsychologicalsupport.domain.model.OtpDispatchResult
+import com.example.studentpsychologicalsupport.domain.model.RegistrationChallenge
+import com.example.studentpsychologicalsupport.domain.model.UserSession
 import com.example.studentpsychologicalsupport.domain.repository.AuthRepository
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
@@ -36,14 +41,11 @@ class RemoteAuthRepository(
     override suspend fun register(
         studentCode: String,
         email: String,
-        password: String,
         fullName: String?,
         phoneNumber: String?
-    ): Result<String> = withContext(ioDispatcher) {
+    ): Result<RegistrationChallenge> = withContext(ioDispatcher) {
         try {
             val requestDto = RegisterRequestDto(
-                username = studentCode.trim(),
-                password = password,
                 studentCode = studentCode.trim(),
                 email = email.trim().lowercase(),
                 fullName = fullName?.trim(),
@@ -51,24 +53,47 @@ class RemoteAuthRepository(
             )
 
             val response = apiService.register(requestDto)
-            if (response.isSuccessful) {
-                val body = response.body()
-                Result.success(body?.message ?: "Đăng ký tài khoản sinh viên thành công!")
+            val data = response.body()?.data
+            if (response.isSuccessful && data != null) {
+                Result.success(RegistrationChallenge(email = data.email))
             } else {
                 // Đọc thông điệp lỗi JSON trả về từ GlobalExceptionHandler của Backend
-                val errorBodyString = response.errorBody()?.string()
-                val message = parseErrorMessage(errorBodyString, response.code())
-                Result.failure(Exception(message))
+                Result.failure(Exception(parseErrorMessage(response.errorBody()?.string(), response.code())))
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            val friendlyMessage = when {
-                e is java.net.SocketTimeoutException -> "Quá thời gian kết nối đến máy chủ. Vui lòng thử lại sau."
-                e is java.io.IOException -> "Không thể kết nối đến máy chủ Backend. Vui lòng kiểm tra địa chỉ mạng."
-                else -> e.localizedMessage ?: "Đã xảy ra lỗi khi kết nối máy chủ."
+            Result.failure(Exception(networkErrorMessage(e, "Đã xảy ra lỗi khi kết nối máy chủ."), e))
+        }
+    }
+
+    override suspend fun verifyRegistration(
+        email: String,
+        otp: String,
+        password: String,
+        consentScopes: Set<String>
+    ): Result<UserSession> = withContext(ioDispatcher) {
+        try {
+            val response = apiService.verifyRegistration(
+                VerifyRegistrationRequestDto(
+                    email = email.trim(),
+                    otp = otp,
+                    password = password,
+                    confirmPassword = password,
+                    consentScopes = consentScopes.sorted(),
+                    platform = "ANDROID"
+                )
+            )
+            val data = response.body()?.data
+            if (response.isSuccessful && data != null) {
+                Result.success(saveSession(data))
+            } else {
+                Result.failure(Exception(parseErrorMessage(response.errorBody()?.string(), response.code())))
             }
-            Result.failure(Exception(friendlyMessage, e))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(Exception(networkErrorMessage(e, "Đã xảy ra lỗi khi xác minh tài khoản."), e))
         }
     }
 
@@ -102,24 +127,7 @@ class RemoteAuthRepository(
 
             val response = apiService.studentLogin(requestDto)
             if (response.isSuccessful && response.body()?.data != null) {
-                val data = response.body()!!.data!!
-                val tokens = com.example.studentpsychologicalsupport.domain.model.AuthTokens(
-                    accessToken = data.accessToken,
-                    refreshToken = data.refreshToken,
-                    tokenType = data.tokenType ?: "Bearer",
-                    expiresIn = data.expiresIn
-                )
-                val session = com.example.studentpsychologicalsupport.domain.model.UserSession(
-                    userId = data.userId,
-                    username = data.username,
-                    fullName = data.fullName,
-                    studentCode = data.studentCode,
-                    role = data.role ?: "STUDENT",
-                    tokens = tokens
-                )
-                // Lưu token và thông tin phiên làm việc vào máy khách (Task SE1-61)
-                sessionManager?.saveSession(session)
-                Result.success(session)
+                Result.success(saveSession(response.body()!!.data!!))
             } else {
                 val errorBodyString = response.errorBody()?.string()
                 val message = parseErrorMessage(errorBodyString, response.code())
@@ -164,6 +172,31 @@ class RemoteAuthRepository(
         logoutAllDevices: Boolean
     ): Result<Unit> {
         return Result.success(Unit)
+    }
+
+    /** Lưu token và thông tin phiên làm việc vào máy khách (Task SE1-61) */
+    private fun saveSession(data: LoginResponseDto): UserSession {
+        val session = UserSession(
+            userId = data.userId,
+            username = data.username,
+            fullName = data.fullName,
+            studentCode = data.studentCode,
+            role = data.role ?: "STUDENT",
+            tokens = AuthTokens(
+                accessToken = data.accessToken,
+                refreshToken = data.refreshToken,
+                tokenType = data.tokenType ?: "Bearer",
+                expiresIn = data.expiresIn
+            )
+        )
+        sessionManager?.saveSession(session)
+        return session
+    }
+
+    private fun networkErrorMessage(e: Exception, fallback: String): String = when (e) {
+        is java.net.SocketTimeoutException -> "Quá thời gian kết nối đến máy chủ. Vui lòng thử lại sau."
+        is java.io.IOException -> "Không thể kết nối đến máy chủ Backend. Vui lòng kiểm tra địa chỉ mạng."
+        else -> e.localizedMessage ?: fallback
     }
 
     private fun parseErrorMessage(errorJson: String?, httpCode: Int): String {

@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.example.studentpsychologicalsupport.domain.model.ConsentScopes
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -54,9 +55,7 @@ fun DataPrivacyScreen(
 
     DataPrivacyContent(
         uiState = uiState,
-        onSaveRecordsConsentChange = viewModel::onSaveRecordsConsentChange,
-        onCounselorViewSurveysConsentChange = viewModel::onCounselorViewSurveysConsentChange,
-        onEmergencyAlertsConsentChange = viewModel::onEmergencyAlertsConsentChange,
+        onConsentChange = viewModel::onConsentChange,
         onBackClick = onBackClick,
         onConfirmConsent = {
             viewModel.confirmConsent(onSuccess = onConfirmSuccess)
@@ -71,9 +70,7 @@ fun DataPrivacyScreen(
 @Composable
 fun DataPrivacyContent(
     uiState: DataPrivacyUiState,
-    onSaveRecordsConsentChange: (Boolean) -> Unit,
-    onCounselorViewSurveysConsentChange: (Boolean) -> Unit,
-    onEmergencyAlertsConsentChange: (Boolean) -> Unit,
+    onConsentChange: (scope: String, checked: Boolean) -> Unit,
     onBackClick: () -> Unit,
     onConfirmConsent: () -> Unit,
     modifier: Modifier = Modifier
@@ -147,24 +144,19 @@ fun DataPrivacyContent(
                 modifier = Modifier.fillMaxWidth(),
                 verticalArrangement = Arrangement.spacedBy(spacing.medium)
             ) {
-                ConsentCheckboxItem(
-                    checked = uiState.saveRecordsConsent,
-                    onCheckedChange = onSaveRecordsConsentChange,
-                    title = stringResource(R.string.privacy_consent_save_records)
-                )
-
-                ConsentCheckboxItem(
-                    checked = uiState.counselorViewSurveysConsent,
-                    onCheckedChange = onCounselorViewSurveysConsentChange,
-                    title = stringResource(R.string.privacy_consent_allow_counselor_view_surveys)
-                )
-
-                ConsentCheckboxItem(
-                    checked = uiState.emergencyAlertsConsent,
-                    onCheckedChange = onEmergencyAlertsConsentChange,
-                    title = stringResource(R.string.privacy_consent_emergency_alerts),
-                    subtitle = stringResource(R.string.privacy_consent_emergency_alerts_sub)
-                )
+                // Mỗi checkbox ứng với 1 phạm vi chấp thuận trong DB (FR-03), cùng thứ tự 4 mục chính sách bên trên
+                listOf(
+                    ConsentScopes.DATA_PURPOSE to R.string.privacy_consent_data_purpose,
+                    ConsentScopes.PROFILE_VIEWERS to R.string.privacy_consent_profile_viewers,
+                    ConsentScopes.ALERT_CONDITIONS to R.string.privacy_consent_alert_conditions,
+                    ConsentScopes.WORKING_HOURS to R.string.privacy_consent_working_hours
+                ).forEach { (scope, label) ->
+                    ConsentCheckboxItem(
+                        checked = scope in uiState.grantedScopes,
+                        onCheckedChange = { onConsentChange(scope, it) },
+                        title = stringResource(label)
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(spacing.extraLarge + spacing.small))
@@ -179,10 +171,20 @@ fun DataPrivacyContent(
 
             Spacer(modifier = Modifier.height(spacing.medium))
 
-            // Nút "Xác nhận và tiếp tục"
+            uiState.errorMessage?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colorScheme.error
+                )
+                Spacer(modifier = Modifier.height(spacing.small))
+            }
+
+            // Nút "Xác nhận và tiếp tục": chỉ bật khi đã đồng ý đủ 4 phạm vi
             PrimaryButton(
                 text = stringResource(R.string.privacy_btn_confirm_continue),
                 onClick = onConfirmConsent,
+                enabled = uiState.isConfirmEnabled,
                 isLoading = uiState.isLoading,
                 modifier = Modifier.fillMaxWidth()
             )
@@ -287,9 +289,7 @@ private fun DataPrivacyScreenDefaultPreview() {
     StudentPsychologicalSupportTheme {
         DataPrivacyContent(
             uiState = DataPrivacyUiState(),
-            onSaveRecordsConsentChange = {},
-            onCounselorViewSurveysConsentChange = {},
-            onEmergencyAlertsConsentChange = {},
+            onConsentChange = { _, _ -> },
             onBackClick = {},
             onConfirmConsent = {}
         )
@@ -301,14 +301,8 @@ private fun DataPrivacyScreenDefaultPreview() {
 private fun DataPrivacyScreenAllCheckedPreview() {
     StudentPsychologicalSupportTheme {
         DataPrivacyContent(
-            uiState = DataPrivacyUiState(
-                saveRecordsConsent = true,
-                counselorViewSurveysConsent = true,
-                emergencyAlertsConsent = true
-            ),
-            onSaveRecordsConsentChange = {},
-            onCounselorViewSurveysConsentChange = {},
-            onEmergencyAlertsConsentChange = {},
+            uiState = DataPrivacyUiState(grantedScopes = ConsentScopes.ALL),
+            onConsentChange = { _, _ -> },
             onBackClick = {},
             onConfirmConsent = {}
         )
