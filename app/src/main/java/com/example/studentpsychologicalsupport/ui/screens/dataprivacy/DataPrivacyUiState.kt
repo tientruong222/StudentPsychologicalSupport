@@ -1,18 +1,17 @@
 package com.example.studentpsychologicalsupport.ui.screens.dataprivacy
 
+import com.example.studentpsychologicalsupport.domain.model.ConsentScopes
+
 /**
- * UI State for Data Privacy screen (Quyền sử dụng dữ liệu).
- *
- * Defaults:
- * - [saveRecordsConsent]: true (default agreed in Stitch)
- * - [counselorViewSurveysConsent]: true (default agreed in Stitch)
- * - [emergencyAlertsConsent]: false (can be toggled later after adding contacts)
+ * UI State màn Quyền sử dụng dữ liệu: 4 phạm vi chấp thuận theo FR-03.
+ * Backend chỉ kích hoạt tài khoản khi đồng ý đủ cả 4, nên nút tiếp tục chỉ bật khi đã chọn hết.
  */
 data class DataPrivacyUiState(
-    val saveRecordsConsent: Boolean = true,
-    val counselorViewSurveysConsent: Boolean = true,
-    val emergencyAlertsConsent: Boolean = false,
+    val grantedScopes: Set<String> = emptySet(),
     val isLoading: Boolean = false,
     val isSuccess: Boolean = false,
     val errorMessage: String? = null
-)
+) {
+    val isConfirmEnabled: Boolean
+        get() = grantedScopes.containsAll(ConsentScopes.ALL) && !isLoading
+}

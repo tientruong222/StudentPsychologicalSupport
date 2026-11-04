@@ -1,5 +1,8 @@
 package com.example.studentpsychologicalsupport.ui.screens.verifyotp
 
+import com.example.studentpsychologicalsupport.data.local.RegistrationDraft
+import com.example.studentpsychologicalsupport.domain.model.ConsentScopes
+
 import com.example.studentpsychologicalsupport.data.fake.FakeAuthRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -116,5 +119,82 @@ class VerifyOtpViewModelTest {
         assertEquals(300, state.remainingSeconds)
         assertTrue(state.otpDigits.all { it.isEmpty() })
         assertNotNull(state.infoMessage)
+    }
+
+    // ------------------------------------------------------------------ Chế độ đăng ký
+
+    private class RecordingAuthRepository(private val delegate: FakeAuthRepository = FakeAuthRepository()) :
+        com.example.studentpsychologicalsupport.domain.repository.AuthRepository by delegate {
+        var verifiedWith: Triple<String, String, Set<String>>? = null
+        var registerCalls = 0
+
+        override suspend fun verifyRegistration(email: String, otp: String, password: String, consentScopes: Set<String>) =
+            delegate.verifyRegistration(email, otp, password, consentScopes).also {
+                verifiedWith = Triple(otp, password, consentScopes)
+            }
+
+        override suspend fun register(studentCode: String, email: String, fullName: String?, phoneNumber: String?) =
+            delegate.register(studentCode, email, fullName, phoneNumber).also { registerCalls++ }
+    }
+
+    private fun registrationViewModel(repository: RecordingAuthRepository): VerifyOtpViewModel {
+        RegistrationDraft.start("21520001", "21520001@gm.uit.edu.vn", "MatKhau@123")
+        RegistrationDraft.consentScopes = ConsentScopes.ALL
+        return VerifyOtpViewModel(
+            email = "21520001@gm.uit.edu.vn",
+            repository = repository,
+            dispatcher = Dispatchers.Unconfined,
+            purpose = OtpPurpose.REGISTRATION
+        )
+    }
+
+    @org.junit.After
+    fun clearDraft() {
+        RegistrationDraft.clear()
+    }
+
+    @Test
+    fun registration_codeIsValidForTenMinutes() {
+        val viewModel = registrationViewModel(RecordingAuthRepository())
+
+        assertEquals(600, viewModel.uiState.value.remainingSeconds)
+    }
+
+    @Test
+    fun registration_verifySendsPasswordAndConsentsThenClearsDraft() {
+        val repository = RecordingAuthRepository()
+        val viewModel = registrationViewModel(repository)
+        "123456".forEachIndexed { i, c -> viewModel.onDigitChange(i, c.toString()) }
+
+        var verified = false
+        viewModel.verifyOtp { verified = true }
+
+        assertTrue(verified)
+        assertEquals(Triple("123456", "MatKhau@123", ConsentScopes.ALL), repository.verifiedWith)
+        assertFalse(RegistrationDraft.isActive) // mật khẩu không còn nằm trong bộ nhớ
+    }
+
+    @Test
+    fun registration_wrongCodeKeepsDraftForRetry() {
+        val viewModel = registrationViewModel(RecordingAuthRepository())
+        "000000".forEachIndexed { i, c -> viewModel.onDigitChange(i, c.toString()) }
+
+        var verified = false
+        viewModel.verifyOtp { verified = true }
+
+        assertFalse(verified)
+        assertNotNull(viewModel.uiState.value.errorMessage)
+        assertTrue(RegistrationDraft.isActive)
+    }
+
+    @Test
+    fun registration_resendCallsRegisterAgain() {
+        val repository = RecordingAuthRepository()
+        val viewModel = registrationViewModel(repository)
+
+        viewModel.resendOtp()
+
+        assertEquals(1, repository.registerCalls)
+        assertEquals("Đã gửi lại mã xác minh mới đến email trường.", viewModel.uiState.value.infoMessage)
     }
 }

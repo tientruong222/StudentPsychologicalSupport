@@ -20,6 +20,8 @@ object Routes {
         fun verifyOtp(email: String): String = "verifyotp/${android.net.Uri.encode(email)}"
         const val RESET_PASSWORD = "resetpassword/{email}"
         fun resetPassword(email: String): String = "resetpassword/${android.net.Uri.encode(email)}"
+        const val VERIFY_REGISTRATION = "verifyregistration/{email}"
+        fun verifyRegistration(email: String): String = "verifyregistration/${android.net.Uri.encode(email)}"
     }
 
     // Nhánh 2: Không gian của Sinh viên (Student Graph)

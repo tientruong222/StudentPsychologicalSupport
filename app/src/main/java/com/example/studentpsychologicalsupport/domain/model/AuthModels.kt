@@ -48,3 +48,20 @@ data class UserSession(
     val tokens: AuthTokens
 )
 
+/**
+ * Kết quả bước 1 đăng ký: máy chủ đã đối chiếu danh sách trường và gửi mã OTP về [email].
+ */
+data class RegistrationChallenge(
+    val email: String
+)
+
+/**
+ * 4 phạm vi chấp thuận dữ liệu (FR-03). Backend chỉ kích hoạt tài khoản khi sinh viên đồng ý đủ cả 4.
+ */
+object ConsentScopes {
+    const val DATA_PURPOSE = "DATA_PURPOSE"
+    const val WORKING_HOURS = "WORKING_HOURS"
+    const val PROFILE_VIEWERS = "PROFILE_VIEWERS"
+    const val ALERT_CONDITIONS = "ALERT_CONDITIONS"
+    val ALL: Set<String> = setOf(DATA_PURPOSE, WORKING_HOURS, PROFILE_VIEWERS, ALERT_CONDITIONS)
+}

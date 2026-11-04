@@ -3,6 +3,7 @@ package com.example.studentpsychologicalsupport.ui.screens.verifyotp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studentpsychologicalsupport.data.fake.FakeAuthRepository
+import com.example.studentpsychologicalsupport.data.local.RegistrationDraft
 import com.example.studentpsychologicalsupport.domain.repository.AuthRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -20,10 +21,11 @@ import kotlinx.coroutines.launch
 class VerifyOtpViewModel(
     private val email: String = "sv.2110482@hcmut.edu.vn",
     private val repository: AuthRepository = FakeAuthRepository(),
-    private val dispatcher: CoroutineDispatcher = Dispatchers.Main
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
+    private val purpose: OtpPurpose = OtpPurpose.PASSWORD_RECOVERY
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(VerifyOtpUiState(email = email))
+    private val _uiState = MutableStateFlow(VerifyOtpUiState(email = email, remainingSeconds = purpose.validSeconds))
     val uiState: StateFlow<VerifyOtpUiState> = _uiState.asStateFlow()
 
     private var timerJob: Job? = null
@@ -69,7 +71,16 @@ class VerifyOtpViewModel(
 
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
         viewModelScope.launch(dispatcher) {
-            val result = repository.verifyOtp(current.email, otpCode)
+            val result = when (purpose) {
+                OtpPurpose.PASSWORD_RECOVERY -> repository.verifyOtp(current.email, otpCode)
+                // Đăng ký: gửi mã cùng mật khẩu và 4 phạm vi đã chọn; thành công là tài khoản được kích hoạt + đăng nhập
+                OtpPurpose.REGISTRATION -> repository.verifyRegistration(
+                    email = current.email,
+                    otp = otpCode,
+                    password = RegistrationDraft.password.orEmpty(),
+                    consentScopes = RegistrationDraft.consentScopes
+                ).map { RegistrationDraft.clear(); true }
+            }
             if (result.isSuccess && result.getOrDefault(false)) {
                 _uiState.update {
                     it.copy(
@@ -92,6 +103,10 @@ class VerifyOtpViewModel(
     }
 
     fun resendOtp() {
+        if (purpose == OtpPurpose.REGISTRATION) {
+            resendRegistrationOtp()
+            return
+        }
         _uiState.update {
             it.copy(
                 remainingSeconds = 300,
@@ -109,6 +124,32 @@ class VerifyOtpViewModel(
         }
     }
 
+    /** Gửi lại = gọi lại bước 1 đăng ký; Backend giới hạn 60 giây giữa hai lần và trả thông báo nếu gửi quá sớm */
+    private fun resendRegistrationOtp() {
+        _uiState.update { it.copy(errorMessage = null, infoMessage = null) }
+        viewModelScope.launch(dispatcher) {
+            val result = repository.register(
+                studentCode = RegistrationDraft.studentCode.orEmpty(),
+                email = _uiState.value.email
+            )
+            result.fold(
+                onSuccess = {
+                    _uiState.update {
+                        it.copy(
+                            remainingSeconds = purpose.validSeconds,
+                            otpDigits = List(6) { "" },
+                            infoMessage = "Đã gửi lại mã xác minh mới đến email trường."
+                        )
+                    }
+                    startCountdownTimer()
+                },
+                onFailure = { error ->
+                    _uiState.update { it.copy(errorMessage = error.message ?: "Không gửi lại được mã. Vui lòng thử lại.") }
+                }
+            )
+        }
+    }
+
     fun clearMessages() {
         _uiState.update { it.copy(errorMessage = null, infoMessage = null) }
     }
@@ -117,4 +158,10 @@ class VerifyOtpViewModel(
         super.onCleared()
         timerJob?.cancel()
     }
+}
+
+/** Màn OTP dùng chung cho khôi phục mật khẩu và xác minh email khi đăng ký */
+enum class OtpPurpose(val validSeconds: Int) {
+    PASSWORD_RECOVERY(300),
+    REGISTRATION(600) // khớp app.student-registration.code-ttl-minutes = 10 của Backend
 }

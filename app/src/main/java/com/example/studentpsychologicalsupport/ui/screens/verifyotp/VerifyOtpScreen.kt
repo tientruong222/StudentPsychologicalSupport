@@ -133,11 +133,23 @@ fun VerifyOtpScreen(
     onBackToLoginClick: () -> Unit,
     onOtpVerifiedSuccess: (email: String) -> Unit,
     modifier: Modifier = Modifier,
+    purpose: OtpPurpose = OtpPurpose.PASSWORD_RECOVERY,
+    context: android.content.Context = androidx.compose.ui.platform.LocalContext.current,
     viewModel: VerifyOtpViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
         factory = object : androidx.lifecycle.ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-                return VerifyOtpViewModel(email = email) as T
+                return when (purpose) {
+                    OtpPurpose.PASSWORD_RECOVERY -> VerifyOtpViewModel(email = email)
+                    // Đăng ký gọi Backend thật và lưu phiên đăng nhập khi kích hoạt xong
+                    OtpPurpose.REGISTRATION -> VerifyOtpViewModel(
+                        email = email,
+                        repository = com.example.studentpsychologicalsupport.data.repository.RemoteAuthRepository(
+                            sessionManager = com.example.studentpsychologicalsupport.data.local.SessionManager.getInstance(context)
+                        ),
+                        purpose = OtpPurpose.REGISTRATION
+                    )
+                } as T
             }
         }
     )

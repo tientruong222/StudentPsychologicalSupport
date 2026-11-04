@@ -1,5 +1,8 @@
 package com.example.studentpsychologicalsupport.ui.screens.register
 
+import com.example.studentpsychologicalsupport.data.local.RegistrationDraft
+import org.junit.After
+
 import com.example.studentpsychologicalsupport.data.fake.FakeAuthRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -131,5 +134,40 @@ class RegisterViewModelTest {
         assertFalse(state.isLoading)
         assertNotNull(state.errorMessage)
         assertFalse(isCallbackInvoked)
+    }
+
+    @After
+    fun clearDraft() {
+        RegistrationDraft.clear()
+    }
+
+    @Test
+    fun register_weakPassword_isRejectedLikeBackendPolicy() {
+        val viewModel = RegisterViewModel(authRepository = FakeAuthRepository(), dispatcher = Dispatchers.Unconfined)
+        viewModel.onStudentIdChange("21520001")
+        viewModel.onSchoolEmailChange("21520001@gm.uit.edu.vn")
+        viewModel.onPasswordChange("matkhau123")
+        viewModel.onConfirmPasswordChange("matkhau123")
+
+        viewModel.onRegisterClick()
+
+        assertEquals("Mật khẩu phải có ít nhất 1 chữ hoa, 1 chữ thường và 1 chữ số.", viewModel.uiState.value.errorMessage)
+        assertFalse(RegistrationDraft.isActive)
+    }
+
+    @Test
+    fun register_codeSent_keepsPasswordOnlyInDraftForOtpStep() {
+        val viewModel = RegisterViewModel(authRepository = FakeAuthRepository(), dispatcher = Dispatchers.Unconfined)
+        viewModel.onStudentIdChange("21520001@gm.uit.edu.vn")
+        viewModel.onSchoolEmailChange("21520001@GM.UIT.EDU.VN")
+        viewModel.onPasswordChange("MatKhau@123")
+        viewModel.onConfirmPasswordChange("MatKhau@123")
+
+        viewModel.onRegisterClick()
+
+        assertTrue(RegistrationDraft.isActive)
+        assertEquals("21520001", RegistrationDraft.studentCode)
+        assertEquals("21520001@gm.uit.edu.vn", RegistrationDraft.email)
+        assertEquals("MatKhau@123", RegistrationDraft.password)
     }
 }

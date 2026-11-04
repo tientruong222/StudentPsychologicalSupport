@@ -32,11 +32,13 @@ import com.example.studentpsychologicalsupport.ui.screens.addcontact.AddContactS
 import com.example.studentpsychologicalsupport.ui.screens.alerts.AlertsScreen
 import com.example.studentpsychologicalsupport.ui.screens.appointments.AppointmentsScreen
 import com.example.studentpsychologicalsupport.ui.screens.booking.BookingScreen
+import com.example.studentpsychologicalsupport.data.local.RegistrationDraft
 import com.example.studentpsychologicalsupport.ui.screens.dataprivacy.DataPrivacyScreen
 import com.example.studentpsychologicalsupport.ui.screens.emergencyalert.EmergencyAlertScreen
 import com.example.studentpsychologicalsupport.ui.screens.home.HomeScreen
 import com.example.studentpsychologicalsupport.ui.screens.login.LoginScreen
 import com.example.studentpsychologicalsupport.ui.screens.forgotpassword.ForgotPasswordScreen
+import com.example.studentpsychologicalsupport.ui.screens.verifyotp.OtpPurpose
 import com.example.studentpsychologicalsupport.ui.screens.verifyotp.VerifyOtpScreen
 import com.example.studentpsychologicalsupport.ui.screens.resetpassword.ResetPasswordScreen
 import com.example.studentpsychologicalsupport.ui.screens.profile.ProfileScreen
@@ -184,7 +186,34 @@ fun NavGraphBuilder.authGraph(navController: NavHostController) {
                     navController.popBackStack()
                 },
                 onConfirmSuccess = {
-                    // Sau khi đồng ý quyền dữ liệu, vào thẳng không gian sinh viên và xóa nhánh Auth
+                    val pendingEmail = RegistrationDraft.email
+                    if (RegistrationDraft.isActive && pendingEmail != null) {
+                        // Đang đăng ký: chấp thuận xong thì nhập mã OTP để kích hoạt tài khoản
+                        navController.navigate(Routes.Auth.verifyRegistration(pendingEmail))
+                    } else {
+                        navController.navigate(Routes.Student.ROOT) {
+                            popUpTo(Routes.Auth.ROOT) { inclusive = true }
+                        }
+                    }
+                }
+            )
+        }
+
+        composable(
+            route = Routes.Auth.VERIFY_REGISTRATION,
+            arguments = listOf(navArgument("email") { type = NavType.StringType })
+        ) { backStackEntry ->
+            VerifyOtpScreen(
+                email = backStackEntry.arguments?.getString("email").orEmpty(),
+                purpose = OtpPurpose.REGISTRATION,
+                onBackToLoginClick = {
+                    RegistrationDraft.clear()
+                    navController.navigate(Routes.Auth.LOGIN) {
+                        popUpTo(Routes.Auth.LOGIN) { inclusive = true }
+                    }
+                },
+                onOtpVerifiedSuccess = {
+                    // Tài khoản đã kích hoạt và phiên đăng nhập đã lưu: vào không gian sinh viên, xoá nhánh Auth
                     navController.navigate(Routes.Student.ROOT) {
                         popUpTo(Routes.Auth.ROOT) { inclusive = true }
                     }

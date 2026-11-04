@@ -9,16 +9,26 @@ import com.example.studentpsychologicalsupport.domain.model.OtpDispatchResult
 interface AuthRepository {
 
     /**
-     * Đăng ký tài khoản sinh viên mới (FR-01 / Task SE1-58).
-     * @return Result chứa câu thông báo từ máy chủ hoặc lỗi nghiệp vụ.
+     * Đăng ký sinh viên - bước 1 (FR-01): đối chiếu MSSV + email với danh sách trường và gửi OTP về email trường.
+     * Gọi lại với cùng MSSV + email để gửi lại mã. Mật khẩu chỉ gửi ở bước [verifyRegistration].
      */
     suspend fun register(
         studentCode: String,
         email: String,
-        password: String,
         fullName: String? = null,
         phoneNumber: String? = null
-    ): Result<String>
+    ): Result<com.example.studentpsychologicalsupport.domain.model.RegistrationChallenge>
+
+    /**
+     * Đăng ký sinh viên - bước 2: nhập OTP, đặt mật khẩu, đồng ý đủ 4 phạm vi dữ liệu (FR-03).
+     * Thành công thì tài khoản được kích hoạt và phiên đăng nhập được lưu.
+     */
+    suspend fun verifyRegistration(
+        email: String,
+        otp: String,
+        password: String,
+        consentScopes: Set<String>
+    ): Result<com.example.studentpsychologicalsupport.domain.model.UserSession>
 
     /**
      * Gửi mã xác thực OTP về email trường của sinh viên để khôi phục mật khẩu.
