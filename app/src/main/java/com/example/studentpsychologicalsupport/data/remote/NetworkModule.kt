@@ -97,4 +97,8 @@ object NetworkModule {
     val sosApiService: SosApiService by lazy {
         getSosRetrofit().create(SosApiService::class.java)
     }
+
+    val studentProfileApiService: com.example.studentpsychologicalsupport.data.remote.api.StudentProfileApiService by lazy {
+        getRetrofit().create(com.example.studentpsychologicalsupport.data.remote.api.StudentProfileApiService::class.java)
+    }
 }

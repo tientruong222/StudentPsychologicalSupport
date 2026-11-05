@@ -1,6 +1,7 @@
 package com.example.studentpsychologicalsupport.ui.screens.login
 
 import com.example.studentpsychologicalsupport.data.fake.FakeAuthRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -9,13 +10,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/**
- * Unit Tests cho [LoginViewModel] (Task SE1-60 & SE1-61).
- */
 class LoginViewModelTest {
 
     @Test
-    fun initialState_isEmptyAndDisabled() {
+    fun initialState_isEmpty() {
         val viewModel = LoginViewModel(
             authRepository = FakeAuthRepository()
         )
@@ -46,7 +44,8 @@ class LoginViewModelTest {
     @Test
     fun loginSuccess_triggersSuccessCallback() = runBlocking {
         val viewModel = LoginViewModel(
-            authRepository = FakeAuthRepository()
+            authRepository = FakeAuthRepository(),
+            dispatcher = Dispatchers.Unconfined
         )
 
         viewModel.onStudentIdChange("21522648")
@@ -68,7 +67,8 @@ class LoginViewModelTest {
     fun loginFailure_showsErrorMessage() = runBlocking {
         val fakeRepo = FakeAuthRepository(shouldReturnError = true)
         val viewModel = LoginViewModel(
-            authRepository = fakeRepo
+            authRepository = fakeRepo,
+            dispatcher = Dispatchers.Unconfined
         )
 
         viewModel.onStudentIdChange("21522648")

@@ -2,7 +2,7 @@ package com.example.studentpsychologicalsupport.ui.screens.personalinfo
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studentpsychologicalsupport.data.fake.FakeSettingsRepository
+import com.example.studentpsychologicalsupport.data.repository.RemoteSettingsRepository
 import com.example.studentpsychologicalsupport.domain.model.UserRole
 import com.example.studentpsychologicalsupport.domain.repository.SettingsRepository
 import kotlinx.coroutines.CoroutineDispatcher
@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
  * Phân quyền: Chỉ cho phép vai trò [UserRole.STUDENT].
  */
 class PersonalInfoViewModel(
-    private val repository: SettingsRepository = FakeSettingsRepository(),
+    private val repository: SettingsRepository = RemoteSettingsRepository(),
     private val userRole: UserRole = UserRole.STUDENT,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main
 ) : ViewModel() {

@@ -1,0 +1,178 @@
+package com.example.studentpsychologicalsupport.data.repository
+
+import com.example.studentpsychologicalsupport.data.fake.FakeSettingsRepository
+import com.example.studentpsychologicalsupport.data.local.SessionManager
+import com.example.studentpsychologicalsupport.data.remote.NetworkModule
+import com.example.studentpsychologicalsupport.data.remote.api.StudentProfileApiService
+import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
+import com.example.studentpsychologicalsupport.data.remote.dto.StudentProfileResponseDto
+import com.example.studentpsychologicalsupport.data.remote.dto.UpdateStudentProfileRequestDto
+import com.example.studentpsychologicalsupport.domain.model.*
+import com.example.studentpsychologicalsupport.domain.repository.SettingsRepository
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * Triển khai Remote của [SettingsRepository] kết nối với Backend Spring Boot (Task SE1-18).
+ * Các phương thức quản lý hồ sơ sinh viên gọi trực tiếp API Backend qua [StudentProfileApiService].
+ * Các phương thức cài đặt phụ khác chưa có API được ủy quyền an toàn cho [fallbackRepository].
+ */
+class RemoteSettingsRepository(
+    private val profileApiService: StudentProfileApiService = NetworkModule.studentProfileApiService,
+    sessionManager: SessionManager? = null,
+    private val fallbackRepository: SettingsRepository = FakeSettingsRepository(),
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val gson: Gson = Gson()
+) : SettingsRepository {
+
+    private val explicitSessionManager: SessionManager? = sessionManager
+    private val currentSessionManager: SessionManager?
+        get() = explicitSessionManager ?: SessionManager.getInstanceOrNull()
+
+    override suspend fun getPersonalDetails(role: UserRole): Result<StudentPersonalDetails> = withContext(ioDispatcher) {
+        if (role != UserRole.STUDENT) {
+            return@withContext Result.failure(SecurityException("Chỉ sinh viên mới có quyền xem thông tin cá nhân."))
+        }
+
+        try {
+            val token = currentSessionManager?.getAccessToken()
+            val authHeader = if (token.isNullOrBlank()) "" else "Bearer $token"
+
+            val response = profileApiService.getProfile(authHeader)
+            if (response.isSuccessful && response.body()?.data != null) {
+                val dto = response.body()!!.data!!
+                Result.success(mapDtoToPersonalDetails(dto))
+            } else {
+                val errorMsg = parseErrorMessage(response.errorBody()?.string(), response.code())
+                Result.failure(Exception(errorMsg))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(Exception(networkErrorMessage(e, "Không thể tải thông tin cá nhân từ máy chủ."), e))
+        }
+    }
+
+    override suspend fun updatePhoneNumber(newPhone: String, role: UserRole): Result<Unit> {
+        return updatePersonalDetails(
+            phone = newPhone,
+            personalEmail = "",
+            address = "",
+            role = role
+        )
+    }
+
+    override suspend fun updatePersonalDetails(
+        phone: String,
+        personalEmail: String,
+        address: String,
+        role: UserRole
+    ): Result<Unit> = withContext(ioDispatcher) {
+        if (role != UserRole.STUDENT) {
+            return@withContext Result.failure(SecurityException("Chỉ sinh viên mới có quyền cập nhật thông tin cá nhân."))
+        }
+
+        try {
+            val token = currentSessionManager?.getAccessToken()
+            val authHeader = if (token.isNullOrBlank()) "" else "Bearer $token"
+
+            val request = UpdateStudentProfileRequestDto(
+                phoneNumber = phone.trim().ifEmpty { null },
+                currentAddress = address.trim().ifEmpty { null }
+            )
+
+            val response = profileApiService.updateProfile(authHeader, request)
+            if (response.isSuccessful) {
+                Result.success(Unit)
+            } else {
+                val errorMsg = parseErrorMessage(response.errorBody()?.string(), response.code())
+                Result.failure(Exception(errorMsg))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(Exception(networkErrorMessage(e, "Không thể cập nhật thông tin cá nhân."), e))
+        }
+    }
+
+    override suspend fun changePassword(
+        currentPass: String,
+        newPass: String,
+        confirmPass: String,
+        role: UserRole
+    ): Result<Unit> = fallbackRepository.changePassword(currentPass, newPass, confirmPass, role)
+
+    override suspend fun getContactSettings(
+        contactId: String,
+        role: UserRole
+    ): Result<ContactPermissionSettings> = fallbackRepository.getContactSettings(contactId, role)
+
+    override suspend fun saveContactSettings(
+        settings: ContactPermissionSettings,
+        role: UserRole
+    ): Result<Unit> = fallbackRepository.saveContactSettings(settings, role)
+
+    override suspend fun unlinkContact(
+        contactId: String,
+        role: UserRole
+    ): Result<Unit> = fallbackRepository.unlinkContact(contactId, role)
+
+    override suspend fun getLocationPrivacySettings(
+        role: UserRole
+    ): Result<LocationPrivacySettings> = fallbackRepository.getLocationPrivacySettings(role)
+
+    override suspend fun saveLocationPrivacySettings(
+        settings: LocationPrivacySettings,
+        role: UserRole
+    ): Result<Unit> = fallbackRepository.saveLocationPrivacySettings(settings, role)
+
+    override suspend fun checkSystemStatus(): Result<SystemStatusReport> = fallbackRepository.checkSystemStatus()
+
+    private fun mapDtoToPersonalDetails(dto: StudentProfileResponseDto): StudentPersonalDetails {
+        return StudentPersonalDetails(
+            studentId = dto.studentCode,
+            fullName = dto.fullName,
+            schoolEmail = dto.email,
+            birthDate = dto.dateOfBirth.orEmpty(),
+            gender = dto.gender ?: "Nam",
+            phone = dto.phoneNumber.orEmpty(),
+            department = dto.faculty ?: (dto.university ?: "Trường ĐH Công nghệ Thông tin"),
+            className = dto.major ?: "",
+            personalEmail = dto.email,
+            address = dto.currentAddress.orEmpty(),
+            isSsoSynced = true
+        )
+    }
+
+    private fun networkErrorMessage(e: Exception, fallback: String): String = when (e) {
+        is java.net.SocketTimeoutException -> "Quá thời gian kết nối đến máy chủ. Vui lòng thử lại sau."
+        is java.io.IOException -> "Không thể kết nối đến máy chủ Backend. Vui lòng kiểm tra địa chỉ mạng."
+        else -> e.localizedMessage ?: fallback
+    }
+
+    private fun parseErrorMessage(errorJson: String?, httpCode: Int): String {
+        if (errorJson.isNullOrBlank()) {
+            return "Lỗi máy chủ ($httpCode). Vui lòng thử lại sau."
+        }
+        return try {
+            val type = object : TypeToken<ApiResponseDto<Any>>() {}.type
+            val apiError = gson.fromJson<ApiResponseDto<Any>>(errorJson, type)
+
+            val dataObj = apiError.data
+            if (dataObj is Map<*, *> && dataObj.isNotEmpty()) {
+                val firstDetail = dataObj.values.firstOrNull()?.toString()
+                if (!firstDetail.isNullOrBlank()) {
+                    return firstDetail
+                }
+            }
+
+            apiError.message.ifBlank { "Yêu cầu không hợp lệ ($httpCode)." }
+        } catch (_: Exception) {
+            "Lỗi máy chủ ($httpCode): $errorJson"
+        }
+    }
+}

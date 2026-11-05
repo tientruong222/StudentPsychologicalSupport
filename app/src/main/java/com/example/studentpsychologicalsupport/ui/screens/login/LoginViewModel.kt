@@ -4,6 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studentpsychologicalsupport.data.repository.RemoteAuthRepository
 import com.example.studentpsychologicalsupport.domain.repository.AuthRepository
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -11,11 +13,12 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /**
- * ViewModel quản lý logic và trạng thái của màn hình Đăng nhập (Task SE1-60 & SE1-61).
+ * ViewModel quản lý trạng thái và logic màn hình Đăng nhập (Screen 2.1).
  * Tuân thủ AGENTS.md mục 3: Không chứa Compose, Context, hoặc View.
  */
 class LoginViewModel(
-    private val authRepository: AuthRepository = RemoteAuthRepository()
+    private val authRepository: AuthRepository = RemoteAuthRepository(),
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Main
 ) : ViewModel() {
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
@@ -37,7 +40,7 @@ class LoginViewModel(
 
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
-        viewModelScope.launch {
+        viewModelScope.launch(dispatcher) {
             val result = authRepository.studentLogin(
                 identifier = identifier,
                 password = password
@@ -45,14 +48,19 @@ class LoginViewModel(
 
             result.fold(
                 onSuccess = { session ->
-                    _uiState.update { it.copy(isLoading = false, errorMessage = null) }
+                    _uiState.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage = null
+                        )
+                    }
                     onSuccess()
                 },
                 onFailure = { error ->
                     _uiState.update {
                         it.copy(
                             isLoading = false,
-                            errorMessage = error.localizedMessage ?: "Tài khoản hoặc mật khẩu không chính xác."
+                            errorMessage = error.localizedMessage ?: "Đăng nhập không thành công. Vui lòng thử lại."
                         )
                     }
                 }
