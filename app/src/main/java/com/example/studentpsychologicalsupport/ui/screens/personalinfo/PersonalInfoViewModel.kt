@@ -23,6 +23,13 @@ class PersonalInfoViewModel(
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main
 ) : ViewModel() {
 
+    companion object {
+        // Đúng 10 chữ số, bắt đầu bằng 03, 05, 07, 08, 09 hoặc chuẩn quốc tế +84
+        private val VIETNAM_PHONE_REGEX = Regex("^(0|\\+84)(3|5|7|8|9)[0-9]{8}$")
+        // Chuẩn RFC email quốc tế
+        private val EMAIL_REGEX = Regex("^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,64}$")
+    }
+
     private val _uiState = MutableStateFlow(PersonalInfoUiState(isLoading = true))
     val uiState: StateFlow<PersonalInfoUiState> = _uiState.asStateFlow()
 
@@ -73,11 +80,11 @@ class PersonalInfoViewModel(
     }
 
     fun onPersonalEmailChanged(newEmail: String) {
-        _uiState.update { it.copy(personalEmailInput = newEmail) }
+        _uiState.update { it.copy(personalEmailInput = newEmail, personalEmailError = null) }
     }
 
     fun onAddressChanged(newAddress: String) {
-        _uiState.update { it.copy(addressInput = newAddress) }
+        _uiState.update { it.copy(addressInput = newAddress, addressError = null) }
     }
 
     fun setEditing(isEditing: Boolean) {
@@ -86,7 +93,9 @@ class PersonalInfoViewModel(
                 it.copy(
                     isEditing = true,
                     isEditingPhone = true,
-                    phoneError = null
+                    phoneError = null,
+                    personalEmailError = null,
+                    addressError = null
                 )
             } else {
                 it.copy(
@@ -95,7 +104,9 @@ class PersonalInfoViewModel(
                     phoneInput = it.details?.phone.orEmpty(),
                     personalEmailInput = it.details?.personalEmail.orEmpty(),
                     addressInput = it.details?.address.orEmpty(),
-                    phoneError = null
+                    phoneError = null,
+                    personalEmailError = null,
+                    addressError = null
                 )
             }
         }
@@ -107,19 +118,64 @@ class PersonalInfoViewModel(
 
     fun saveChanges() {
         val current = _uiState.value
-        val phoneToSave = current.phoneInput.trim()
+        val rawPhone = current.phoneInput.trim().replace(" ", "").replace("-", "")
+        val rawEmail = current.personalEmailInput.trim()
+        val rawAddress = current.addressInput.trim()
 
-        if (phoneToSave.length < 9) {
-            _uiState.update { it.copy(phoneError = "Vui lòng nhập số điện thoại hợp lệ (tối thiểu 9 số).") }
+        var hasError = false
+        var phoneErr: String? = null
+        var emailErr: String? = null
+        var addressErr: String? = null
+
+        // 1. Kiểm tra Số điện thoại (chỉ chấp nhận số di động Việt Nam đúng 10 chữ số)
+        if (rawPhone.isEmpty()) {
+            phoneErr = "Vui lòng nhập số điện thoại di động."
+            hasError = true
+        } else if (!VIETNAM_PHONE_REGEX.matches(rawPhone)) {
+            phoneErr = "Số điện thoại không hợp lệ (phải gồm 10 chữ số, đầu 03, 05, 07, 08, 09)."
+            hasError = true
+        }
+
+        // 2. Kiểm tra Email cá nhân (nếu có nhập thì phải đúng cú pháp email)
+        if (rawEmail.isNotEmpty() && !EMAIL_REGEX.matches(rawEmail)) {
+            emailErr = "Email không đúng định dạng (ví dụ: name@gmail.com)."
+            hasError = true
+        }
+
+        // 3. Kiểm tra Địa chỉ nơi ở
+        if (rawAddress.isNotEmpty() && rawAddress.length < 5) {
+            addressErr = "Địa chỉ cư trú phải có tối thiểu 5 ký tự."
+            hasError = true
+        } else if (rawAddress.length > 500) {
+            addressErr = "Địa chỉ cư trú tối đa 500 ký tự."
+            hasError = true
+        }
+
+        if (hasError) {
+            _uiState.update {
+                it.copy(
+                    phoneError = phoneErr,
+                    personalEmailError = emailErr,
+                    addressError = addressErr
+                )
+            }
             return
         }
 
-        _uiState.update { it.copy(isSaving = true, errorMessage = null, phoneError = null) }
+        _uiState.update {
+            it.copy(
+                isSaving = true,
+                errorMessage = null,
+                phoneError = null,
+                personalEmailError = null,
+                addressError = null
+            )
+        }
         viewModelScope.launch(dispatcher) {
             val result = repository.updatePersonalDetails(
-                phone = phoneToSave,
-                personalEmail = current.personalEmailInput.trim(),
-                address = current.addressInput.trim(),
+                phone = rawPhone,
+                personalEmail = rawEmail,
+                address = rawAddress,
                 role = userRole
             )
             if (result.isSuccess) {
@@ -129,9 +185,9 @@ class PersonalInfoViewModel(
                         isEditing = false,
                         isEditingPhone = false,
                         details = it.details?.copy(
-                            phone = phoneToSave,
-                            personalEmail = current.personalEmailInput.trim(),
-                            address = current.addressInput.trim()
+                            phone = rawPhone,
+                            personalEmail = rawEmail,
+                            address = rawAddress
                         ),
                         successMessage = "Đã cập nhật thông tin cá nhân thành công."
                     )

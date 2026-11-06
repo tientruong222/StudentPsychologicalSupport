@@ -10,6 +10,7 @@ data class StudentProfileResponseDto(
     @SerializedName("studentCode") val studentCode: String,
     @SerializedName("fullName") val fullName: String,
     @SerializedName("email") val email: String,
+    @SerializedName("personalEmail") val personalEmail: String? = null,
     @SerializedName("phoneNumber") val phoneNumber: String?,
     @SerializedName("isPhoneVerified") val isPhoneVerified: Boolean?,
     @SerializedName("isEmailVerified") val isEmailVerified: Boolean?,
@@ -27,6 +28,7 @@ data class StudentProfileResponseDto(
  */
 data class UpdateStudentProfileRequestDto(
     @SerializedName("phoneNumber") val phoneNumber: String?,
+    @SerializedName("personalEmail") val personalEmail: String? = null,
     @SerializedName("currentAddress") val currentAddress: String?,
     @SerializedName("dateOfBirth") val dateOfBirth: String? = null,
     @SerializedName("gender") val gender: String? = null

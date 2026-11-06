@@ -82,6 +82,7 @@ class RemoteSettingsRepository(
 
             val request = UpdateStudentProfileRequestDto(
                 phoneNumber = phone.trim().ifEmpty { null },
+                personalEmail = personalEmail.trim().ifEmpty { null },
                 currentAddress = address.trim().ifEmpty { null }
             )
 
@@ -142,7 +143,7 @@ class RemoteSettingsRepository(
             phone = dto.phoneNumber.orEmpty(),
             department = dto.faculty ?: (dto.university ?: "Trường ĐH Công nghệ Thông tin"),
             className = dto.major ?: "",
-            personalEmail = dto.email,
+            personalEmail = dto.personalEmail ?: dto.email,
             address = dto.currentAddress.orEmpty(),
             isSsoSynced = true
         )

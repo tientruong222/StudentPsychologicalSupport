@@ -14,6 +14,8 @@ data class PersonalInfoUiState(
     val personalEmailInput: String = "",
     val addressInput: String = "",
     val phoneError: String? = null,
+    val personalEmailError: String? = null,
+    val addressError: String? = null,
     val isSaving: Boolean = false,
     val errorMessage: String? = null,
     val successMessage: String? = null,
