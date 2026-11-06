@@ -131,6 +131,10 @@ class RemoteSettingsRepositoryTest {
         assertEquals("Nguyễn Văn A", details?.fullName)
         assertEquals("21520001@gm.uit.edu.vn", details?.schoolEmail)
         assertEquals("+84912345678", details?.phone)
+        assertEquals("20/05/2003", details?.birthDate)
+        assertEquals("Nam", details?.gender)
+        assertEquals("Khoa Mạng máy tính & Truyền thông", details?.department)
+        assertEquals("An toàn thông tin", details?.className)
         assertEquals("KTX Khu B, ĐHQG-HCM", details?.address)
     }
 

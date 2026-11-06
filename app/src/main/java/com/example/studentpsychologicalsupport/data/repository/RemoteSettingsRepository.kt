@@ -137,8 +137,8 @@ class RemoteSettingsRepository(
             studentId = dto.studentCode,
             fullName = dto.fullName,
             schoolEmail = dto.email,
-            birthDate = dto.dateOfBirth.orEmpty(),
-            gender = dto.gender ?: "Nam",
+            birthDate = formatIsoDateToDisplay(dto.dateOfBirth),
+            gender = dto.gender?.ifBlank { null } ?: "Nam",
             phone = dto.phoneNumber.orEmpty(),
             department = dto.faculty ?: (dto.university ?: "Trường ĐH Công nghệ Thông tin"),
             className = dto.major ?: "",
@@ -146,6 +146,20 @@ class RemoteSettingsRepository(
             address = dto.currentAddress.orEmpty(),
             isSsoSynced = true
         )
+    }
+
+    private fun formatIsoDateToDisplay(isoDate: String?): String {
+        if (isoDate.isNullOrBlank()) return ""
+        return try {
+            val parts = isoDate.split("-")
+            if (parts.size == 3) {
+                "${parts[2]}/${parts[1]}/${parts[0]}"
+            } else {
+                isoDate
+            }
+        } catch (_: Exception) {
+            isoDate
+        }
     }
 
     private fun networkErrorMessage(e: Exception, fallback: String): String = when (e) {
