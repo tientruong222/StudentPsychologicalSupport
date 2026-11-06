@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
  */
 class StudentDetailViewModel(
     private val repository: StudentProfileRepository = FakeStudentProfileRepository(),
-    private val authRepository: com.example.studentpsychologicalsupport.domain.repository.AuthRepository = com.example.studentpsychologicalsupport.data.repository.RemoteAuthRepository(),
+    private val authRepository: com.example.studentpsychologicalsupport.domain.repository.AuthRepository = com.example.studentpsychologicalsupport.data.fake.FakeAuthRepository(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
 

@@ -269,8 +269,10 @@ fun PersonalInfoScreen(
                     phoneError = uiState.phoneError,
                     onPhoneChange = viewModel::onPhoneChanged,
                     personalEmailInput = uiState.personalEmailInput,
+                    personalEmailError = uiState.personalEmailError,
                     onPersonalEmailChange = viewModel::onPersonalEmailChanged,
                     addressInput = uiState.addressInput,
+                    addressError = uiState.addressError,
                     onAddressChange = viewModel::onAddressChanged
                 )
 
@@ -590,8 +592,10 @@ private fun ContactInfoCard(
     phoneError: String?,
     onPhoneChange: (String) -> Unit,
     personalEmailInput: String,
+    personalEmailError: String? = null,
     onPersonalEmailChange: (String) -> Unit,
     addressInput: String,
+    addressError: String? = null,
     onAddressChange: (String) -> Unit
 ) {
     Card(
@@ -726,7 +730,9 @@ private fun ContactInfoCard(
                         onValueChange = onPersonalEmailChange,
                         label = "",
                         placeholder = "nhap.email.canhan@gmail.com",
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email)
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        isError = personalEmailError != null,
+                        errorMessage = personalEmailError
                     )
                 } else {
                     Row(
@@ -771,6 +777,14 @@ private fun ContactInfoCard(
                         placeholder = "Nhập địa chỉ nơi cư trú hiện tại...",
                         minLines = 2
                     )
+                    if (addressError != null) {
+                        Text(
+                            text = addressError,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(start = 4.dp, top = 2.dp)
+                        )
+                    }
                 } else {
                     Row(
                         modifier = Modifier
