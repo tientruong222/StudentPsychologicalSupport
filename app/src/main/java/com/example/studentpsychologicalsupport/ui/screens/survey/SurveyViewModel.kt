@@ -2,7 +2,7 @@ package com.example.studentpsychologicalsupport.ui.screens.survey
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studentpsychologicalsupport.data.fake.FakeSurveyRepository
+import com.example.studentpsychologicalsupport.data.repository.RemoteSurveyRepository
 import com.example.studentpsychologicalsupport.domain.repository.SurveyRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
  * ViewModel quản lý dữ liệu và tiến trình trả lời khảo sát tâm lý (Screen 4.1).
  */
 class SurveyViewModel(
-    private val repository: SurveyRepository = FakeSurveyRepository(),
+    private val repository: SurveyRepository = RemoteSurveyRepository(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
 

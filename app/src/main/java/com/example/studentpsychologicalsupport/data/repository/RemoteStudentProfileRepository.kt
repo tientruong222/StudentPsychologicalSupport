@@ -1,0 +1,106 @@
+package com.example.studentpsychologicalsupport.data.repository
+
+import com.example.studentpsychologicalsupport.data.local.SessionManager
+import com.example.studentpsychologicalsupport.data.remote.NetworkModule
+import com.example.studentpsychologicalsupport.data.remote.api.StudentProfileApiService
+import com.example.studentpsychologicalsupport.domain.model.CounselorGuidance
+import com.example.studentpsychologicalsupport.domain.model.StudentProfile
+import com.example.studentpsychologicalsupport.domain.repository.StudentProfileRepository
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
+
+/**
+ * Triển khai Remote kết nối API thật cho [StudentProfileRepository] (Task SE1-29).
+ * Gọi đồng thời API thông tin sinh viên (/api/v1/students/me) và hồ sơ hỗ trợ (/api/v1/students/support-profile).
+ */
+class RemoteStudentProfileRepository(
+    private val apiService: StudentProfileApiService = NetworkModule.studentProfileApiService,
+    sessionManager: SessionManager? = null,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+) : StudentProfileRepository {
+
+    private val explicitSessionManager: SessionManager? = sessionManager
+    private val currentSessionManager: SessionManager?
+        get() = explicitSessionManager ?: SessionManager.getInstanceOrNull()
+
+    override suspend fun getStudentProfile(): Result<StudentProfile> = withContext(ioDispatcher) {
+        try {
+            val token = currentSessionManager?.getAccessToken()
+            val authHeader = if (token.isNullOrBlank()) "" else "Bearer $token"
+
+            val studentMeResponse = apiService.getProfile(authHeader)
+            val supportProfileResponse = apiService.getSupportProfile(authHeader)
+
+            val studentDto = if (studentMeResponse.isSuccessful) {
+                studentMeResponse.body()?.data
+            } else null
+
+            val supportDto = if (supportProfileResponse.isSuccessful) {
+                supportProfileResponse.body()?.data
+            } else null
+
+            val fullName = studentDto?.fullName ?: currentSessionManager?.getSession()?.fullName ?: "Sinh viên"
+            val studentCode = studentDto?.studentCode ?: currentSessionManager?.getSession()?.studentCode ?: ""
+            val faculty = studentDto?.faculty ?: "Chưa cập nhật khoa"
+            val email = studentDto?.email ?: ""
+            val phone = studentDto?.phoneNumber ?: ""
+
+            val profile = StudentProfile(
+                id = studentDto?.studentId?.toString() ?: "me",
+                fullName = fullName,
+                studentCode = studentCode,
+                faculty = faculty,
+                className = studentDto?.major ?: "",
+                email = email,
+                phoneNumber = phone,
+                counselorName = supportDto?.counselorName,
+                assignedDate = supportDto?.assignedDate,
+                status = if (supportDto?.status == "CLOSED") "Đã kết thúc" else "Đang hỗ trợ",
+                verifiedContactsCount = if (studentDto?.isPhoneVerified == true) 1 else 0,
+                pendingContactsCount = 0,
+                psychologicalHistoryNotes = supportDto?.summary
+            )
+
+            Result.success(profile)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun getCounselorGuidances(): Result<List<CounselorGuidance>> = withContext(ioDispatcher) {
+        try {
+            val token = currentSessionManager?.getAccessToken()
+            val authHeader = if (token.isNullOrBlank()) "" else "Bearer $token"
+
+            val response = apiService.getSupportProfile(authHeader)
+            if (response.isSuccessful && response.body()?.data != null) {
+                val dto = response.body()!!.data!!
+                val guidances = (dto.guidances ?: emptyList()).map { g ->
+                    CounselorGuidance(
+                        id = g.id,
+                        sessionTitle = g.sessionTitle,
+                        isShared = g.isShared,
+                        adviceText = g.adviceText,
+                        nextAppointmentInfo = g.nextAppointmentInfo
+                    )
+                }
+                Result.success(guidances)
+            } else {
+                Result.success(emptyList())
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
+    override suspend fun logout(): Result<Unit> = withContext(ioDispatcher) {
+        try {
+            currentSessionManager?.clearSession()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+}

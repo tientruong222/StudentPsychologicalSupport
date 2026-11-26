@@ -2,7 +2,9 @@ package com.example.studentpsychologicalsupport.ui.screens.studentdetail
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studentpsychologicalsupport.data.fake.FakeStudentProfileRepository
+import com.example.studentpsychologicalsupport.data.repository.RemoteAuthRepository
+import com.example.studentpsychologicalsupport.data.repository.RemoteStudentProfileRepository
+import com.example.studentpsychologicalsupport.domain.repository.AuthRepository
 import com.example.studentpsychologicalsupport.domain.repository.StudentProfileRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -17,8 +19,8 @@ import kotlinx.coroutines.launch
  * Tuân thủ bảo mật tuyệt đối: KHÔNG ghi log, không in ra màn hình console bất kỳ dữ liệu nhạy cảm nào.
  */
 class StudentDetailViewModel(
-    private val repository: StudentProfileRepository = FakeStudentProfileRepository(),
-    private val authRepository: com.example.studentpsychologicalsupport.domain.repository.AuthRepository = com.example.studentpsychologicalsupport.data.fake.FakeAuthRepository(),
+    private val repository: StudentProfileRepository = RemoteStudentProfileRepository(),
+    private val authRepository: AuthRepository = com.example.studentpsychologicalsupport.data.fake.FakeAuthRepository(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
 
