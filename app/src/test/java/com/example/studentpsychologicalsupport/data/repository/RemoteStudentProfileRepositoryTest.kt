@@ -1,0 +1,158 @@
+package com.example.studentpsychologicalsupport.data.repository
+
+import com.example.studentpsychologicalsupport.data.local.SessionManager
+import com.example.studentpsychologicalsupport.domain.model.AuthTokens
+import com.example.studentpsychologicalsupport.domain.model.UserSession
+import com.example.studentpsychologicalsupport.data.remote.api.StudentProfileApiService
+import com.example.studentpsychologicalsupport.data.remote.dto.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.ResponseBody.Companion.toResponseBody
+import org.junit.Assert.*
+import org.junit.Before
+import org.junit.Test
+import retrofit2.Response
+
+class RemoteStudentProfileRepositoryTest {
+
+    private lateinit var testSessionManager: SessionManager
+
+    @Before
+    fun setUp() {
+        testSessionManager = SessionManager(mutableMapOf())
+        testSessionManager.saveSession(
+            UserSession(
+                userId = 6,
+                username = "21522648",
+                fullName = "Nguyen Huu Tinh",
+                studentCode = "21522648",
+                role = "STUDENT",
+                tokens = AuthTokens(
+                    accessToken = "mock_student_token",
+                    refreshToken = "mock_refresh_token",
+                    tokenType = "Bearer"
+                )
+            )
+        )
+    }
+
+    private class FakeApiService(
+        var shouldFail: Boolean = false,
+        var errorMessage: String = "Lỗi máy chủ",
+        var hasActiveProfile: Boolean = true
+    ) : StudentProfileApiService {
+
+        override suspend fun getProfile(bearerToken: String): Response<ApiResponseDto<StudentProfileResponseDto>> {
+            if (shouldFail) {
+                return Response.error(
+                    500,
+                    "{\"code\":5000,\"message\":\"$errorMessage\"}".toResponseBody("application/json".toMediaTypeOrNull())
+                )
+            }
+            val dto = StudentProfileResponseDto(
+                studentId = 6,
+                studentCode = "21522648",
+                fullName = "Nguyen Huu Tinh",
+                email = "21522648@gm.uit.edu.vn",
+                personalEmail = null,
+                phoneNumber = "+84912345678",
+                isPhoneVerified = true,
+                isEmailVerified = true,
+                dateOfBirth = "2003-05-20",
+                gender = "Nam",
+                university = "UIT",
+                faculty = "KTPM",
+                major = "Kỹ thuật Phần mềm",
+                admissionYear = 2021,
+                currentAddress = "TP. Thủ Đức"
+            )
+            return Response.success(ApiResponseDto(code = 200, message = "Thành công", data = dto))
+        }
+
+        override suspend fun getSupportProfile(bearerToken: String): Response<ApiResponseDto<StudentActiveSupportProfileResponseDto>> {
+            if (shouldFail) {
+                return Response.error(
+                    500,
+                    "{\"code\":5000,\"message\":\"$errorMessage\"}".toResponseBody("application/json".toMediaTypeOrNull())
+                )
+            }
+            val dto = StudentActiveSupportProfileResponseDto(
+                hasActiveProfile = hasActiveProfile,
+                profileId = if (hasActiveProfile) 10 else null,
+                counselorName = if (hasActiveProfile) "ThS. Tran Minh Tam" else null,
+                assignedDate = if (hasActiveProfile) "2026-10-20" else null,
+                status = if (hasActiveProfile) "IN_PROGRESS" else null,
+                summary = if (hasActiveProfile) "Đang can thiệp giảm căng thẳng học tập" else null,
+                guidances = if (hasActiveProfile) listOf(
+                    CounselorGuidanceDto(
+                        id = "gd-1",
+                        sessionTitle = "Buổi 1 - 20/10/2026",
+                        isShared = true,
+                        adviceText = "Thực hiện bài tập hít thở 4-7-8.",
+                        nextAppointmentInfo = "2026-10-27 09:00"
+                    )
+                ) else emptyList()
+            )
+            return Response.success(ApiResponseDto(code = 200, message = "Thành công", data = dto))
+        }
+
+        override suspend fun updateProfile(
+            bearerToken: String,
+            request: UpdateStudentProfileRequestDto
+        ): Response<ApiResponseDto<StudentProfileResponseDto>> {
+            return getProfile(bearerToken)
+        }
+    }
+
+    @Test
+    fun getStudentProfile_success_combinesDataCorrectly() = runBlocking {
+        val apiService = FakeApiService()
+        val repo = RemoteStudentProfileRepository(
+            apiService = apiService,
+            sessionManager = testSessionManager,
+            ioDispatcher = Dispatchers.Unconfined
+        )
+
+        val result = repo.getStudentProfile()
+        assertTrue(result.isSuccess)
+        val profile = result.getOrNull()
+        assertNotNull(profile)
+        assertEquals("Nguyen Huu Tinh", profile?.fullName)
+        assertEquals("21522648", profile?.studentCode)
+        assertEquals("ThS. Tran Minh Tam", profile?.counselorName)
+        assertEquals("Đang hỗ trợ", profile?.status)
+    }
+
+    @Test
+    fun getCounselorGuidances_success_returnsGuidancesList() = runBlocking {
+        val apiService = FakeApiService(hasActiveProfile = true)
+        val repo = RemoteStudentProfileRepository(
+            apiService = apiService,
+            sessionManager = testSessionManager,
+            ioDispatcher = Dispatchers.Unconfined
+        )
+
+        val result = repo.getCounselorGuidances()
+        assertTrue(result.isSuccess)
+        val list = result.getOrNull()
+        assertNotNull(list)
+        assertEquals(1, list?.size)
+        assertEquals("Buổi 1 - 20/10/2026", list?.firstOrNull()?.sessionTitle)
+        assertEquals("Thực hiện bài tập hít thở 4-7-8.", list?.firstOrNull()?.adviceText)
+    }
+
+    @Test
+    fun logout_clearsSessionSuccessfully() = runBlocking {
+        val apiService = FakeApiService()
+        val repo = RemoteStudentProfileRepository(
+            apiService = apiService,
+            sessionManager = testSessionManager,
+            ioDispatcher = Dispatchers.Unconfined
+        )
+
+        val result = repo.logout()
+        assertTrue(result.isSuccess)
+        assertFalse(testSessionManager.isLoggedIn())
+    }
+}

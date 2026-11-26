@@ -2,7 +2,7 @@ package com.example.studentpsychologicalsupport.ui.screens.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studentpsychologicalsupport.data.fake.FakeStudentProfileRepository
+import com.example.studentpsychologicalsupport.data.repository.RemoteStudentProfileRepository
 import com.example.studentpsychologicalsupport.domain.repository.StudentProfileRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -16,7 +16,7 @@ import kotlinx.coroutines.launch
  * ViewModel quản lý dữ liệu và trạng thái màn hình Hồ sơ (Screen 2.2).
  */
 class ProfileViewModel(
-    private val repository: StudentProfileRepository = FakeStudentProfileRepository(),
+    private val repository: StudentProfileRepository = RemoteStudentProfileRepository(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
 

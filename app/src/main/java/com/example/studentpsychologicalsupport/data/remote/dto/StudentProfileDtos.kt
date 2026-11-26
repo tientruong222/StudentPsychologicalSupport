@@ -33,3 +33,25 @@ data class UpdateStudentProfileRequestDto(
     @SerializedName("dateOfBirth") val dateOfBirth: String? = null,
     @SerializedName("gender") val gender: String? = null
 )
+
+/**
+ * DTO dữ liệu hồ sơ hỗ trợ đang hoạt động của sinh viên (GET /api/v1/students/support-profile - SE1-29).
+ */
+data class StudentActiveSupportProfileResponseDto(
+    @SerializedName("hasActiveProfile") val hasActiveProfile: Boolean,
+    @SerializedName("profileId") val profileId: Int?,
+    @SerializedName("counselorName") val counselorName: String?,
+    @SerializedName("assignedDate") val assignedDate: String?,
+    @SerializedName("status") val status: String?,
+    @SerializedName("summary") val summary: String?,
+    @SerializedName("guidances") val guidances: List<CounselorGuidanceDto>?
+)
+
+data class CounselorGuidanceDto(
+    @SerializedName("id") val id: String,
+    @SerializedName("sessionTitle") val sessionTitle: String,
+    @SerializedName("isShared") val isShared: Boolean,
+    @SerializedName("adviceText") val adviceText: String,
+    @SerializedName("nextAppointmentInfo") val nextAppointmentInfo: String?
+)
+
