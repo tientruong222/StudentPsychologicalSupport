@@ -2,7 +2,7 @@ package com.example.studentpsychologicalsupport.ui.screens.verifycontact
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studentpsychologicalsupport.data.fake.FakeSafeContactRepository
+import com.example.studentpsychologicalsupport.data.repository.RemoteSafeContactRepository
 import com.example.studentpsychologicalsupport.domain.model.UserRole
 import com.example.studentpsychologicalsupport.domain.repository.SafeContactRepository
 import kotlinx.coroutines.CoroutineDispatcher
@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
  * Vai trò bắt buộc: [UserRole.CONTACT].
  */
 class VerifyContactViewModel(
-    private val repository: SafeContactRepository = FakeSafeContactRepository(),
+    private val repository: SafeContactRepository = RemoteSafeContactRepository(),
     private val userRole: UserRole = UserRole.CONTACT,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
