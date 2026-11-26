@@ -2,7 +2,7 @@ package com.example.studentpsychologicalsupport.ui.screens.emergencyalert
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studentpsychologicalsupport.data.fake.FakeSafeContactRepository
+import com.example.studentpsychologicalsupport.data.repository.RemoteSafeContactRepository
 import com.example.studentpsychologicalsupport.domain.model.AlertResponseChoice
 import com.example.studentpsychologicalsupport.domain.model.UserRole
 import com.example.studentpsychologicalsupport.domain.repository.SafeContactRepository
@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
  */
 class EmergencyAlertViewModel(
     private val alertId: String = "al-01",
-    private val repository: SafeContactRepository = FakeSafeContactRepository(),
+    private val repository: SafeContactRepository = RemoteSafeContactRepository(),
     private val userRole: UserRole = UserRole.CONTACT,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
