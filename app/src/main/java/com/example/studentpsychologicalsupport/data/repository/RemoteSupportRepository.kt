@@ -1,9 +1,12 @@
 package com.example.studentpsychologicalsupport.data.repository
 
-import com.example.studentpsychologicalsupport.data.fake.FakeSupportRepository
 import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.data.remote.NetworkModule
+import com.example.studentpsychologicalsupport.data.remote.api.AppointmentApiService
 import com.example.studentpsychologicalsupport.data.remote.api.SupportApiService
+import com.example.studentpsychologicalsupport.data.remote.dto.AppointmentResponseDto
+import com.example.studentpsychologicalsupport.data.remote.dto.AvailableSlotDto
+import com.example.studentpsychologicalsupport.data.remote.dto.BookAppointmentRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.CreateSupportRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.SupportRequestResponseDto
@@ -15,6 +18,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import retrofit2.Response
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 
 /**
  * Triển khai Remote của [SupportRepository] kết nối với Backend Spring Boot.
@@ -22,12 +30,12 @@ import kotlinx.coroutines.withContext
  * - Không log description, thông tin nhạy cảm.
  * - Ánh xạ an toàn từ enum backend sang UI model (có fallback dự phòng, null-safety).
  * - Tự động nhận diện bản ghi từ luồng SOS để hiển thị đúng nhãn "Khẩn cấp (SOS)".
- * - Các hàm Lịch hẹn/Booking chưa có API backend được ủy quyền an toàn cho FakeRepository.
+ * - Hủy/đổi lịch chưa có API backend nên trả lỗi rõ ràng.
  */
 class RemoteSupportRepository(
     private val supportApiService: SupportApiService = NetworkModule.supportApiService,
     sessionManager: SessionManager? = null,
-    private val fallbackRepository: SupportRepository = FakeSupportRepository(),
+    private val appointmentApiService: AppointmentApiService = NetworkModule.appointmentApiService,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val gson: Gson = Gson()
 ) : SupportRepository {
@@ -99,37 +107,166 @@ class RemoteSupportRepository(
     }
 
     // =========================================================================
-    // ỦY QUYỀN LỊCH HẸN & THAM VẤN (TODO: Chờ Backend triển khai Epic 6)
+    // LỊCH HẸN & ĐẶT LỊCH THAM VẤN
     // =========================================================================
 
     override suspend fun getUpcomingAppointments(): Result<List<Appointment>> =
-        fallbackRepository.getUpcomingAppointments()
+        apiCall("Tải lịch hẹn thất bại.") { appointmentApiService.getMyAppointments(it, "UPCOMING") }
+            .map { list -> list.map(::mapAppointment) }
 
     override suspend fun getPastAppointments(): Result<List<Appointment>> =
-        fallbackRepository.getPastAppointments()
+        apiCall("Tải lịch hẹn thất bại.") { appointmentApiService.getMyAppointments(it, "PAST") }
+            .map { list -> list.map(::mapAppointment) }
 
+    // Backend chưa có API hủy/đổi lịch (FR-21): báo lỗi rõ ràng thay vì giả vờ thành công.
     override suspend fun cancelAppointment(appointmentId: String): Result<Unit> =
-        fallbackRepository.cancelAppointment(appointmentId)
+        Result.failure(Exception("Chức năng hủy lịch hẹn chưa được hỗ trợ."))
 
     override suspend fun requestRescheduleAppointment(appointmentId: String): Result<Unit> =
-        fallbackRepository.requestRescheduleAppointment(appointmentId)
+        Result.failure(Exception("Chức năng đổi lịch hẹn chưa được hỗ trợ."))
 
+    /** Backend không có API danh sách chuyên viên: lấy các chuyên viên đang có suất trống. */
     override suspend fun getAvailableCounselors(): Result<List<Counselor>> =
-        fallbackRepository.getAvailableCounselors()
+        fetchSlots(null, null, null).map { slots ->
+            slots.filter { it.counselorId != null }
+                .distinctBy { it.counselorId }
+                .map { dto ->
+                    val name = dto.counselorName.orEmpty().ifBlank { "Chuyên viên" }
+                    Counselor(
+                        id = dto.counselorId.toString(),
+                        name = name,
+                        avatarInitials = initialsOf(name),
+                        specialty = dto.specialization.orEmpty()
+                    )
+                }
+        }
 
+    /** Các ngày (trong 14 ngày tới, mặc định của backend) còn ít nhất một suất trống. */
     override suspend fun getAvailableDays(): Result<List<BookingDateOption>> =
-        fallbackRepository.getAvailableDays()
+        fetchSlots(null, null, null).map { slots ->
+            slots.mapNotNull { parseDateTime(it.startTime)?.toLocalDate() }
+                .distinct()
+                .sorted()
+                .map { date ->
+                    BookingDateOption(
+                        dayOfWeek = shortDayOfWeek(date.dayOfWeek, prefix = "T"),
+                        dayOfMonth = "%02d".format(date.dayOfMonth),
+                        fullDateString = date.toString()
+                    )
+                }
+        }
 
-    override suspend fun getTimeSlots(counselorId: String, date: String): Result<List<TimeSlot>> =
-        fallbackRepository.getTimeSlots(counselorId, date)
+    override suspend fun getTimeSlots(counselorId: String, date: String): Result<List<TimeSlot>> {
+        val id = counselorId.toIntOrNull() ?: return Result.success(emptyList())
+        val day = runCatching { LocalDate.parse(date) }.getOrNull() ?: return Result.success(emptyList())
+        return fetchSlots(id, day.atStartOfDay(), day.plusDays(1).atStartOfDay()).map { slots ->
+            // Backend chỉ trả suất còn trống nên mọi suất đều isAvailable.
+            slots.mapNotNull { dto ->
+                val start = parseDateTime(dto.startTime) ?: return@mapNotNull null
+                val slotId = dto.availabilityId ?: return@mapNotNull null
+                TimeSlot(time = start.format(HH_MM), isAvailable = true, availabilityId = slotId.toString())
+            }
+        }
+    }
 
-    override suspend fun bookAppointment(
-        counselorId: String,
-        date: String,
-        timeSlot: String,
-        reason: String
-    ): Result<Appointment> =
-        fallbackRepository.bookAppointment(counselorId, date, timeSlot, reason)
+    override suspend fun bookAppointment(availabilityId: String, reason: String): Result<Appointment> {
+        val id = availabilityId.toIntOrNull()
+            ?: return Result.failure(Exception("Suất giờ không hợp lệ."))
+        val request = BookAppointmentRequestDto(id, reason.trim().ifBlank { null })
+        return apiCall("Đặt lịch không thành công.") { appointmentApiService.bookAppointment(it, request) }
+            .map(::mapAppointment)
+    }
+
+    private suspend fun fetchSlots(
+        counselorId: Int?,
+        from: LocalDateTime?,
+        to: LocalDateTime?
+    ): Result<List<AvailableSlotDto>> = apiCall("Tải suất giờ trống thất bại.") {
+        appointmentApiService.getAvailableSlots(
+            it, counselorId, from?.format(ISO_LOCAL), to?.format(ISO_LOCAL)
+        )
+    }
+
+    /** Gọi API có kèm token, chuẩn hóa lỗi; mã 4001 (suất đã có người đặt) thành [SlotTakenException]. */
+    private suspend fun <T> apiCall(
+        defaultError: String,
+        block: suspend (authHeader: String) -> Response<ApiResponseDto<T>>
+    ): Result<T> = withContext(ioDispatcher) {
+        try {
+            val token = currentSessionManager?.getAccessToken()
+            val response = block(if (token.isNullOrBlank()) "" else "Bearer $token")
+            val data = response.body()?.data
+            if (response.isSuccessful && data != null) {
+                Result.success(data)
+            } else {
+                val raw = response.errorBody()?.string()
+                val message = parseErrorMessage(raw, response.code())
+                if (parseErrorCode(raw) == SLOT_ALREADY_BOOKED) {
+                    Result.failure(SlotTakenException(message))
+                } else {
+                    Result.failure(Exception(message))
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            val friendly = when (e) {
+                is java.net.SocketTimeoutException -> "Quá thời gian kết nối máy chủ. Vui lòng thử lại."
+                is java.io.IOException -> "Không thể kết nối đến máy chủ. Vui lòng kiểm tra mạng."
+                else -> e.localizedMessage ?: defaultError
+            }
+            Result.failure(Exception(friendly, e))
+        }
+    }
+
+    private fun mapAppointment(dto: AppointmentResponseDto): Appointment {
+        val start = parseDateTime(dto.startTime)
+        val end = parseDateTime(dto.endTime)
+        val status = when (dto.status?.trim()?.uppercase()) {
+            "CONFIRMED" -> AppointmentStatus.CONFIRMED
+            "COMPLETED" -> AppointmentStatus.COMPLETED
+            "CANCELLED", "NO_SHOW" -> AppointmentStatus.CANCELLED
+            else -> AppointmentStatus.PENDING // PENDING, RESCHEDULE_REQUESTED, giá trị lạ
+        }
+        val timeText = start?.format(HH_MM).orEmpty()
+        val range = listOfNotNull(start?.format(HH_MM), end?.format(HH_MM)).joinToString(" - ")
+        return Appointment(
+            id = (dto.appointmentId ?: 0).toString(),
+            dayOfWeek = start?.let { shortDayOfWeek(it.dayOfWeek, prefix = "TH ") }.orEmpty(),
+            dayOfMonth = start?.let { "%02d".format(it.dayOfMonth) }.orEmpty(),
+            title = range.ifBlank { "Chưa rõ giờ" },
+            time = timeText,
+            locationOrCounselor = listOfNotNull(
+                dto.location?.takeIf { it.isNotBlank() },
+                dto.counselorName?.takeIf { it.isNotBlank() }
+            ).joinToString(" · "),
+            status = status
+        )
+    }
+
+    private fun parseDateTime(value: String?): LocalDateTime? =
+        value?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }
+
+    private fun shortDayOfWeek(day: DayOfWeek, prefix: String): String =
+        if (day == DayOfWeek.SUNDAY) "CN" else "$prefix${day.value + 1}"
+
+    private fun initialsOf(name: String): String =
+        name.trim().split(Regex("\\s+")).lastOrNull()?.take(1)?.uppercase().orEmpty().ifBlank { "CV" }
+
+    private fun parseErrorCode(errorBody: String?): Int? {
+        if (errorBody.isNullOrBlank()) return null
+        return try {
+            gson.fromJson<ApiResponseDto<Any?>>(errorBody, object : TypeToken<ApiResponseDto<Any?>>() {}.type)?.code
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private companion object {
+        const val SLOT_ALREADY_BOOKED = 4001
+        val HH_MM: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
+        val ISO_LOCAL: DateTimeFormatter = DateTimeFormatter.ISO_LOCAL_DATE_TIME
+    }
 
     // =========================================================================
     // MAPPER & HELPER METHODS

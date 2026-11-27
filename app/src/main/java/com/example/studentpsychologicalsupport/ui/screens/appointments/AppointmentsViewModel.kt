@@ -2,7 +2,7 @@ package com.example.studentpsychologicalsupport.ui.screens.appointments
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studentpsychologicalsupport.data.fake.FakeSupportRepository
+import com.example.studentpsychologicalsupport.data.repository.RemoteSupportRepository
 import com.example.studentpsychologicalsupport.domain.model.Appointment
 import com.example.studentpsychologicalsupport.domain.repository.SupportRepository
 import kotlinx.coroutines.CoroutineDispatcher
@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
  * ViewModel quản lý logic và trạng thái màn hình Lịch hẹn (Screen 3.1).
  */
 class AppointmentsViewModel(
-    private val repository: SupportRepository = FakeSupportRepository(),
+    private val repository: SupportRepository = RemoteSupportRepository(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
 

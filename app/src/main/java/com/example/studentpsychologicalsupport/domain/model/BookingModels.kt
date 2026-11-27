@@ -14,5 +14,9 @@ data class BookingDateOption(
  */
 data class TimeSlot(
     val time: String, // "08:00", "09:00", "10:00", "13:30", "14:30", "15:30"
-    val isAvailable: Boolean = true
+    val isAvailable: Boolean = true,
+    val availabilityId: String? = null // ID suất trên backend, dùng khi đặt lịch
 )
+
+/** Suất vừa bị người khác đặt trước (backend mã 4001): UI cần tải lại danh sách suất. */
+class SlotTakenException(message: String) : Exception(message)

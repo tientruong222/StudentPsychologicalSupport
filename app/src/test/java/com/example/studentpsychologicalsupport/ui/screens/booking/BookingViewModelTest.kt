@@ -1,6 +1,10 @@
 package com.example.studentpsychologicalsupport.ui.screens.booking
 
 import com.example.studentpsychologicalsupport.data.fake.FakeSupportRepository
+import com.example.studentpsychologicalsupport.domain.model.Appointment
+import com.example.studentpsychologicalsupport.domain.model.SlotTakenException
+import com.example.studentpsychologicalsupport.domain.model.TimeSlot
+import com.example.studentpsychologicalsupport.domain.repository.SupportRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -83,5 +87,48 @@ class BookingViewModelTest {
         assertFalse(state.isSubmitting)
         assertFalse(state.isBookingSuccess)
         assertNotNull(state.errorMessage)
+    }
+
+    @Test
+    fun submitBooking_sendsAvailabilityIdOfSelectedSlot() = runBlocking {
+        var bookedId: String? = null
+        val repo = object : SupportRepository by FakeSupportRepository() {
+            override suspend fun bookAppointment(availabilityId: String, reason: String): Result<Appointment> {
+                bookedId = availabilityId
+                return Result.failure(Exception("x"))
+            }
+        }
+        val viewModel = BookingViewModel(repository = repo, dispatcher = Dispatchers.Unconfined)
+        viewModel.selectSlot("13:30")
+        viewModel.submitBooking()
+        assertEquals("slot-13:30", bookedId)
+    }
+
+    @Test
+    fun submitBooking_slotTaken_showsErrorAndReloadsSlots() = runBlocking {
+        var slotLoads = 0
+        val repo = object : SupportRepository by FakeSupportRepository() {
+            override suspend fun getTimeSlots(counselorId: String, date: String): Result<List<TimeSlot>> {
+                slotLoads++
+                // Lần tải lại: suất 08:00 đã biến mất
+                return Result.success(
+                    if (slotLoads == 1) listOf(TimeSlot("08:00", true, "a"), TimeSlot("10:00", true, "b"))
+                    else listOf(TimeSlot("10:00", true, "b"))
+                )
+            }
+            override suspend fun bookAppointment(availabilityId: String, reason: String): Result<Appointment> =
+                Result.failure(SlotTakenException("Suất này đã có người đặt"))
+        }
+        val viewModel = BookingViewModel(repository = repo, dispatcher = Dispatchers.Unconfined)
+        assertEquals("08:00", viewModel.uiState.value.selectedSlot)
+
+        viewModel.submitBooking()
+
+        val state = viewModel.uiState.value
+        assertEquals(2, slotLoads)
+        assertEquals("Suất này đã có người đặt", state.errorMessage)
+        assertFalse(state.isBookingSuccess)
+        assertEquals(listOf("10:00"), state.slots.map { it.time })
+        assertEquals("10:00", state.selectedSlot)
     }
 }

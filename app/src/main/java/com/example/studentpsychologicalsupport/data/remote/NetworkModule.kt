@@ -94,6 +94,10 @@ object NetworkModule {
         getRetrofit().create(SupportApiService::class.java)
     }
 
+    val appointmentApiService: com.example.studentpsychologicalsupport.data.remote.api.AppointmentApiService by lazy {
+        getRetrofit().create(com.example.studentpsychologicalsupport.data.remote.api.AppointmentApiService::class.java)
+    }
+
     val sosApiService: SosApiService by lazy {
         getSosRetrofit().create(SosApiService::class.java)
     }

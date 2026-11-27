@@ -21,12 +21,8 @@ interface SupportRepository {
     suspend fun getAvailableCounselors(): Result<List<Counselor>>
     suspend fun getAvailableDays(): Result<List<BookingDateOption>>
     suspend fun getTimeSlots(counselorId: String, date: String): Result<List<TimeSlot>>
-    suspend fun bookAppointment(
-        counselorId: String,
-        date: String,
-        timeSlot: String,
-        reason: String
-    ): Result<Appointment>
+    /** Thất bại với [com.example.studentpsychologicalsupport.domain.model.SlotTakenException] khi suất đã có người đặt. */
+    suspend fun bookAppointment(availabilityId: String, reason: String): Result<Appointment>
 
     // 3.3 & 3.4 Yêu cầu hỗ trợ (Support Requests)
     suspend fun submitSupportRequest(

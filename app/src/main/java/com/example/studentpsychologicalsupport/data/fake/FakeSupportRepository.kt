@@ -81,12 +81,12 @@ class FakeSupportRepository(
     )
 
     private val timeSlots = listOf(
-        TimeSlot("08:00", isAvailable = true),
-        TimeSlot("09:00", isAvailable = false), // Đã có người đặt (gạch ngang)
-        TimeSlot("10:00", isAvailable = true),
-        TimeSlot("13:30", isAvailable = true),
-        TimeSlot("14:30", isAvailable = false), // Đã có người đặt (gạch ngang)
-        TimeSlot("15:30", isAvailable = true)
+        TimeSlot("08:00", isAvailable = true, availabilityId = "slot-08:00"),
+        TimeSlot("09:00", isAvailable = false, availabilityId = "slot-09:00"), // Đã có người đặt (gạch ngang)
+        TimeSlot("10:00", isAvailable = true, availabilityId = "slot-10:00"),
+        TimeSlot("13:30", isAvailable = true, availabilityId = "slot-13:30"),
+        TimeSlot("14:30", isAvailable = false, availabilityId = "slot-14:30"), // Đã có người đặt (gạch ngang)
+        TimeSlot("15:30", isAvailable = true, availabilityId = "slot-15:30")
     )
 
     private val supportRequests = mutableListOf(
@@ -180,12 +180,8 @@ class FakeSupportRepository(
         }
     }
 
-    override suspend fun bookAppointment(
-        counselorId: String,
-        date: String,
-        timeSlot: String,
-        reason: String
-    ): Result<Appointment> {
+    override suspend fun bookAppointment(availabilityId: String, reason: String): Result<Appointment> {
+        val timeSlot = timeSlots.firstOrNull { it.availabilityId == availabilityId }?.time ?: availabilityId
         return if (shouldReturnError) {
             Result.failure(Exception("Lỗi mô phỏng: Đặt lịch không thành công."))
         } else {
