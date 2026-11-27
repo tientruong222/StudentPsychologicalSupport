@@ -103,6 +103,33 @@ class FakeAuthRepository(
         return Result.success(Unit)
     }
 
+    override suspend fun contactRegister(
+        phoneNumber: String,
+        invitationCode: String,
+        password: String,
+        confirmPassword: String
+    ): Result<com.example.studentpsychologicalsupport.domain.model.UserSession> {
+        if (shouldReturnError) {
+            return Result.failure(Exception("Mã lời mời không đúng hoặc đã hết hạn."))
+        }
+        if (invitationCode != mockValidOtp) {
+            return Result.failure(IllegalArgumentException("Mã lời mời không đúng hoặc đã hết hạn."))
+        }
+        return Result.success(
+            com.example.studentpsychologicalsupport.domain.model.UserSession(
+                userId = 2,
+                username = phoneNumber.trim(),
+                fullName = "Người liên hệ",
+                studentCode = null,
+                role = "CONTACT",
+                tokens = com.example.studentpsychologicalsupport.domain.model.AuthTokens(
+                    accessToken = "mock_jwt_access_token",
+                    refreshToken = "mock_jwt_refresh_token"
+                )
+            )
+        )
+    }
+
     override suspend fun studentLogin(
         identifier: String,
         password: String
