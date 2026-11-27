@@ -124,9 +124,14 @@ fun NavGraphBuilder.authGraph(navController: NavHostController) {
     ) {
         composable(Routes.Auth.LOGIN) {
             LoginScreen(
-                onLoginSuccess = {
-                    // Đăng nhập thành công: vào không gian chính của sinh viên và xoá Auth khỏi BackStack
-                    navController.navigate(Routes.Student.ROOT) {
+                onLoginSuccess = { role ->
+                    // Rẽ nhánh theo vai trò trả về từ server (STUDENT | CONTACT)
+                    val targetRoot = if (role.equals("CONTACT", ignoreCase = true)) {
+                        Routes.Contact.ROOT
+                    } else {
+                        Routes.Student.ROOT
+                    }
+                    navController.navigate(targetRoot) {
                         popUpTo(Routes.Auth.ROOT) { inclusive = true }
                     }
                 },

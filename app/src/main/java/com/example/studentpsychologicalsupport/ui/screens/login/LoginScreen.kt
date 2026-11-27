@@ -61,7 +61,7 @@ fun LoginScreen(
             )
         )
     },
-    onLoginSuccess: () -> Unit = {},
+    onLoginSuccess: (String) -> Unit = {},
     onForgotPasswordClick: () -> Unit = {},
     onRegisterClick: () -> Unit = {},
     onVerifyContactClick: () -> Unit = {},

@@ -120,12 +120,26 @@ class RemoteAuthRepository(
         password: String
     ): Result<com.example.studentpsychologicalsupport.domain.model.UserSession> = withContext(ioDispatcher) {
         try {
-            val requestDto = com.example.studentpsychologicalsupport.data.remote.dto.StudentLoginRequestDto(
-                identifier = identifier.trim(),
-                password = password
-            )
+            val trimmed = identifier.trim()
+            val isPhoneNumber = trimmed.startsWith("+") ||
+                    (trimmed.startsWith("0") && trimmed.length in 9..15 && trimmed.all { it.isDigit() })
 
-            val response = apiService.studentLogin(requestDto)
+            val response = if (isPhoneNumber) {
+                apiService.contactLogin(
+                    com.example.studentpsychologicalsupport.data.remote.dto.ContactLoginRequestDto(
+                        phoneNumber = trimmed,
+                        password = password
+                    )
+                )
+            } else {
+                apiService.studentLogin(
+                    com.example.studentpsychologicalsupport.data.remote.dto.StudentLoginRequestDto(
+                        identifier = trimmed,
+                        password = password
+                    )
+                )
+            }
+
             if (response.isSuccessful && response.body()?.data != null) {
                 Result.success(saveSession(response.body()!!.data!!))
             } else {

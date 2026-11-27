@@ -20,6 +20,23 @@ data class StudentLoginRequestDto(
 )
 
 /**
+ * DTO gửi yêu cầu đăng nhập người liên hệ lên Backend.
+ */
+data class ContactLoginRequestDto(
+    @SerializedName("phoneNumber")
+    val phoneNumber: String,
+
+    @SerializedName("password")
+    val password: String,
+
+    @SerializedName("fcmToken")
+    val fcmToken: String? = null,
+
+    @SerializedName("platform")
+    val platform: String? = "ANDROID"
+)
+
+/**
  * DTO gửi yêu cầu đăng xuất để thu hồi refresh token.
  */
 data class LogoutRequestDto(

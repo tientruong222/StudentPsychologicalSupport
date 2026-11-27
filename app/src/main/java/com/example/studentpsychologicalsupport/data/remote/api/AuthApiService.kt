@@ -1,6 +1,7 @@
 package com.example.studentpsychologicalsupport.data.remote.api
 
 import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
+import com.example.studentpsychologicalsupport.data.remote.dto.ContactLoginRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.LoginResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.LogoutRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.RegisterRequestDto
@@ -29,6 +30,11 @@ interface AuthApiService {
     @POST("api/v1/auth/student/login")
     suspend fun studentLogin(
         @Body request: StudentLoginRequestDto
+    ): Response<ApiResponseDto<LoginResponseDto>>
+
+    @POST("api/v1/auth/contact/login")
+    suspend fun contactLogin(
+        @Body request: ContactLoginRequestDto
     ): Response<ApiResponseDto<LoginResponseDto>>
 
     @POST("api/v1/auth/logout")
