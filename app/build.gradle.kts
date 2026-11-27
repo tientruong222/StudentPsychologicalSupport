@@ -3,6 +3,10 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+if (file("google-services.json").exists()) {
+    apply(plugin = libs.plugins.google.services.get().pluginId)
+}
+
 android {
     namespace = "com.example.studentpsychologicalsupport"
     compileSdk {
@@ -60,6 +64,10 @@ dependencies {
 
     // WorkManager (Task SE1-68)
     implementation(libs.androidx.work.runtime.ktx)
+
+    // Firebase Cloud Messaging (Task SE1-35)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.messaging)
 
     testImplementation(libs.junit)
     testImplementation(libs.mockwebserver)
