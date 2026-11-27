@@ -272,6 +272,17 @@
     <string name="add_contact_success">Đã gửi lời mời thành công!</string>
 
     <!-- Module 5.3: Verify Contact Screen Strings -->
+    <string name="contact_register_title">Đăng ký người liên hệ</string>
+    <string name="contact_register_headline">Bạn được sinh viên mời làm người liên hệ an toàn</string>
+    <string name="contact_register_desc">Nhập đúng số điện thoại sinh viên đã mời và mã lời mời 6 số sinh viên đọc cho bạn. Mã có hiệu lực 15 phút.</string>
+    <string name="contact_register_phone_label">Số điện thoại được mời</string>
+    <string name="contact_register_phone_placeholder">VD: 0912345678</string>
+    <string name="contact_register_code_label">Mã lời mời (6 số)</string>
+    <string name="contact_register_password_label">Tạo mật khẩu</string>
+    <string name="contact_register_confirm_label">Nhập lại mật khẩu</string>
+    <string name="contact_register_password_hint">Từ 8 đến 72 ký tự, có ít nhất 1 chữ hoa, 1 chữ thường và 1 chữ số.</string>
+    <string name="contact_register_btn_submit">Đăng ký và nhận cảnh báo</string>
+    <string name="contact_register_btn_login">Đã có tài khoản? Đăng nhập</string>
     <string name="verify_contact_title">Người liên hệ – Xác minh</string>
     <string name="verify_contact_headline_format">%s mời bạn làm người liên hệ an toàn</string>
     <string name="verify_contact_benefit_title">Bạn sẽ nhận gì</string>
