@@ -3,6 +3,8 @@ package com.example.studentpsychologicalsupport.data.repository
 import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.data.remote.api.AuthApiService
 import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
+import com.example.studentpsychologicalsupport.data.remote.dto.ContactLoginRequestDto
+import com.example.studentpsychologicalsupport.data.remote.dto.ContactRegisterRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.LoginResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.LogoutRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.RegisterRequestDto
@@ -67,6 +69,8 @@ class RemoteAuthRepositoryTest {
             override suspend fun register(request: RegisterRequestDto): Response<ApiResponseDto<RegisterResponseDto>> = throw error
             override suspend fun verifyRegistration(request: VerifyRegistrationRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw error
             override suspend fun studentLogin(request: StudentLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw error
+            override suspend fun contactLogin(request: ContactLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw error
+            override suspend fun contactRegister(request: ContactRegisterRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw error
             override suspend fun logout(request: LogoutRequestDto): Response<ApiResponseDto<Void?>> = throw error
         },
         ioDispatcher = Dispatchers.Unconfined
@@ -221,6 +225,8 @@ class RemoteAuthRepositoryTest {
                     )
                     return Response.success(ApiResponseDto(code = 200, message = "Đăng nhập thành công", data = loginData))
                 }
+                override suspend fun contactLogin(request: ContactLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
+                override suspend fun contactRegister(request: ContactRegisterRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
                 override suspend fun logout(request: LogoutRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
             },
             sessionManager = testSessionManager,
@@ -261,6 +267,8 @@ class RemoteAuthRepositoryTest {
                         )
                         return Response.success(ApiResponseDto(code = 200, message = "Đăng nhập thành công", data = loginData))
                     }
+                    override suspend fun contactLogin(request: ContactLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
+                    override suspend fun contactRegister(request: ContactRegisterRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
                     override suspend fun logout(request: LogoutRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
                 },
                 ioDispatcher = Dispatchers.Unconfined
@@ -276,5 +284,44 @@ class RemoteAuthRepositoryTest {
         } finally {
             SessionManager.setInstanceForTesting(null)
         }
+    }
+
+    @Test
+    fun contactRegister_sendsInvitationCodeAndSavesContactSession() = runBlocking {
+        val sessionManager = SessionManager(mutableMapOf())
+        SessionManager.setInstanceForTesting(sessionManager)
+        try {
+            val repository = repositoryRespondingWith(
+                201,
+                """{"code":201,"message":"Đăng ký tài khoản thành công","data":{"accessToken":"acc-contact","tokenType":"Bearer","expiresIn":900,"refreshToken":"ref-contact","userId":40,"username":"0912345678","fullName":null,"role":"CONTACT"}}"""
+            )
+
+            val session = repository.contactRegister(" 0912345678 ", "482913", "MatKhau123", "MatKhau123").getOrThrow()
+
+            assertEquals("POST", requestMethod)
+            assertEquals("/api/v1/auth/contact/register", requestPath)
+            val body = JsonParser.parseString(requestBody).asJsonObject
+            assertEquals("0912345678", body["phoneNumber"].asString)
+            assertEquals("482913", body["invitationCode"].asString)
+            assertEquals("MatKhau123", body["password"].asString)
+            assertEquals("MatKhau123", body["confirmPassword"].asString)
+            assertEquals("CONTACT", session.role)
+            assertEquals("acc-contact", sessionManager.getAccessToken())
+        } finally {
+            SessionManager.setInstanceForTesting(null)
+        }
+    }
+
+    @Test
+    fun contactRegister_wrongCode_returnsServerMessage() = runBlocking {
+        val repository = repositoryRespondingWith(
+            400,
+            """{"code":2031,"message":"Mã lời mời không đúng hoặc đã hết hạn"}"""
+        )
+
+        assertEquals(
+            "Mã lời mời không đúng hoặc đã hết hạn",
+            repository.contactRegister("0912345678", "000000", "MatKhau123", "MatKhau123").exceptionOrNull()?.message
+        )
     }
 }
