@@ -472,4 +472,13 @@
     <string name="password_toggle_desc">Chuyển trạng thái hiển thị mật khẩu</string>
     <string name="action_back_desc">Quay lại</string>
     <string name="info_icon_desc">Biểu tượng thông tin</string>
+
+    <!-- FCM & Emergency Notification strings (SE1-35..SE1-38) -->
+    <string name="notification_channel_sos_name">Cảnh báo khẩn cấp SOS</string>
+    <string name="notification_channel_sos_description">Thông báo ưu tiên cao khi có yêu cầu hỗ trợ khẩn cấp từ sinh viên liên kết</string>
+    <string name="notification_sos_title">Cảnh báo khẩn cấp</string>
+    <string name="notification_sos_body">Bạn có một yêu cầu hỗ trợ khẩn cấp mới. Mở ứng dụng để xem chi tiết.</string>
+    <string name="notification_sos_update_title">Cập nhật yêu cầu khẩn cấp</string>
+    <string name="notification_sos_update_body">Trạng thái hỗ trợ từ người liên hệ của bạn vừa được cập nhật. Mở ứng dụng để xem chi tiết.</string>
+    <string name="notification_permission_denied_callout">Thông báo đang bị tắt. Hãy bật quyền thông báo trong Cài đặt thiết bị để không bỏ lỡ cảnh báo khẩn cấp.</string>
 </resources>

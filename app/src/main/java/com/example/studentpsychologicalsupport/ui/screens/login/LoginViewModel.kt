@@ -31,7 +31,7 @@ class LoginViewModel(
         _uiState.update { it.copy(password = newPassword, errorMessage = null) }
     }
 
-    fun onLoginClick(onSuccess: () -> Unit = {}) {
+    fun onLoginClick(onSuccess: (String) -> Unit = {}) {
         val currentState = _uiState.value
         if (!currentState.isLoginEnabled) return
 
@@ -54,7 +54,7 @@ class LoginViewModel(
                             errorMessage = null
                         )
                     }
-                    onSuccess()
+                    onSuccess(session.role)
                 },
                 onFailure = { error ->
                     _uiState.update {

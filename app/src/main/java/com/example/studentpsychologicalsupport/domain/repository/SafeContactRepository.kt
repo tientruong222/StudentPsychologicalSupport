@@ -28,4 +28,5 @@ interface SafeContactRepository {
     suspend fun getAlerts(role: UserRole = UserRole.CONTACT): Result<AlertsData>
     suspend fun getEmergencyAlert(alertId: String, role: UserRole = UserRole.CONTACT): Result<StudentAlert>
     suspend fun respondToAlert(alertId: String, choice: AlertResponseChoice, role: UserRole = UserRole.CONTACT): Result<Unit>
+    suspend fun acknowledgeAlert(alertId: String, role: UserRole = UserRole.CONTACT): Result<Unit> = Result.success(Unit)
 }

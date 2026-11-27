@@ -281,9 +281,13 @@ class RemoteSosRepository(
             ),
             SosTimelineStep(
                 title = "Liên hệ hỗ trợ",
-                subtitle = "Chuyên viên hoặc người liên hệ sẽ gọi trực tiếp",
-                isCompleted = false,
-                isCurrent = dto.status != "PENDING"
+                subtitle = if (dto.contactResponded == true) {
+                    "Đã có người liên hệ phản hồi yêu cầu hỗ trợ"
+                } else {
+                    "Chuyên viên hoặc người liên hệ sẽ gọi trực tiếp"
+                },
+                isCompleted = dto.contactResponded == true,
+                isCurrent = dto.status != "PENDING" && dto.contactResponded != true
             )
         )
 

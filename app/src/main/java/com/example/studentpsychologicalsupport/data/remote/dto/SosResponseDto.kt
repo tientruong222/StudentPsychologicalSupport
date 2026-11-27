@@ -34,5 +34,8 @@ data class SosResponseDto(
     val primaryContactName: String? = null,
 
     @SerializedName("primaryContactPhone")
-    val primaryContactPhone: String? = null
+    val primaryContactPhone: String? = null,
+
+    @SerializedName("contactResponded")
+    val contactResponded: Boolean? = null
 )
