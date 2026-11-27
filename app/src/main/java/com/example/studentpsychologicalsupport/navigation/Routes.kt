@@ -15,6 +15,7 @@ object Routes {
         const val REGISTER = "register"
         const val DATA_PRIVACY = "dataprivacy"
         const val VERIFY_CONTACT = "verifycontact"
+        const val CONTACT_REGISTER = "contactregister"
         const val FORGOT_PASSWORD = "forgotpassword"
         const val VERIFY_OTP = "verifyotp/{email}"
         fun verifyOtp(email: String): String = "verifyotp/${android.net.Uri.encode(email)}"

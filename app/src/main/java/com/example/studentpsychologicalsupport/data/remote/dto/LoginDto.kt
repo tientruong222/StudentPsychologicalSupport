@@ -37,6 +37,30 @@ data class ContactLoginRequestDto(
 )
 
 /**
+ * DTO đăng ký tài khoản người liên hệ bằng mã lời mời 6 số do sinh viên tạo (SE1-21/SE1-23).
+ * Backend: POST /api/v1/auth/contact/register
+ */
+data class ContactRegisterRequestDto(
+    @SerializedName("phoneNumber")
+    val phoneNumber: String,
+
+    @SerializedName("invitationCode")
+    val invitationCode: String,
+
+    @SerializedName("password")
+    val password: String,
+
+    @SerializedName("confirmPassword")
+    val confirmPassword: String,
+
+    @SerializedName("fcmToken")
+    val fcmToken: String? = null,
+
+    @SerializedName("platform")
+    val platform: String? = "ANDROID"
+)
+
+/**
  * DTO gửi yêu cầu đăng xuất để thu hồi refresh token.
  */
 data class LogoutRequestDto(

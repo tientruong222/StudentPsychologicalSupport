@@ -46,6 +46,18 @@ interface AuthRepository {
     suspend fun studentLogin(identifier: String, password: String): Result<com.example.studentpsychologicalsupport.domain.model.UserSession>
 
     /**
+     * Đăng ký tài khoản người liên hệ bằng số điện thoại được mời + mã lời mời 6 số (SE1-23).
+     * Thành công thì phiên đăng nhập vai trò CONTACT được lưu.
+     */
+    suspend fun contactRegister(
+        phoneNumber: String,
+        invitationCode: String,
+        password: String,
+        confirmPassword: String
+    ): Result<com.example.studentpsychologicalsupport.domain.model.UserSession> =
+        Result.failure(UnsupportedOperationException("Chưa hỗ trợ đăng ký người liên hệ."))
+
+    /**
      * Đăng xuất khỏi hệ thống: thu hồi token trên backend và xoá session máy khách (Task SE1-61).
      */
     suspend fun logout(): Result<Unit>

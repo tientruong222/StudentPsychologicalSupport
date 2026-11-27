@@ -3,6 +3,7 @@ package com.example.studentpsychologicalsupport.data.repository
 import com.example.studentpsychologicalsupport.data.remote.NetworkModule
 import com.example.studentpsychologicalsupport.data.remote.api.AuthApiService
 import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
+import com.example.studentpsychologicalsupport.data.remote.dto.ContactRegisterRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.LoginResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.RegisterRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.VerifyRegistrationRequestDto
@@ -154,6 +155,35 @@ class RemoteAuthRepository(
                 else -> e.localizedMessage ?: "Đã xảy ra lỗi khi đăng nhập."
             }
             Result.failure(Exception(friendlyMessage, e))
+        }
+    }
+
+    override suspend fun contactRegister(
+        phoneNumber: String,
+        invitationCode: String,
+        password: String,
+        confirmPassword: String
+    ): Result<UserSession> = withContext(ioDispatcher) {
+        try {
+            val response = apiService.contactRegister(
+                ContactRegisterRequestDto(
+                    phoneNumber = phoneNumber.trim(),
+                    invitationCode = invitationCode.trim(),
+                    password = password,
+                    confirmPassword = confirmPassword
+                )
+            )
+            val data = response.body()?.data
+            if (response.isSuccessful && data != null) {
+                // FCM token được đồng bộ ở màn hình Alerts qua FcmTokenSyncManager sau khi vào Contact graph
+                Result.success(saveSession(data))
+            } else {
+                Result.failure(Exception(parseErrorMessage(response.errorBody()?.string(), response.code())))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(Exception(networkErrorMessage(e, "Đã xảy ra lỗi khi đăng ký người liên hệ."), e))
         }
     }
 

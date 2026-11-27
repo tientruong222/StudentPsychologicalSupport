@@ -65,6 +65,7 @@ import com.example.studentpsychologicalsupport.ui.screens.locationsettings.Locat
 import com.example.studentpsychologicalsupport.ui.screens.networkerror.NetworkErrorScreen
 import com.example.studentpsychologicalsupport.ui.screens.personalinfo.PersonalInfoScreen
 import com.example.studentpsychologicalsupport.ui.screens.verifycontact.VerifyContactScreen
+import com.example.studentpsychologicalsupport.ui.screens.contactregister.ContactRegisterScreen
 
 /**
  * NavHost gốc của ứng dụng (ARCHITECTURE.md mục 6).
@@ -154,7 +155,8 @@ fun NavGraphBuilder.authGraph(navController: NavHostController) {
                     navController.navigate(Routes.Auth.REGISTER)
                 },
                 onVerifyContactClick = {
-                    navController.navigate(Routes.Auth.VERIFY_CONTACT)
+                    // Người được mời chưa có tài khoản: đăng ký bằng số điện thoại + mã lời mời (SE1-23)
+                    navController.navigate(Routes.Auth.CONTACT_REGISTER)
                 },
                 onForgotPasswordClick = {
                     navController.navigate(Routes.Auth.FORGOT_PASSWORD)
@@ -258,6 +260,19 @@ fun NavGraphBuilder.authGraph(navController: NavHostController) {
                         popUpTo(Routes.Auth.ROOT) { inclusive = true }
                     }
                 }
+            )
+        }
+
+        composable(Routes.Auth.CONTACT_REGISTER) {
+            ContactRegisterScreen(
+                onBackClick = { navController.popBackStack() },
+                onRegisterSuccess = {
+                    // Phiên CONTACT đã lưu: vào không gian người liên hệ, màn Alerts sẽ đồng bộ FCM token
+                    navController.navigate(Routes.Contact.ROOT) {
+                        popUpTo(Routes.Auth.ROOT) { inclusive = true }
+                    }
+                },
+                onLoginClick = { navController.popBackStack() }
             )
         }
 
