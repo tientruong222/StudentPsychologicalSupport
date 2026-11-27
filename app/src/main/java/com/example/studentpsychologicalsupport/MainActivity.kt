@@ -1,44 +1,46 @@
 package com.example.studentpsychologicalsupport
 
+import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.navigation.AppNavGraph
+import com.example.studentpsychologicalsupport.push.AppFirebaseMessagingService
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
 
 class MainActivity : ComponentActivity() {
+
+    private var pendingAlertId by mutableStateOf<String?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        com.example.studentpsychologicalsupport.data.local.SessionManager.getInstance(this)
+        SessionManager.getInstance(this)
+        pendingAlertId = extractAlertId(intent)
         enableEdgeToEdge()
         setContent {
             StudentPsychologicalSupportTheme {
-                AppNavGraph()
+                AppNavGraph(
+                    pendingAlertId = pendingAlertId,
+                    onConsumePendingAlertId = { pendingAlertId = null }
+                )
             }
         }
     }
-}
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
-}
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        extractAlertId(intent)?.let { pendingAlertId = it }
+    }
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    StudentPsychologicalSupportTheme {
-        Greeting("Android")
+    private fun extractAlertId(intent: Intent?): String? {
+        if (intent == null) return null
+        return intent.getStringExtra(AppFirebaseMessagingService.EXTRA_ALERT_ID)
+            ?: intent.getStringExtra(AppFirebaseMessagingService.KEY_ALERT_ID)
     }
 }

@@ -13,7 +13,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
+import com.example.studentpsychologicalsupport.data.local.SessionManager
+import com.example.studentpsychologicalsupport.push.FcmTokenSyncManager
+import com.example.studentpsychologicalsupport.push.rememberNotificationPermissionState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -70,8 +77,21 @@ import com.example.studentpsychologicalsupport.ui.screens.verifycontact.VerifyCo
 fun AppNavGraph(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController(),
-    startDestination: String = Routes.Auth.ROOT
+    startDestination: String = Routes.Auth.ROOT,
+    pendingAlertId: String? = null,
+    onConsumePendingAlertId: () -> Unit = {}
 ) {
+    LaunchedEffect(pendingAlertId) {
+        val alertId = pendingAlertId?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
+        val session = SessionManager.getInstanceOrNull()?.getSession()
+        if (session != null && session.role.equals("CONTACT", ignoreCase = true)) {
+            navController.navigate(Routes.Contact.emergencyAlert(alertId)) {
+                launchSingleTop = true
+            }
+            onConsumePendingAlertId()
+        }
+    }
+
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -246,6 +266,11 @@ fun NavGraphBuilder.studentGraph(navController: NavHostController) {
         route = Routes.Student.ROOT
     ) {
         composable(Routes.Student.HOME) {
+            rememberNotificationPermissionState()
+            val tokenSyncManager = remember { FcmTokenSyncManager() }
+            LaunchedEffect(Unit) {
+                tokenSyncManager.syncCurrentToken(SessionManager.getInstanceOrNull())
+            }
             HomeScreen(
                 onBookingClick = { navController.navigate(Routes.Student.BOOKING) },
                 onSurveyClick = { navController.navigate(Routes.Student.SURVEY) },
@@ -482,13 +507,23 @@ fun NavGraphBuilder.contactGraph(navController: NavHostController) {
         route = Routes.Contact.ROOT
     ) {
         composable(Routes.Contact.ALERTS) {
+            rememberNotificationPermissionState()
+            val tokenSyncManager = remember { FcmTokenSyncManager() }
+            val scope = rememberCoroutineScope()
+            LaunchedEffect(Unit) {
+                tokenSyncManager.syncCurrentToken(SessionManager.getInstanceOrNull())
+            }
             AlertsScreen(
                 onAlertClick = { alertId ->
                     navController.navigate(Routes.Contact.emergencyAlert(alertId))
                 },
                 onLogoutClick = {
-                    navController.navigate(Routes.Auth.LOGIN) {
-                        popUpTo(Routes.Contact.ROOT) { inclusive = true }
+                    scope.launch {
+                        tokenSyncManager.unregisterCurrentToken(SessionManager.getInstanceOrNull())
+                        SessionManager.getInstanceOrNull()?.clearSession()
+                        navController.navigate(Routes.Auth.LOGIN) {
+                            popUpTo(Routes.Contact.ROOT) { inclusive = true }
+                        }
                     }
                 },
                 onBackToLoginClick = {
