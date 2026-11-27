@@ -2,7 +2,8 @@ package com.example.studentpsychologicalsupport.ui.screens.booking
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studentpsychologicalsupport.data.fake.FakeSupportRepository
+import com.example.studentpsychologicalsupport.data.repository.RemoteSupportRepository
+import com.example.studentpsychologicalsupport.domain.model.SlotTakenException
 import com.example.studentpsychologicalsupport.domain.repository.SupportRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -16,7 +17,7 @@ import kotlinx.coroutines.launch
  * ViewModel quản lý dữ liệu và thao tác đặt lịch tham vấn (Screen 3.2).
  */
 class BookingViewModel(
-    private val repository: SupportRepository = FakeSupportRepository(),
+    private val repository: SupportRepository = RemoteSupportRepository(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
 
@@ -110,27 +111,21 @@ class BookingViewModel(
 
     fun submitBooking() {
         val state = _uiState.value
-        val counselorId = state.selectedCounselorId ?: return
-        val date = state.selectedDate ?: return
-        val slot = state.selectedSlot ?: return
+        val slot = state.slots.firstOrNull { it.time == state.selectedSlot && it.isAvailable } ?: return
+        val availabilityId = slot.availabilityId ?: return
 
         _uiState.update { it.copy(isSubmitting = true, errorMessage = null) }
         viewModelScope.launch(dispatcher) {
-            val res = repository.bookAppointment(
-                counselorId = counselorId,
-                date = date,
-                timeSlot = slot,
-                reason = state.reason
-            )
-            if (res.isSuccess) {
+            val res = repository.bookAppointment(availabilityId = availabilityId, reason = state.reason)
+            val error = res.exceptionOrNull()
+            if (error == null) {
                 _uiState.update { it.copy(isSubmitting = false, isBookingSuccess = true) }
             } else {
                 _uiState.update {
-                    it.copy(
-                        isSubmitting = false,
-                        errorMessage = res.exceptionOrNull()?.message ?: "Đặt lịch không thành công."
-                    )
+                    it.copy(isSubmitting = false, errorMessage = error.message ?: "Đặt lịch không thành công.")
                 }
+                // Suất vừa bị người khác đặt: tải lại để bỏ suất đó khỏi danh sách.
+                if (error is SlotTakenException) refreshSlots()
             }
         }
     }

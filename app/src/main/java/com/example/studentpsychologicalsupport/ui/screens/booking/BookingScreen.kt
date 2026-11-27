@@ -266,6 +266,12 @@ fun BookingContent(
                             modifier = Modifier.padding(bottom = 16.dp)
                         )
 
+                        // Lỗi khi gửi (ví dụ suất vừa bị người khác đặt)
+                        uiState.errorMessage?.let {
+                            NoticeCallout(text = it)
+                            Spacer(modifier = Modifier.height(12.dp))
+                        }
+
                         // Nút gửi yêu cầu
                         val buttonText = if (uiState.selectedSlot != null) {
                             stringResource(R.string.booking_submit_btn_format, uiState.selectedSlot)
