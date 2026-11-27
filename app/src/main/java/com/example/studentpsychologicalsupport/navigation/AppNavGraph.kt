@@ -79,12 +79,27 @@ fun AppNavGraph(
     navController: NavHostController = rememberNavController(),
     startDestination: String = Routes.Auth.ROOT,
     pendingAlertId: String? = null,
+    pendingNotificationType: String? = null,
     onConsumePendingAlertId: () -> Unit = {}
 ) {
-    LaunchedEffect(pendingAlertId) {
-        val alertId = pendingAlertId?.takeIf { it.isNotBlank() } ?: return@LaunchedEffect
-        val session = SessionManager.getInstanceOrNull()?.getSession()
-        if (session != null && session.role.equals("CONTACT", ignoreCase = true)) {
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+
+    LaunchedEffect(pendingAlertId, pendingNotificationType, navBackStackEntry) {
+        val type = pendingNotificationType
+        val alertId = pendingAlertId?.takeIf { it.isNotBlank() }
+        if (type.isNullOrBlank() && alertId == null) return@LaunchedEffect
+
+        val session = SessionManager.getInstanceOrNull()?.getSession() ?: return@LaunchedEffect
+        val currentRoute = navBackStackEntry?.destination?.route
+        // Chờ tới khi đã rời AuthGraph (hoặc đã ở Student/Contact graph) rồi mới deep-link
+        if (currentRoute == Routes.Auth.LOGIN || currentRoute == Routes.Auth.REGISTER) return@LaunchedEffect
+
+        if (type == "SOS_STATUS_UPDATE" && session.role.equals("STUDENT", ignoreCase = true)) {
+            navController.navigate(Routes.Student.SOS_SENT) {
+                launchSingleTop = true
+            }
+            onConsumePendingAlertId()
+        } else if (alertId != null && session.role.equals("CONTACT", ignoreCase = true)) {
             navController.navigate(Routes.Contact.emergencyAlert(alertId)) {
                 launchSingleTop = true
             }

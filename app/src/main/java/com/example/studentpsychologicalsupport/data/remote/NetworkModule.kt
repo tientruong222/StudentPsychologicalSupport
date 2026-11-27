@@ -113,4 +113,8 @@ object NetworkModule {
     val deviceTokenApiService: com.example.studentpsychologicalsupport.data.remote.api.DeviceTokenApiService by lazy {
         getRetrofit().create(com.example.studentpsychologicalsupport.data.remote.api.DeviceTokenApiService::class.java)
     }
+
+    val contactAlertApiService: com.example.studentpsychologicalsupport.data.remote.api.ContactAlertApiService by lazy {
+        getRetrofit().create(com.example.studentpsychologicalsupport.data.remote.api.ContactAlertApiService::class.java)
+    }
 }

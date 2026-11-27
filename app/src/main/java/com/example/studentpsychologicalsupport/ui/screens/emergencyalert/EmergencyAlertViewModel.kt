@@ -67,19 +67,44 @@ class EmergencyAlertViewModel(
     }
 
     fun selectChoice(choice: AlertResponseChoice) {
-        _uiState.update { it.copy(selectedChoice = choice, userMessage = null) }
+        _uiState.update { it.copy(selectedChoice = choice, userMessage = null, errorMessage = null) }
         viewModelScope.launch(dispatcher) {
-            repository.respondToAlert(alertId, choice, userRole)
-            _uiState.update { it.copy(userMessage = "Đã ghi nhận phản hồi của bạn.") }
+            val result = repository.respondToAlert(alertId, choice, userRole)
+            if (result.isSuccess) {
+                _uiState.update {
+                    it.copy(
+                        isConfirmedReceived = true,
+                        userMessage = "Đã ghi nhận phản hồi của bạn."
+                    )
+                }
+            } else {
+                _uiState.update {
+                    it.copy(
+                        errorMessage = result.exceptionOrNull()?.message ?: "Không thể gửi phản hồi cảnh báo."
+                    )
+                }
+            }
         }
     }
 
     fun confirmReceived() {
-        _uiState.update {
-            it.copy(
-                isConfirmedReceived = true,
-                userMessage = "Đã xác nhận tiếp nhận thông tin cảnh báo."
-            )
+        _uiState.update { it.copy(userMessage = null, errorMessage = null) }
+        viewModelScope.launch(dispatcher) {
+            val result = repository.acknowledgeAlert(alertId, userRole)
+            if (result.isSuccess) {
+                _uiState.update {
+                    it.copy(
+                        isConfirmedReceived = true,
+                        userMessage = "Đã xác nhận tiếp nhận thông tin cảnh báo."
+                    )
+                }
+            } else {
+                _uiState.update {
+                    it.copy(
+                        errorMessage = result.exceptionOrNull()?.message ?: "Không thể xác nhận tiếp nhận cảnh báo."
+                    )
+                }
+            }
         }
     }
 

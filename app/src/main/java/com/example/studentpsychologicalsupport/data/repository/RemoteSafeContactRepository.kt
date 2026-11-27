@@ -2,10 +2,14 @@ package com.example.studentpsychologicalsupport.data.repository
 
 import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.data.remote.NetworkModule
+import com.example.studentpsychologicalsupport.data.remote.api.ContactAlertApiService
 import com.example.studentpsychologicalsupport.data.remote.api.ContactApiService
 import com.example.studentpsychologicalsupport.data.remote.dto.AcceptInvitationRequestDto
+import com.example.studentpsychologicalsupport.data.remote.dto.ContactAlertDetailDto
+import com.example.studentpsychologicalsupport.data.remote.dto.ContactAlertSummaryDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ContactInvitationResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.CreateContactInvitationRequestDto
+import com.example.studentpsychologicalsupport.data.remote.dto.RespondAlertRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.UpdateAlertPermissionRequestDto
 import com.example.studentpsychologicalsupport.domain.model.AlertResponseChoice
 import com.example.studentpsychologicalsupport.domain.model.AlertsData
@@ -27,7 +31,8 @@ import org.json.JSONObject
 class RemoteSafeContactRepository(
     private val apiService: ContactApiService = NetworkModule.contactApiService,
     sessionManager: SessionManager? = null,
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val alertApiService: ContactAlertApiService = NetworkModule.contactAlertApiService
 ) : SafeContactRepository {
 
     private val explicitSessionManager: SessionManager? = sessionManager
@@ -201,28 +206,60 @@ class RemoteSafeContactRepository(
     }
 
     override suspend fun getAlerts(role: UserRole): Result<AlertsData> = withContext(ioDispatcher) {
-        Result.success(
-            AlertsData(
-                studentName = "Sinh viên UIT",
-                roleTitle = "Liên hệ an toàn",
-                permissionStatus = "Đang hiệu lực",
-                activeAlerts = emptyList(),
-                pastAlerts = emptyList()
-            )
-        )
+        if (role != UserRole.CONTACT) {
+            return@withContext Result.failure(SecurityException("Chỉ người liên hệ mới có quyền xem cảnh báo."))
+        }
+        try {
+            val response = alertApiService.getAlerts(getAuthHeader())
+            val body = response.body()?.data
+            if (response.isSuccessful && body != null) {
+                val primaryStudent = body.linkedStudents.firstOrNull()
+                val roleTitle = when (primaryStudent?.priority) {
+                    1 -> "Liên hệ chính"
+                    2 -> "Dự phòng"
+                    else -> "Liên hệ an toàn"
+                }
+                val permText = if (primaryStudent?.alertPermission == true) "Đang hiệu lực" else "Chưa bật quyền"
+                Result.success(
+                    AlertsData(
+                        studentName = primaryStudent?.studentFullName ?: "Sinh viên liên kết",
+                        roleTitle = roleTitle,
+                        permissionStatus = permText,
+                        activeAlerts = body.activeAlerts.map { mapSummaryToStudentAlert(it) },
+                        pastAlerts = body.pastAlerts.map { mapSummaryToStudentAlert(it) }
+                    )
+                )
+            } else if (response.code() == 401) {
+                Result.failure(Exception("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."))
+            } else {
+                val err = parseErrorMessage(response.errorBody()?.string(), "Không thể tải danh sách cảnh báo.")
+                Result.failure(Exception(err))
+            }
+        } catch (e: Exception) {
+            Result.failure(Exception("Không thể kết nối đến máy chủ để tải cảnh báo.", e))
+        }
     }
 
     override suspend fun getEmergencyAlert(alertId: String, role: UserRole): Result<StudentAlert> = withContext(ioDispatcher) {
-        Result.success(
-            StudentAlert(
-                id = alertId,
-                eventCode = "SOS-$alertId",
-                studentName = "Sinh viên UIT",
-                timestamp = "Hiện tại",
-                isClosed = false,
-                statusText = "Đang diễn ra"
-            )
-        )
+        if (role != UserRole.CONTACT) {
+            return@withContext Result.failure(SecurityException("Chỉ người liên hệ mới có quyền xem cảnh báo."))
+        }
+        val numericId = alertId.toIntOrNull()
+            ?: return@withContext Result.failure(IllegalArgumentException("Mã cảnh báo không hợp lệ."))
+        try {
+            val response = alertApiService.getAlertDetail(getAuthHeader(), numericId)
+            val detail = response.body()?.data
+            if (response.isSuccessful && detail != null) {
+                Result.success(mapDetailToStudentAlert(detail))
+            } else if (response.code() == 401) {
+                Result.failure(Exception("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."))
+            } else {
+                val err = parseErrorMessage(response.errorBody()?.string(), "Không thể tải chi tiết cảnh báo.")
+                Result.failure(Exception(err))
+            }
+        } catch (e: Exception) {
+            Result.failure(Exception("Không thể kết nối đến máy chủ để tải chi tiết cảnh báo.", e))
+        }
     }
 
     override suspend fun respondToAlert(
@@ -230,7 +267,82 @@ class RemoteSafeContactRepository(
         choice: AlertResponseChoice,
         role: UserRole
     ): Result<Unit> = withContext(ioDispatcher) {
-        Result.success(Unit)
+        val action = when (choice) {
+            AlertResponseChoice.CAN_SUPPORT -> "CAN_HELP"
+            AlertResponseChoice.CANNOT_SUPPORT -> "CANNOT_HELP"
+        }
+        submitAlertAction(alertId, action, role)
+    }
+
+    override suspend fun acknowledgeAlert(alertId: String, role: UserRole): Result<Unit> = withContext(ioDispatcher) {
+        submitAlertAction(alertId, "ACKNOWLEDGED", role)
+    }
+
+    private suspend fun submitAlertAction(alertId: String, action: String, role: UserRole): Result<Unit> {
+        if (role != UserRole.CONTACT) {
+            return Result.failure(SecurityException("Chỉ người liên hệ mới có quyền phản hồi cảnh báo."))
+        }
+        val numericId = alertId.toIntOrNull()
+            ?: return Result.failure(IllegalArgumentException("Mã cảnh báo không hợp lệ."))
+        return try {
+            val response = alertApiService.respondToAlert(
+                getAuthHeader(),
+                numericId,
+                RespondAlertRequestDto(action = action)
+            )
+            if (response.isSuccessful) {
+                Result.success(Unit)
+            } else if (response.code() == 401) {
+                Result.failure(Exception("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."))
+            } else {
+                val err = parseErrorMessage(response.errorBody()?.string(), "Gửi phản hồi cảnh báo thất bại.")
+                Result.failure(Exception(err))
+            }
+        } catch (e: Exception) {
+            Result.failure(Exception("Không thể kết nối đến máy chủ để gửi phản hồi.", e))
+        }
+    }
+
+    private fun mapSummaryToStudentAlert(dto: ContactAlertSummaryDto): StudentAlert {
+        return StudentAlert(
+            id = dto.alertId.toString(),
+            eventCode = dto.requestCode,
+            studentName = dto.studentName,
+            timestamp = formatTimestamp(dto.triggeredAt ?: dto.sentAt),
+            isClosed = dto.isClosed,
+            statusText = dto.statusText ?: if (dto.isNoResponse) "Chưa phản hồi" else "Đang chờ phản hồi"
+        )
+    }
+
+    private fun mapDetailToStudentAlert(dto: ContactAlertDetailDto): StudentAlert {
+        val locationText = if (dto.latitude != null && dto.longitude != null) {
+            "${dto.latitude}, ${dto.longitude}"
+        } else {
+            null
+        }
+        return StudentAlert(
+            id = dto.alertId.toString(),
+            eventCode = dto.requestCode,
+            studentName = dto.studentName,
+            timestamp = formatTimestamp(dto.triggeredAt ?: dto.sentAt),
+            isClosed = dto.isClosed,
+            statusText = dto.statusText ?: if (dto.isNoResponse) "Chưa phản hồi" else "Đang chờ phản hồi",
+            counselorInCharge = dto.counselorInCharge ?: "Chuyên viên trực",
+            location = locationText
+        )
+    }
+
+    private fun formatTimestamp(raw: String?): String {
+        if (raw.isNullOrBlank()) return "Vừa xong"
+        val parts = raw.split("T")
+        if (parts.size != 2) return raw
+        val dateParts = parts[0].split("-")
+        val time = parts[1].take(5)
+        return if (dateParts.size == 3) {
+            "$time, ${dateParts[2]}/${dateParts[1]}/${dateParts[0]}"
+        } else {
+            raw
+        }
     }
 
     private fun mapToSafeContact(dto: ContactInvitationResponseDto): SafeContact {

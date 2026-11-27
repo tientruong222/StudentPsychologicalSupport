@@ -41,11 +41,12 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
     override fun onMessageReceived(message: RemoteMessage) {
         super.onMessageReceived(message)
 
+        val type = message.data[KEY_TYPE] ?: TYPE_SOS_ALERT
         val alertId = message.data[KEY_ALERT_ID]?.takeIf { it.isNotBlank() } ?: DEFAULT_ALERT_ID
-        showEmergencyNotification(alertId)
+        showEmergencyNotification(type, alertId)
     }
 
-    private fun showEmergencyNotification(alertId: String) {
+    private fun showEmergencyNotification(type: String, alertId: String) {
         NotificationChannels.createEmergencyChannel(applicationContext)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -56,22 +57,38 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
             if (!granted) return
         }
 
+        val isStudentUpdate = type == TYPE_SOS_STATUS_UPDATE
         val intent = Intent(applicationContext, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
-            putExtra(EXTRA_ALERT_ID, alertId)
+            putExtra(EXTRA_NOTIFICATION_TYPE, type)
+            if (!isStudentUpdate) {
+                putExtra(EXTRA_ALERT_ID, alertId)
+            }
         }
 
+        val notifId = if (isStudentUpdate) TYPE_SOS_STATUS_UPDATE.hashCode() else alertId.hashCode()
         val pendingIntent = PendingIntent.getActivity(
             applicationContext,
-            alertId.hashCode(),
+            notifId,
             intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val title = if (isStudentUpdate) {
+            getString(R.string.notification_sos_update_title)
+        } else {
+            getString(R.string.notification_sos_title)
+        }
+        val body = if (isStudentUpdate) {
+            getString(R.string.notification_sos_update_body)
+        } else {
+            getString(R.string.notification_sos_body)
+        }
+
         val notification = NotificationCompat.Builder(applicationContext, NotificationChannels.SOS_CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle(getString(R.string.notification_sos_title))
-            .setContentText(getString(R.string.notification_sos_body))
+            .setContentTitle(title)
+            .setContentText(body)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -79,7 +96,7 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
             .setContentIntent(pendingIntent)
             .build()
 
-        NotificationManagerCompat.from(applicationContext).notify(alertId.hashCode(), notification)
+        NotificationManagerCompat.from(applicationContext).notify(notifId, notification)
     }
 
     override fun onDestroy() {
@@ -88,7 +105,11 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
     }
 
     companion object {
+        const val KEY_TYPE = "type"
         const val KEY_ALERT_ID = "alertId"
+        const val TYPE_SOS_ALERT = "SOS_ALERT"
+        const val TYPE_SOS_STATUS_UPDATE = "SOS_STATUS_UPDATE"
+        const val EXTRA_NOTIFICATION_TYPE = "extra_notification_type"
         const val EXTRA_ALERT_ID = "extra_sos_alert_id"
         private const val DEFAULT_ALERT_ID = "al-01"
     }

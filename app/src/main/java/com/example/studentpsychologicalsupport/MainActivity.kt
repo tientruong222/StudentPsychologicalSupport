@@ -16,17 +16,22 @@ import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupp
 class MainActivity : ComponentActivity() {
 
     private var pendingAlertId by mutableStateOf<String?>(null)
+    private var pendingNotificationType by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         SessionManager.getInstance(this)
-        pendingAlertId = extractAlertId(intent)
+        updatePendingFromIntent(intent)
         enableEdgeToEdge()
         setContent {
             StudentPsychologicalSupportTheme {
                 AppNavGraph(
                     pendingAlertId = pendingAlertId,
-                    onConsumePendingAlertId = { pendingAlertId = null }
+                    pendingNotificationType = pendingNotificationType,
+                    onConsumePendingAlertId = {
+                        pendingAlertId = null
+                        pendingNotificationType = null
+                    }
                 )
             }
         }
@@ -35,12 +40,23 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        extractAlertId(intent)?.let { pendingAlertId = it }
+        updatePendingFromIntent(intent)
     }
 
-    private fun extractAlertId(intent: Intent?): String? {
-        if (intent == null) return null
-        return intent.getStringExtra(AppFirebaseMessagingService.EXTRA_ALERT_ID)
+    private fun updatePendingFromIntent(intent: Intent?) {
+        if (intent == null) return
+        val type = intent.getStringExtra(AppFirebaseMessagingService.EXTRA_NOTIFICATION_TYPE)
+            ?: intent.getStringExtra(AppFirebaseMessagingService.KEY_TYPE)
+        val alertId = intent.getStringExtra(AppFirebaseMessagingService.EXTRA_ALERT_ID)
             ?: intent.getStringExtra(AppFirebaseMessagingService.KEY_ALERT_ID)
+        if (!type.isNullOrBlank()) {
+            pendingNotificationType = type
+        }
+        if (!alertId.isNullOrBlank()) {
+            pendingAlertId = alertId
+            if (pendingNotificationType.isNullOrBlank()) {
+                pendingNotificationType = AppFirebaseMessagingService.TYPE_SOS_ALERT
+            }
+        }
     }
 }
