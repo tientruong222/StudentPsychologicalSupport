@@ -157,6 +157,8 @@
     <string name="appointments_status_confirmed">Đã xác nhận</string>
     <string name="appointments_status_pending">Chờ xác nhận</string>
     <string name="appointments_status_completed">Hoàn thành</string>
+    <string name="appointments_status_cancelled">Đã hủy</string>
+    <string name="appointments_status_expired">Hết hạn xác nhận</string>
     <string name="appointments_action_reschedule">Đề nghị đổi</string>
     <string name="appointments_action_cancel">Hủy lịch</string>
     <string name="appointments_action_view_guidance">Xem hướng dẫn</string>

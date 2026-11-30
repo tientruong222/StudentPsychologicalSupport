@@ -226,6 +226,7 @@ class RemoteSupportRepository(
             "CONFIRMED" -> AppointmentStatus.CONFIRMED
             "COMPLETED" -> AppointmentStatus.COMPLETED
             "CANCELLED", "NO_SHOW" -> AppointmentStatus.CANCELLED
+            "EXPIRED" -> AppointmentStatus.EXPIRED
             else -> AppointmentStatus.PENDING // PENDING, RESCHEDULE_REQUESTED, giá trị lạ
         }
         val timeText = start?.format(HH_MM).orEmpty()

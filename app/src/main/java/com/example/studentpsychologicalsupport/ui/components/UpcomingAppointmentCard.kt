@@ -143,6 +143,11 @@ fun UpcomingAppointmentCard(
                         MaterialTheme.colorScheme.onSurfaceVariant,
                         "Đã hủy"
                     )
+                    AppointmentStatus.EXPIRED -> Triple(
+                        MaterialTheme.colorScheme.surfaceVariant,
+                        MaterialTheme.colorScheme.onSurfaceVariant,
+                        stringResource(R.string.appointments_status_expired)
+                    )
                 }
 
                 Box(
