@@ -57,10 +57,17 @@ class RemoteSupportRepositoryAppointmentTest {
             return Response.success(ApiResponseDto(201, "OK", appointment(1, "PENDING")))
         }
 
+        var fakeUpcomingData: List<AppointmentResponseDto> = listOf(
+            appointment(5, "RESCHEDULE_REQUESTED"),
+            appointment(6, "NO_SHOW")
+        )
+        var fakePastData: List<AppointmentResponseDto> = fakeUpcomingData
+
         override suspend fun getMyAppointments(authorization: String, scope: String):
             Response<ApiResponseDto<List<AppointmentResponseDto>>> {
             lastScope = scope
-            return Response.success(ApiResponseDto(200, "OK", listOf(appointment(5, "RESCHEDULE_REQUESTED"), appointment(6, "NO_SHOW"))))
+            val data = if (scope == "PAST") fakePastData else fakeUpcomingData
+            return Response.success(ApiResponseDto(200, "OK", data))
         }
 
         fun appointment(id: Int, status: String) = AppointmentResponseDto(
@@ -140,6 +147,14 @@ class RemoteSupportRepositoryAppointmentTest {
         assertEquals(listOf(AppointmentStatus.PENDING, AppointmentStatus.CANCELLED), upcoming.map { it.status })
         repository.getPastAppointments()
         assertEquals("PAST", api.lastScope)
+    }
+
+    @Test
+    fun pastAppointments_mapsExpiredStatus() = runBlocking {
+        api.fakePastData = listOf(api.appointment(9, "EXPIRED"))
+        val past = repository.getPastAppointments().getOrThrow()
+        assertEquals("PAST", api.lastScope)
+        assertEquals(listOf(AppointmentStatus.EXPIRED), past.map { it.status })
     }
 
     @Test
