@@ -3,6 +3,7 @@ package com.example.studentpsychologicalsupport.data.repository
 import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.data.remote.api.AuthApiService
 import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
+import com.example.studentpsychologicalsupport.data.remote.dto.ContactLoginRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.LoginResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.LogoutRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.RegisterRequestDto
@@ -67,6 +68,7 @@ class RemoteAuthRepositoryTest {
             override suspend fun register(request: RegisterRequestDto): Response<ApiResponseDto<RegisterResponseDto>> = throw error
             override suspend fun verifyRegistration(request: VerifyRegistrationRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw error
             override suspend fun studentLogin(request: StudentLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw error
+            override suspend fun contactLogin(request: ContactLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw error
             override suspend fun logout(request: LogoutRequestDto): Response<ApiResponseDto<Void?>> = throw error
         },
         ioDispatcher = Dispatchers.Unconfined
@@ -221,6 +223,7 @@ class RemoteAuthRepositoryTest {
                     )
                     return Response.success(ApiResponseDto(code = 200, message = "Đăng nhập thành công", data = loginData))
                 }
+                override suspend fun contactLogin(request: ContactLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
                 override suspend fun logout(request: LogoutRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
             },
             sessionManager = testSessionManager,
@@ -261,6 +264,7 @@ class RemoteAuthRepositoryTest {
                         )
                         return Response.success(ApiResponseDto(code = 200, message = "Đăng nhập thành công", data = loginData))
                     }
+                    override suspend fun contactLogin(request: ContactLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
                     override suspend fun logout(request: LogoutRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
                 },
                 ioDispatcher = Dispatchers.Unconfined
