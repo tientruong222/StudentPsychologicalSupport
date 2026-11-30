@@ -361,7 +361,15 @@ private fun UpcomingAppointmentItemCard(
                                 stringResource(R.string.appointments_status_pending),
                                 AppBadgeStyle.Warning
                             )
-                            else -> Pair(
+                            AppointmentStatus.CANCELLED -> Pair(
+                                stringResource(R.string.appointments_status_cancelled),
+                                AppBadgeStyle.Neutral
+                            )
+                            AppointmentStatus.EXPIRED -> Pair(
+                                stringResource(R.string.appointments_status_expired),
+                                AppBadgeStyle.Neutral
+                            )
+                            AppointmentStatus.COMPLETED -> Pair(
                                 stringResource(R.string.appointments_status_completed),
                                 AppBadgeStyle.Neutral
                             )
@@ -381,10 +389,9 @@ private fun UpcomingAppointmentItemCard(
                 }
             }
 
-            Spacer(modifier = Modifier.height(14.dp))
-
-            // Action Buttons
+            // Action Buttons (chỉ hiện với lịch còn hiệu lực)
             if (appointment.status == AppointmentStatus.CONFIRMED) {
+                Spacer(modifier = Modifier.height(14.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -402,7 +409,8 @@ private fun UpcomingAppointmentItemCard(
                         modifier = Modifier.weight(1f)
                     )
                 }
-            } else {
+            } else if (appointment.status == AppointmentStatus.PENDING) {
+                Spacer(modifier = Modifier.height(14.dp))
                 SecondaryButton(
                     text = stringResource(R.string.appointments_action_cancel),
                     onClick = onCancelClick,
@@ -479,8 +487,15 @@ private fun PastAppointmentItemCard(
                                 color = Color(0xFF0F2C28)
                             )
                         )
+                        val pastStatusText = when (appointment.status) {
+                            AppointmentStatus.COMPLETED -> stringResource(R.string.appointments_status_completed)
+                            AppointmentStatus.CANCELLED -> stringResource(R.string.appointments_status_cancelled)
+                            AppointmentStatus.EXPIRED -> stringResource(R.string.appointments_status_expired)
+                            AppointmentStatus.CONFIRMED -> stringResource(R.string.appointments_status_confirmed)
+                            AppointmentStatus.PENDING -> stringResource(R.string.appointments_status_pending)
+                        }
                         AppBadge(
-                            text = stringResource(R.string.appointments_status_completed),
+                            text = pastStatusText,
                             style = AppBadgeStyle.Neutral
                         )
                     }
