@@ -7,7 +7,8 @@ enum class AppointmentStatus {
     CONFIRMED,
     PENDING,
     COMPLETED,
-    CANCELLED
+    CANCELLED,
+    EXPIRED
 }
 
 /**
