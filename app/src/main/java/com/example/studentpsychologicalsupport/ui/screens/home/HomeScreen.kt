@@ -27,9 +27,15 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -72,7 +78,8 @@ fun HomeScreen(
             sosRepository = com.example.studentpsychologicalsupport.data.repository.RemoteSosRepository(
                 context = context,
                 locationHelper = com.example.studentpsychologicalsupport.data.local.LocationHelper(context)
-            )
+            ),
+            supportRepository = com.example.studentpsychologicalsupport.data.repository.RemoteSupportRepository()
         )
     },
     onNotificationClick: () -> Unit = {},
@@ -87,6 +94,26 @@ fun HomeScreen(
     onTabSelected: (NavTab) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var hasPaused by remember { mutableStateOf(false) }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_PAUSE -> hasPaused = true
+                Lifecycle.Event.ON_RESUME -> {
+                    if (hasPaused) {
+                        hasPaused = false
+                        viewModel.refreshUpcomingAppointment()
+                        viewModel.refreshActiveSos()
+                    }
+                }
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     HomeContent(
         uiState = uiState,
