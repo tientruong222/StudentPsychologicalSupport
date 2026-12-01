@@ -18,5 +18,9 @@ data class AppointmentsUiState(
     val pastAppointments: List<Appointment> = emptyList(),
     val appointmentToCancel: Appointment? = null,
     val appointmentToReschedule: Appointment? = null,
+    val cancelReasonInput: String = "",
+    val rescheduleNoteInput: String = "",
+    val dialogInputError: String? = null,
+    val isSubmittingAction: Boolean = false,
     val actionSuccessMessage: String? = null
 )

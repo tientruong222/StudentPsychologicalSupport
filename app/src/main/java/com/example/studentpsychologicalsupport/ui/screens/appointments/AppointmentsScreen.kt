@@ -17,31 +17,44 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.studentpsychologicalsupport.R
 import com.example.studentpsychologicalsupport.domain.model.Appointment
 import com.example.studentpsychologicalsupport.domain.model.AppointmentStatus
 import com.example.studentpsychologicalsupport.ui.components.AppBadge
 import com.example.studentpsychologicalsupport.ui.components.AppBadgeStyle
-import com.example.studentpsychologicalsupport.ui.components.AppConfirmDialog
 import com.example.studentpsychologicalsupport.ui.components.BottomNavBar
 import com.example.studentpsychologicalsupport.ui.components.NavTab
 import com.example.studentpsychologicalsupport.ui.components.NoticeCallout
@@ -49,6 +62,7 @@ import com.example.studentpsychologicalsupport.ui.components.SecondaryButton
 import com.example.studentpsychologicalsupport.ui.components.SecondaryButtonStyle
 import com.example.studentpsychologicalsupport.ui.components.SegmentedTabControl
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
+import com.example.studentpsychologicalsupport.ui.theme.appColors
 
 /**
  * Màn hình Lịch hẹn (Screen 3.1) — Tab "Lịch hẹn" trong Bottom Navigation.
@@ -67,6 +81,25 @@ fun AppointmentsScreen(
     viewModel: AppointmentsViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var hasPaused by remember { mutableStateOf(false) }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_PAUSE -> hasPaused = true
+                Lifecycle.Event.ON_RESUME -> {
+                    if (hasPaused) {
+                        hasPaused = false
+                        viewModel.loadAppointments(showLoading = false, preserveActionMessage = true)
+                    }
+                }
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     AppointmentsContent(
         uiState = uiState,
@@ -75,11 +108,16 @@ fun AppointmentsScreen(
         onBookNewClick = onBookNewClick,
         onViewGuidanceClick = onViewGuidanceClick,
         onCancelClick = { apt -> viewModel.onCancelClicked(apt) },
+        onCancelReasonChange = { viewModel.onCancelReasonChanged(it) },
         onConfirmCancel = { viewModel.confirmCancelAppointment() },
         onDismissCancel = { viewModel.dismissCancelDialog() },
         onRescheduleClick = { apt -> viewModel.onRescheduleClicked(apt) },
+        onRescheduleNoteChange = { viewModel.onRescheduleNoteChanged(it) },
         onConfirmReschedule = { viewModel.confirmRescheduleAppointment() },
         onDismissReschedule = { viewModel.dismissRescheduleDialog() },
+        onDismissActionMessage = { viewModel.clearActionMessage() },
+        onDismissErrorMessage = { viewModel.clearErrorMessage() },
+        onRefresh = { viewModel.loadAppointments() },
         onRetry = { viewModel.retry() },
         modifier = modifier
     )
@@ -93,11 +131,16 @@ fun AppointmentsContent(
     onBookNewClick: () -> Unit,
     onViewGuidanceClick: () -> Unit,
     onCancelClick: (Appointment) -> Unit,
+    onCancelReasonChange: (String) -> Unit,
     onConfirmCancel: () -> Unit,
     onDismissCancel: () -> Unit,
     onRescheduleClick: (Appointment) -> Unit,
+    onRescheduleNoteChange: (String) -> Unit,
     onConfirmReschedule: () -> Unit,
     onDismissReschedule: () -> Unit,
+    onDismissActionMessage: () -> Unit,
+    onDismissErrorMessage: () -> Unit,
+    onRefresh: () -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -153,16 +196,34 @@ fun AppointmentsContent(
                             .padding(horizontal = 20.dp)
                             .padding(top = 24.dp, bottom = 32.dp)
                     ) {
-                        // Tiêu đề màn hình
-                        Text(
-                            text = stringResource(R.string.appointments_title),
-                            style = MaterialTheme.typography.headlineMedium.copy(
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF16231E)
-                            ),
-                            modifier = Modifier.padding(bottom = 16.dp)
-                        )
+                        // Tiêu đề màn hình + Làm mới
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 16.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(R.string.appointments_title),
+                                style = MaterialTheme.typography.headlineMedium.copy(
+                                    fontSize = 24.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF16231E)
+                                )
+                            )
+                            Text(
+                                text = stringResource(R.string.appointments_action_refresh),
+                                style = MaterialTheme.typography.labelLarge.copy(
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary
+                                ),
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .clickable(onClick = onRefresh)
+                                    .padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
 
                         // Segmented Tab Switcher (Sắp tới / Đã qua)
                         val tabTitles = listOf(
@@ -179,6 +240,28 @@ fun AppointmentsContent(
                         )
 
                         Spacer(modifier = Modifier.height(16.dp))
+
+                        uiState.actionSuccessMessage?.let { message ->
+                            NoticeCallout(
+                                text = message,
+                                backgroundColor = MaterialTheme.appColors.statusConfirmedBg,
+                                textColor = MaterialTheme.appColors.statusConfirmedText,
+                                iconColor = MaterialTheme.appColors.statusConfirmedText,
+                                modifier = Modifier.clickable(onClick = onDismissActionMessage)
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                        }
+
+                        uiState.errorMessage?.let { err ->
+                            NoticeCallout(
+                                text = err,
+                                backgroundColor = MaterialTheme.colorScheme.errorContainer,
+                                textColor = MaterialTheme.colorScheme.error,
+                                iconColor = MaterialTheme.colorScheme.error,
+                                modifier = Modifier.clickable(onClick = onDismissErrorMessage)
+                            )
+                            Spacer(modifier = Modifier.height(12.dp))
+                        }
 
                         // Nội dung theo Tab
                         if (uiState.selectedTab == AppointmentsTab.UPCOMING) {
@@ -258,31 +341,233 @@ fun AppointmentsContent(
         }
     }
 
-    // Dialog xác nhận hủy lịch
+    // Dialog nhập lý do hủy lịch
     if (uiState.appointmentToCancel != null) {
-        AppConfirmDialog(
+        AppointmentReasonDialog(
             title = stringResource(R.string.appointments_cancel_dialog_title),
-            message = stringResource(R.string.appointments_cancel_dialog_message),
+            description = stringResource(R.string.appointments_cancel_dialog_message),
+            inputLabel = stringResource(R.string.appointments_cancel_reason_label),
+            inputPlaceholder = stringResource(R.string.appointments_cancel_reason_placeholder),
+            inputValue = uiState.cancelReasonInput,
+            onInputChange = onCancelReasonChange,
+            errorText = uiState.dialogInputError,
             confirmText = stringResource(R.string.appointments_cancel_dialog_confirm),
             dismissText = stringResource(R.string.appointments_cancel_dialog_dismiss),
             isDestructive = true,
+            isSubmitting = uiState.isSubmittingAction,
             onConfirm = onConfirmCancel,
             onDismiss = onDismissCancel
         )
     }
 
-    // Dialog xác nhận đề nghị đổi lịch
+    // Dialog nhập ghi chú đề nghị đổi lịch
     if (uiState.appointmentToReschedule != null) {
-        AppConfirmDialog(
+        AppointmentReasonDialog(
             title = stringResource(R.string.appointments_reschedule_dialog_title),
-            message = stringResource(R.string.appointments_reschedule_dialog_message),
+            description = stringResource(R.string.appointments_reschedule_dialog_message),
+            inputLabel = stringResource(R.string.appointments_reschedule_note_label),
+            inputPlaceholder = stringResource(R.string.appointments_reschedule_note_placeholder),
+            inputValue = uiState.rescheduleNoteInput,
+            onInputChange = onRescheduleNoteChange,
+            errorText = uiState.dialogInputError,
             confirmText = stringResource(R.string.appointments_reschedule_dialog_confirm),
             dismissText = stringResource(R.string.appointments_cancel_dialog_dismiss),
             isDestructive = false,
+            isSubmitting = uiState.isSubmittingAction,
             onConfirm = onConfirmReschedule,
             onDismiss = onDismissReschedule
         )
     }
+}
+
+@Composable
+private fun AppointmentReasonDialog(
+    title: String,
+    description: String,
+    inputLabel: String,
+    inputPlaceholder: String,
+    inputValue: String,
+    onInputChange: (String) -> Unit,
+    errorText: String?,
+    confirmText: String,
+    dismissText: String,
+    isDestructive: Boolean,
+    isSubmitting: Boolean,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = { if (!isSubmitting) onDismiss() },
+        title = {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        },
+        text = {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = description,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Text(
+                    text = inputLabel,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                OutlinedTextField(
+                    value = inputValue,
+                    onValueChange = onInputChange,
+                    enabled = !isSubmitting,
+                    isError = errorText != null,
+                    minLines = 3,
+                    maxLines = 5,
+                    placeholder = {
+                        Text(
+                            text = inputPlaceholder,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        )
+                    },
+                    shape = MaterialTheme.shapes.medium,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                        errorBorderColor = MaterialTheme.colorScheme.error
+                    ),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.Top
+                ) {
+                    if (errorText != null) {
+                        Text(
+                            text = errorText,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                    } else {
+                        Spacer(modifier = Modifier.weight(1f))
+                    }
+                    Text(
+                        text = "${inputValue.length}/1000",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        textAlign = TextAlign.End
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = onConfirm,
+                enabled = !isSubmitting,
+                shape = MaterialTheme.shapes.medium,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (isDestructive) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary
+                )
+            ) {
+                Text(
+                    text = if (isSubmitting) stringResource(R.string.appointments_submitting) else confirmText,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                enabled = !isSubmitting,
+                shape = MaterialTheme.shapes.medium
+            ) {
+                Text(
+                    text = dismissText,
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        shape = MaterialTheme.shapes.large,
+        containerColor = MaterialTheme.colorScheme.surface
+    )
+}
+
+@Composable
+private fun AppointmentDateBadge(
+    dayOfWeek: String,
+    dayOfMonth: String,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .size(56.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color(0xFFDBECE7)),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(
+                text = dayOfWeek.uppercase(),
+                style = MaterialTheme.typography.labelSmall.copy(
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF1A4941)
+                )
+            )
+            Text(
+                text = dayOfMonth,
+                style = MaterialTheme.typography.titleMedium.copy(
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = Color(0xFF1A4941)
+                )
+            )
+        }
+    }
+}
+
+@Composable
+private fun appointmentStatusUi(status: AppointmentStatus): Pair<String, AppBadgeStyle> = when (status) {
+    AppointmentStatus.CONFIRMED -> Pair(
+        stringResource(R.string.appointments_status_confirmed),
+        AppBadgeStyle.Success
+    )
+    AppointmentStatus.PENDING -> Pair(
+        stringResource(R.string.appointments_status_pending),
+        AppBadgeStyle.Warning
+    )
+    AppointmentStatus.RESCHEDULE_REQUESTED -> Pair(
+        stringResource(R.string.appointments_status_reschedule_requested),
+        AppBadgeStyle.Info
+    )
+    AppointmentStatus.COMPLETED -> Pair(
+        stringResource(R.string.appointments_status_completed),
+        AppBadgeStyle.Neutral
+    )
+    AppointmentStatus.CANCELLED -> Pair(
+        stringResource(R.string.appointments_status_cancelled),
+        AppBadgeStyle.Neutral
+    )
+    AppointmentStatus.NO_SHOW -> Pair(
+        stringResource(R.string.appointments_status_no_show),
+        AppBadgeStyle.Danger
+    )
+    AppointmentStatus.EXPIRED -> Pair(
+        stringResource(R.string.appointments_status_expired),
+        AppBadgeStyle.Neutral
+    )
 }
 
 /**
@@ -307,33 +592,10 @@ private fun UpcomingAppointmentItemCard(
                 verticalAlignment = Alignment.Top,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                // Ô ngày tháng (Date Badge)
-                Box(
-                    modifier = Modifier
-                        .size(56.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFFDBECE7)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = appointment.dayOfWeek.uppercase(),
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF1A4941)
-                            )
-                        )
-                        Text(
-                            text = appointment.dayOfMonth,
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF1A4941)
-                            )
-                        )
-                    }
-                }
+                AppointmentDateBadge(
+                    dayOfWeek = appointment.dayOfWeek,
+                    dayOfMonth = appointment.dayOfMonth
+                )
 
                 Spacer(modifier = Modifier.width(14.dp))
 
@@ -350,30 +612,11 @@ private fun UpcomingAppointmentItemCard(
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF0F2C28)
-                            )
+                            ),
+                            modifier = Modifier.weight(1f, fill = false)
                         )
-                        val (statusText, badgeStyle) = when (appointment.status) {
-                            AppointmentStatus.CONFIRMED -> Pair(
-                                stringResource(R.string.appointments_status_confirmed),
-                                AppBadgeStyle.Success
-                            )
-                            AppointmentStatus.PENDING -> Pair(
-                                stringResource(R.string.appointments_status_pending),
-                                AppBadgeStyle.Warning
-                            )
-                            AppointmentStatus.CANCELLED -> Pair(
-                                stringResource(R.string.appointments_status_cancelled),
-                                AppBadgeStyle.Neutral
-                            )
-                            AppointmentStatus.EXPIRED -> Pair(
-                                stringResource(R.string.appointments_status_expired),
-                                AppBadgeStyle.Neutral
-                            )
-                            AppointmentStatus.COMPLETED -> Pair(
-                                stringResource(R.string.appointments_status_completed),
-                                AppBadgeStyle.Neutral
-                            )
-                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        val (statusText, badgeStyle) = appointmentStatusUi(appointment.status)
                         AppBadge(text = statusText, style = badgeStyle)
                     }
 
@@ -386,37 +629,60 @@ private fun UpcomingAppointmentItemCard(
                             color = Color(0xFF526360)
                         )
                     )
+
+                    if (!appointment.rescheduleNote.isNullOrBlank()) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = MaterialTheme.appColors.calloutBg,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Text(
+                                text = stringResource(
+                                    R.string.appointments_reschedule_note_prefix,
+                                    appointment.rescheduleNote
+                                ),
+                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                                color = MaterialTheme.appColors.calloutText,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                            )
+                        }
+                    }
                 }
             }
 
             // Action Buttons (chỉ hiện với lịch còn hiệu lực)
-            if (appointment.status == AppointmentStatus.CONFIRMED) {
-                Spacer(modifier = Modifier.height(14.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    SecondaryButton(
-                        text = stringResource(R.string.appointments_action_reschedule),
-                        onClick = onRescheduleClick,
-                        style = SecondaryButtonStyle.OutlinePrimary,
-                        modifier = Modifier.weight(1f)
-                    )
+            when (appointment.status) {
+                AppointmentStatus.CONFIRMED, AppointmentStatus.PENDING -> {
+                    Spacer(modifier = Modifier.height(14.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        SecondaryButton(
+                            text = stringResource(R.string.appointments_action_reschedule),
+                            onClick = onRescheduleClick,
+                            style = SecondaryButtonStyle.OutlinePrimary,
+                            modifier = Modifier.weight(1f)
+                        )
+                        SecondaryButton(
+                            text = stringResource(R.string.appointments_action_cancel),
+                            onClick = onCancelClick,
+                            style = SecondaryButtonStyle.OutlineNeutral,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                }
+                AppointmentStatus.RESCHEDULE_REQUESTED -> {
+                    Spacer(modifier = Modifier.height(14.dp))
                     SecondaryButton(
                         text = stringResource(R.string.appointments_action_cancel),
                         onClick = onCancelClick,
                         style = SecondaryButtonStyle.OutlineNeutral,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
-            } else if (appointment.status == AppointmentStatus.PENDING) {
-                Spacer(modifier = Modifier.height(14.dp))
-                SecondaryButton(
-                    text = stringResource(R.string.appointments_action_cancel),
-                    onClick = onCancelClick,
-                    style = SecondaryButtonStyle.OutlineNeutral,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                else -> Unit
             }
         }
     }
@@ -443,33 +709,10 @@ private fun PastAppointmentItemCard(
                 verticalAlignment = Alignment.Top,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                // Ô ngày tháng
-                Box(
-                    modifier = Modifier
-                        .size(56.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFFDBECE7)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = appointment.dayOfWeek.uppercase(),
-                            style = MaterialTheme.typography.labelSmall.copy(
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF1A4941)
-                            )
-                        )
-                        Text(
-                            text = appointment.dayOfMonth,
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontSize = 20.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF1A4941)
-                            )
-                        )
-                    }
-                }
+                AppointmentDateBadge(
+                    dayOfWeek = appointment.dayOfWeek,
+                    dayOfMonth = appointment.dayOfMonth
+                )
 
                 Spacer(modifier = Modifier.width(14.dp))
 
@@ -485,18 +728,14 @@ private fun PastAppointmentItemCard(
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
                                 color = Color(0xFF0F2C28)
-                            )
+                            ),
+                            modifier = Modifier.weight(1f, fill = false)
                         )
-                        val pastStatusText = when (appointment.status) {
-                            AppointmentStatus.COMPLETED -> stringResource(R.string.appointments_status_completed)
-                            AppointmentStatus.CANCELLED -> stringResource(R.string.appointments_status_cancelled)
-                            AppointmentStatus.EXPIRED -> stringResource(R.string.appointments_status_expired)
-                            AppointmentStatus.CONFIRMED -> stringResource(R.string.appointments_status_confirmed)
-                            AppointmentStatus.PENDING -> stringResource(R.string.appointments_status_pending)
-                        }
+                        Spacer(modifier = Modifier.width(8.dp))
+                        val (pastStatusText, pastBadgeStyle) = appointmentStatusUi(appointment.status)
                         AppBadge(
                             text = pastStatusText,
-                            style = AppBadgeStyle.Neutral
+                            style = pastBadgeStyle
                         )
                     }
 
@@ -509,6 +748,20 @@ private fun PastAppointmentItemCard(
                             color = Color(0xFF526360)
                         )
                     )
+
+                    if (!appointment.cancelledReason.isNullOrBlank()) {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = stringResource(
+                                R.string.appointments_cancelled_reason_prefix,
+                                appointment.cancelledReason
+                            ),
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontSize = 12.sp,
+                                color = Color(0xFF64748B)
+                            )
+                        )
+                    }
                 }
             }
 
@@ -578,11 +831,16 @@ fun AppointmentsScreenPreview() {
             onBookNewClick = {},
             onViewGuidanceClick = {},
             onCancelClick = {},
+            onCancelReasonChange = {},
             onConfirmCancel = {},
             onDismissCancel = {},
             onRescheduleClick = {},
+            onRescheduleNoteChange = {},
             onConfirmReschedule = {},
             onDismissReschedule = {},
+            onDismissActionMessage = {},
+            onDismissErrorMessage = {},
+            onRefresh = {},
             onRetry = {}
         )
     }
