@@ -14,8 +14,8 @@ interface SupportRepository {
     // 3.1 Màn hình Lịch hẹn (Appointments)
     suspend fun getUpcomingAppointments(): Result<List<Appointment>>
     suspend fun getPastAppointments(): Result<List<Appointment>>
-    suspend fun cancelAppointment(appointmentId: String): Result<Unit>
-    suspend fun requestRescheduleAppointment(appointmentId: String): Result<Unit>
+    suspend fun cancelAppointment(appointmentId: String, reason: String): Result<Unit>
+    suspend fun requestRescheduleAppointment(appointmentId: String, rescheduleNote: String): Result<Unit>
 
     // 3.2 Màn hình Đặt lịch tham vấn (Booking)
     suspend fun getAvailableCounselors(): Result<List<Counselor>>
