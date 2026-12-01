@@ -6,8 +6,10 @@ package com.example.studentpsychologicalsupport.domain.model
 enum class AppointmentStatus {
     CONFIRMED,
     PENDING,
+    RESCHEDULE_REQUESTED,
     COMPLETED,
     CANCELLED,
+    NO_SHOW,
     EXPIRED
 }
 
@@ -24,5 +26,7 @@ data class Appointment(
     val locationOrCounselor: String,
     val status: AppointmentStatus = AppointmentStatus.CONFIRMED,
     val hasGuidanceNote: Boolean = false,
-    val guidanceNoteText: String? = null
+    val guidanceNoteText: String? = null,
+    val rescheduleNote: String? = null,
+    val cancelledReason: String? = null
 )

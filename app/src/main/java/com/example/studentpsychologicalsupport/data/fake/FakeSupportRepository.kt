@@ -139,21 +139,47 @@ class FakeSupportRepository(
         }
     }
 
-    override suspend fun cancelAppointment(appointmentId: String): Result<Unit> {
-        return if (shouldReturnError) {
-            Result.failure(Exception("Lỗi mô phỏng: Hủy lịch hẹn thất bại."))
-        } else {
-            upcomingAppointments.removeAll { it.id == appointmentId }
-            Result.success(Unit)
+    override suspend fun cancelAppointment(appointmentId: String, reason: String): Result<Unit> {
+        if (shouldReturnError) {
+            return Result.failure(Exception("Lỗi mô phỏng: Hủy lịch hẹn thất bại."))
         }
+        val trimmed = reason.trim()
+        if (trimmed.isBlank()) {
+            return Result.failure(Exception("Lý do hủy lịch không được để trống."))
+        }
+        val index = upcomingAppointments.indexOfFirst { it.id == appointmentId }
+        if (index >= 0) {
+            val removed = upcomingAppointments.removeAt(index)
+            pastAppointments.add(
+                0,
+                removed.copy(
+                    status = AppointmentStatus.CANCELLED,
+                    cancelledReason = trimmed
+                )
+            )
+        }
+        return Result.success(Unit)
     }
 
-    override suspend fun requestRescheduleAppointment(appointmentId: String): Result<Unit> {
-        return if (shouldReturnError) {
-            Result.failure(Exception("Lỗi mô phỏng: Gửi đề nghị đổi lịch thất bại."))
-        } else {
-            Result.success(Unit)
+    override suspend fun requestRescheduleAppointment(
+        appointmentId: String,
+        rescheduleNote: String
+    ): Result<Unit> {
+        if (shouldReturnError) {
+            return Result.failure(Exception("Lỗi mô phỏng: Gửi đề nghị đổi lịch thất bại."))
         }
+        val trimmed = rescheduleNote.trim()
+        if (trimmed.isBlank()) {
+            return Result.failure(Exception("Ghi chú đề nghị đổi lịch không được để trống."))
+        }
+        val index = upcomingAppointments.indexOfFirst { it.id == appointmentId }
+        if (index >= 0) {
+            upcomingAppointments[index] = upcomingAppointments[index].copy(
+                status = AppointmentStatus.RESCHEDULE_REQUESTED,
+                rescheduleNote = trimmed
+            )
+        }
+        return Result.success(Unit)
     }
 
     override suspend fun getAvailableCounselors(): Result<List<Counselor>> {
