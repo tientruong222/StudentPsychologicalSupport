@@ -69,4 +69,25 @@ class HomeViewModelAppointmentTest {
         viewModel.refreshUpcomingAppointment()
         assertNull(viewModel.uiState.value.upcomingAppointment)
     }
+
+    @Test
+    fun onScreenResumed_skipsFirstCallThenRefreshesUpcomingAppointment() = runBlocking {
+        val repo = FakeSupportRepository()
+        val viewModel = HomeViewModel(
+            sosRepository = null,
+            dispatcher = Dispatchers.Unconfined,
+            supportRepository = repo
+        )
+
+        assertEquals("apt-01", viewModel.uiState.value.upcomingAppointment?.id)
+
+        repo.cancelAppointment("apt-01", "Bận thi").getOrThrow()
+        // Lần ON_RESUME đầu tiên ngay lúc init bỏ qua
+        viewModel.onScreenResumed()
+        assertEquals("apt-01", viewModel.uiState.value.upcomingAppointment?.id)
+
+        // Lần ON_RESUME tiếp theo (khi Back về Home) tải lại lịch mới nhất
+        viewModel.onScreenResumed()
+        assertEquals("apt-02", viewModel.uiState.value.upcomingAppointment?.id)
+    }
 }

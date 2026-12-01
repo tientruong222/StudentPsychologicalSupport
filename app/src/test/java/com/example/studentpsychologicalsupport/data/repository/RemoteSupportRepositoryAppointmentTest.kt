@@ -163,6 +163,14 @@ class RemoteSupportRepositoryAppointmentTest {
     }
 
     @Test
+    fun getAvailableDays_withCounselorId_filtersSlotsByCounselor() = runBlocking {
+        val days = repository.getAvailableDays("2").getOrThrow()
+        assertEquals(2, api.lastSlotQuery?.first)
+        assertEquals(listOf("2026-12-02"), days.map { it.fullDateString })
+        assertEquals(listOf("T4"), days.map { it.dayOfWeek })
+    }
+
+    @Test
     fun getTimeSlots_queriesOneDayAndCarriesAvailabilityId() = runBlocking {
         val slots = repository.getTimeSlots("1", "2026-12-01").getOrThrow()
         assertEquals(Triple(1, "2026-12-01T00:00:00", "2026-12-02T00:00:00"), api.lastSlotQuery)
