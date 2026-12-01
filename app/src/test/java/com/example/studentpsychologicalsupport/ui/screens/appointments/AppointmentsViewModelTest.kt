@@ -1,6 +1,7 @@
 package com.example.studentpsychologicalsupport.ui.screens.appointments
 
 import com.example.studentpsychologicalsupport.data.fake.FakeSupportRepository
+import com.example.studentpsychologicalsupport.domain.model.AppointmentStatus
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -86,8 +87,23 @@ class AppointmentsViewModelTest {
 
         viewModel.onCancelClicked(target)
         viewModel.confirmCancelAppointment()
-        assertNull(viewModel.uiState.value.appointmentToCancel)
-        assertEquals(1, viewModel.uiState.value.upcomingAppointments.size)
+        // Lý do trống -> giữ dialog mở và hiển thị lỗi nhập liệu
+        assertEquals(target, viewModel.uiState.value.appointmentToCancel)
+        assertNotNull(viewModel.uiState.value.dialogInputError)
+        assertEquals(2, viewModel.uiState.value.upcomingAppointments.size)
+
+        viewModel.onCancelReasonChanged("  Em bị trùng lịch thi  ")
+        assertNull(viewModel.uiState.value.dialogInputError)
+
+        viewModel.confirmCancelAppointment()
+        val state = viewModel.uiState.value
+        assertNull(state.appointmentToCancel)
+        assertFalse(state.isSubmittingAction)
+        assertEquals(1, state.upcomingAppointments.size)
+        assertEquals(2, state.pastAppointments.size)
+        assertEquals(AppointmentStatus.CANCELLED, state.pastAppointments.first().status)
+        assertEquals("Em bị trùng lịch thi", state.pastAppointments.first().cancelledReason)
+        assertNotNull(state.actionSuccessMessage)
     }
 
     @Test
@@ -107,7 +123,65 @@ class AppointmentsViewModelTest {
 
         viewModel.onRescheduleClicked(target)
         viewModel.confirmRescheduleAppointment()
-        assertNull(viewModel.uiState.value.appointmentToReschedule)
-        assertNotNull(viewModel.uiState.value.actionSuccessMessage)
+        assertEquals(target, viewModel.uiState.value.appointmentToReschedule)
+        assertNotNull(viewModel.uiState.value.dialogInputError)
+
+        viewModel.onRescheduleNoteChanged("  Xin đổi sang sáng thứ 5 lúc 09:00  ")
+        assertNull(viewModel.uiState.value.dialogInputError)
+
+        viewModel.confirmRescheduleAppointment()
+        val state = viewModel.uiState.value
+        assertNull(state.appointmentToReschedule)
+        assertFalse(state.isSubmittingAction)
+        assertEquals(AppointmentStatus.RESCHEDULE_REQUESTED, state.upcomingAppointments.first().status)
+        assertEquals("Xin đổi sang sáng thứ 5 lúc 09:00", state.upcomingAppointments.first().rescheduleNote)
+        assertNotNull(state.actionSuccessMessage)
+
+        viewModel.clearActionMessage()
+        assertNull(viewModel.uiState.value.actionSuccessMessage)
+    }
+
+    @Test
+    fun cancelAppointment_tooLongReason_setsInputError() = runBlocking {
+        val fakeRepo = FakeSupportRepository()
+        val viewModel = AppointmentsViewModel(
+            repository = fakeRepo,
+            dispatcher = Dispatchers.Unconfined
+        )
+        val target = viewModel.uiState.value.upcomingAppointments.first()
+        viewModel.onCancelClicked(target)
+        viewModel.onCancelReasonChanged("a".repeat(1001))
+        viewModel.confirmCancelAppointment()
+
+        assertEquals(target, viewModel.uiState.value.appointmentToCancel)
+        assertNotNull(viewModel.uiState.value.dialogInputError)
+    }
+
+    @Test
+    fun cancelAndReschedule_repositoryFailure_keepsDialogOpenWithError() = runBlocking {
+        val fakeRepo = FakeSupportRepository()
+        val viewModel = AppointmentsViewModel(
+            repository = fakeRepo,
+            dispatcher = Dispatchers.Unconfined
+        )
+        val target = viewModel.uiState.value.upcomingAppointments.first()
+
+        fakeRepo.shouldReturnError = true
+        viewModel.onCancelClicked(target)
+        viewModel.onCancelReasonChanged("Bận đột xuất")
+        viewModel.confirmCancelAppointment()
+
+        assertEquals(target, viewModel.uiState.value.appointmentToCancel)
+        assertFalse(viewModel.uiState.value.isSubmittingAction)
+        assertTrue(viewModel.uiState.value.dialogInputError?.contains("Lỗi mô phỏng") == true)
+        viewModel.dismissCancelDialog()
+
+        viewModel.onRescheduleClicked(target)
+        viewModel.onRescheduleNoteChanged("Đổi sang thứ 6")
+        viewModel.confirmRescheduleAppointment()
+
+        assertEquals(target, viewModel.uiState.value.appointmentToReschedule)
+        assertFalse(viewModel.uiState.value.isSubmittingAction)
+        assertTrue(viewModel.uiState.value.dialogInputError?.contains("Lỗi mô phỏng") == true)
     }
 }
