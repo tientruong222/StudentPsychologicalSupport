@@ -131,10 +131,7 @@ fun HomeScreen(
         onSupportRequestClick = onSupportRequestClick,
         onSurveyClick = onSurveyClick,
         onContactsClick = onContactsClick,
-        onTabSelected = { tab ->
-            viewModel.onTabSelected(tab)
-            onTabSelected(tab)
-        },
+        onTabSelected = onTabSelected,
         modifier = modifier
     )
 }
