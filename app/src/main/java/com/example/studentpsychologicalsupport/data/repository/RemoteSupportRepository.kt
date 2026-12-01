@@ -180,9 +180,9 @@ class RemoteSupportRepository(
                 }
         }
 
-    /** Các ngày (trong 14 ngày tới, mặc định của backend) còn ít nhất một suất trống. */
-    override suspend fun getAvailableDays(): Result<List<BookingDateOption>> =
-        fetchSlots(null, null, null).map { slots ->
+    /** Các ngày (trong 14 ngày tới, mặc định của backend) còn ít nhất một suất trống (lọc theo chuyên viên nếu truyền [counselorId]). */
+    override suspend fun getAvailableDays(counselorId: String?): Result<List<BookingDateOption>> =
+        fetchSlots(counselorId?.toIntOrNull(), null, null).map { slots ->
             slots.mapNotNull { parseDateTime(it.startTime)?.toLocalDate() }
                 .distinct()
                 .sorted()

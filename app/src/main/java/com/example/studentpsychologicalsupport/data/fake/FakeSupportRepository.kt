@@ -190,7 +190,7 @@ class FakeSupportRepository(
         }
     }
 
-    override suspend fun getAvailableDays(): Result<List<BookingDateOption>> {
+    override suspend fun getAvailableDays(counselorId: String?): Result<List<BookingDateOption>> {
         return if (shouldReturnError) {
             Result.failure(Exception("Lỗi mô phỏng: Không thể tải danh sách ngày."))
         } else {
