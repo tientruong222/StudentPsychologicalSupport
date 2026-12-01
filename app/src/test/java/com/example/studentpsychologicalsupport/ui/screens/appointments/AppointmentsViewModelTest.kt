@@ -184,4 +184,31 @@ class AppointmentsViewModelTest {
         assertFalse(viewModel.uiState.value.isSubmittingAction)
         assertTrue(viewModel.uiState.value.dialogInputError?.contains("Lỗi mô phỏng") == true)
     }
+
+    @Test
+    fun onScreenResumed_skipsFirstCallThenRefreshesPreservingActionMessage() = runBlocking {
+        val fakeRepo = FakeSupportRepository()
+        val viewModel = AppointmentsViewModel(
+            repository = fakeRepo,
+            dispatcher = Dispatchers.Unconfined
+        )
+
+        val target = viewModel.uiState.value.upcomingAppointments.first()
+        viewModel.onRescheduleClicked(target)
+        viewModel.onRescheduleNoteChanged("Đổi sang sáng thứ 5")
+        viewModel.confirmRescheduleAppointment()
+        val msg = viewModel.uiState.value.actionSuccessMessage
+        assertNotNull(msg)
+
+        // Lần ON_RESUME đầu tiên ngay khi tạo màn hình được bỏ qua
+        fakeRepo.returnEmptyList = true
+        viewModel.onScreenResumed()
+        assertEquals(2, viewModel.uiState.value.upcomingAppointments.size)
+        assertEquals(msg, viewModel.uiState.value.actionSuccessMessage)
+
+        // Lần ON_RESUME tiếp theo (khi quay lại từ màn hình khác) tải mới dữ liệu và giữ banner
+        viewModel.onScreenResumed()
+        assertTrue(viewModel.uiState.value.upcomingAppointments.isEmpty())
+        assertEquals(msg, viewModel.uiState.value.actionSuccessMessage)
+    }
 }
