@@ -30,9 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -73,15 +71,23 @@ import com.example.studentpsychologicalsupport.ui.theme.spacing
 fun HomeScreen(
     modifier: Modifier = Modifier,
     context: android.content.Context = androidx.compose.ui.platform.LocalContext.current,
-    viewModel: HomeViewModel = remember(context) {
-        HomeViewModel(
-            sosRepository = com.example.studentpsychologicalsupport.data.repository.RemoteSosRepository(
-                context = context,
-                locationHelper = com.example.studentpsychologicalsupport.data.local.LocationHelper(context)
-            ),
-            supportRepository = com.example.studentpsychologicalsupport.data.repository.RemoteSupportRepository()
-        )
-    },
+    viewModel: HomeViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
+        factory = remember(context) {
+            val appContext = context.applicationContext
+            object : androidx.lifecycle.ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                    return HomeViewModel(
+                        sosRepository = com.example.studentpsychologicalsupport.data.repository.RemoteSosRepository(
+                            context = appContext,
+                            locationHelper = com.example.studentpsychologicalsupport.data.local.LocationHelper(appContext)
+                        ),
+                        supportRepository = com.example.studentpsychologicalsupport.data.repository.RemoteSupportRepository()
+                    ) as T
+                }
+            }
+        }
+    ),
     onNotificationClick: () -> Unit = {},
     onSosSuccess: () -> Unit = {},
     onSosFailed: (isUnauthorized: Boolean) -> Unit = {},
@@ -95,20 +101,11 @@ fun HomeScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
-    var hasPaused by remember { mutableStateOf(false) }
 
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
-            when (event) {
-                Lifecycle.Event.ON_PAUSE -> hasPaused = true
-                Lifecycle.Event.ON_RESUME -> {
-                    if (hasPaused) {
-                        hasPaused = false
-                        viewModel.refreshUpcomingAppointment()
-                        viewModel.refreshActiveSos()
-                    }
-                }
-                else -> Unit
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.onScreenResumed()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
