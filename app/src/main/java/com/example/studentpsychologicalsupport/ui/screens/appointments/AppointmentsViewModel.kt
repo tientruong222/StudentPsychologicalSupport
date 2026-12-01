@@ -24,8 +24,18 @@ class AppointmentsViewModel(
     private val _uiState = MutableStateFlow(AppointmentsUiState(isLoading = true))
     val uiState: StateFlow<AppointmentsUiState> = _uiState.asStateFlow()
 
+    private var skipNextResumeRefresh: Boolean = true
+
     init {
         loadAppointments()
+    }
+
+    fun onScreenResumed() {
+        if (skipNextResumeRefresh) {
+            skipNextResumeRefresh = false
+            return
+        }
+        loadAppointments(showLoading = false, preserveActionMessage = true)
     }
 
     fun loadAppointments(

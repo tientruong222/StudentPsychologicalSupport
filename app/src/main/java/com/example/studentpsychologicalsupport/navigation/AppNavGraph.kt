@@ -397,7 +397,8 @@ fun NavGraphBuilder.studentGraph(navController: NavHostController) {
                 onBackClick = { navController.popBackStack() },
                 onBookingSuccess = {
                     navController.navigate(Routes.Student.APPOINTMENTS) {
-                        popUpTo(Routes.Student.BOOKING) { inclusive = true }
+                        popUpTo(Routes.Student.HOME) { inclusive = false }
+                        launchSingleTop = true
                     }
                 }
             )

@@ -41,10 +41,20 @@ class HomeViewModel(
 
     private var isSending: Boolean = false
     private var lastSuccessTimestamp: Long = 0L
+    private var skipNextResumeRefresh: Boolean = true
 
     init {
         refreshActiveSos()
         refreshUpcomingAppointment()
+    }
+
+    fun onScreenResumed() {
+        if (skipNextResumeRefresh) {
+            skipNextResumeRefresh = false
+            return
+        }
+        refreshUpcomingAppointment()
+        refreshActiveSos()
     }
 
     fun onTabSelected(tab: NavTab) {
