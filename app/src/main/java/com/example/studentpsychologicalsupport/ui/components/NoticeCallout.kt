@@ -19,7 +19,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -28,24 +28,35 @@ import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupp
 import com.example.studentpsychologicalsupport.ui.theme.appColors
 
 /**
- * Info circle icon vector chuẩn từ file thiết kế Stitch:
- * SVG Path: M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z
+ * Info circle icon vector chuẩn từ file thiết kế Stitch.
  */
 private val InfoCircleIcon: ImageVector by lazy {
-    val pathStr = "M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
     ImageVector.Builder(
         name = "InfoCircle",
         defaultWidth = 24.dp,
         defaultHeight = 24.dp,
         viewportWidth = 24f,
         viewportHeight = 24f
-    ).addPath(
-        pathData = PathParser().parsePathString(pathStr).toNodes(),
-        stroke = SolidColor(Color.Black),
-        strokeLineWidth = 1.75f,
-        strokeLineCap = StrokeCap.Round,
-        strokeLineJoin = StrokeJoin.Round
-    ).build()
+    ).apply {
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = 1.75f,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round
+        ) {
+            // Full circle centered at (12, 12), radius 9
+            moveTo(12f, 3f)
+            arcTo(9f, 9f, 0f, false, true, 12f, 21f)
+            arcTo(9f, 9f, 0f, false, true, 12f, 3f)
+            close()
+            // Vertical stem of 'i'
+            moveTo(12f, 16f)
+            lineTo(12f, 11.5f)
+            // Top dot of 'i'
+            moveTo(12f, 8.2f)
+            lineTo(12f, 8.1f)
+        }
+    }.build()
 }
 
 /**

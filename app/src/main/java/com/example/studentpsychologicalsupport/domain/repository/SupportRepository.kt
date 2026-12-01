@@ -19,7 +19,7 @@ interface SupportRepository {
 
     // 3.2 Màn hình Đặt lịch tham vấn (Booking)
     suspend fun getAvailableCounselors(): Result<List<Counselor>>
-    suspend fun getAvailableDays(): Result<List<BookingDateOption>>
+    suspend fun getAvailableDays(counselorId: String? = null): Result<List<BookingDateOption>>
     suspend fun getTimeSlots(counselorId: String, date: String): Result<List<TimeSlot>>
     /** Thất bại với [com.example.studentpsychologicalsupport.domain.model.SlotTakenException] khi suất đã có người đặt. */
     suspend fun bookAppointment(availabilityId: String, reason: String): Result<Appointment>
