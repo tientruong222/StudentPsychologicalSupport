@@ -33,7 +33,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.graphics.vector.PathParser
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
@@ -105,13 +105,21 @@ fun SupportRequestContent(
             defaultHeight = 24.dp,
             viewportWidth = 24f,
             viewportHeight = 24f
-        ).addPath(
-            pathData = PathParser().parsePathString("M12 2a10 10 0 100 20 10 10 0 000-20zm0 14h.01M12 8v4").toNodes(),
+        ).path(
             stroke = SolidColor(Color(0xFFB34125)),
             strokeLineWidth = 1.8f,
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round
-        ).build()
+        ) {
+            moveTo(12f, 2f)
+            arcTo(10f, 10f, 0f, false, true, 12f, 22f)
+            arcTo(10f, 10f, 0f, false, true, 12f, 2f)
+            close()
+            moveTo(12f, 8f)
+            lineTo(12f, 12.5f)
+            moveTo(12f, 16f)
+            lineTo(12f, 16.1f)
+        }.build()
     }
 
     val categories = listOf(

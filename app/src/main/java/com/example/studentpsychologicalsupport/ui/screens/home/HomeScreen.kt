@@ -27,9 +27,13 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,14 +71,23 @@ import com.example.studentpsychologicalsupport.ui.theme.spacing
 fun HomeScreen(
     modifier: Modifier = Modifier,
     context: android.content.Context = androidx.compose.ui.platform.LocalContext.current,
-    viewModel: HomeViewModel = remember(context) {
-        HomeViewModel(
-            sosRepository = com.example.studentpsychologicalsupport.data.repository.RemoteSosRepository(
-                context = context,
-                locationHelper = com.example.studentpsychologicalsupport.data.local.LocationHelper(context)
-            )
-        )
-    },
+    viewModel: HomeViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
+        factory = remember(context) {
+            val appContext = context.applicationContext
+            object : androidx.lifecycle.ViewModelProvider.Factory {
+                @Suppress("UNCHECKED_CAST")
+                override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
+                    return HomeViewModel(
+                        sosRepository = com.example.studentpsychologicalsupport.data.repository.RemoteSosRepository(
+                            context = appContext,
+                            locationHelper = com.example.studentpsychologicalsupport.data.local.LocationHelper(appContext)
+                        ),
+                        supportRepository = com.example.studentpsychologicalsupport.data.repository.RemoteSupportRepository()
+                    ) as T
+                }
+            }
+        }
+    ),
     onNotificationClick: () -> Unit = {},
     onSosSuccess: () -> Unit = {},
     onSosFailed: (isUnauthorized: Boolean) -> Unit = {},
@@ -87,6 +100,17 @@ fun HomeScreen(
     onTabSelected: (NavTab) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.onScreenResumed()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     HomeContent(
         uiState = uiState,
@@ -107,10 +131,7 @@ fun HomeScreen(
         onSupportRequestClick = onSupportRequestClick,
         onSurveyClick = onSurveyClick,
         onContactsClick = onContactsClick,
-        onTabSelected = { tab ->
-            viewModel.onTabSelected(tab)
-            onTabSelected(tab)
-        },
+        onTabSelected = onTabSelected,
         modifier = modifier
     )
 }

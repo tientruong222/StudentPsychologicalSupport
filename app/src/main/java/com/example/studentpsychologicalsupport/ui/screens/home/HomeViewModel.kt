@@ -3,11 +3,10 @@ package com.example.studentpsychologicalsupport.ui.screens.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studentpsychologicalsupport.data.repository.RemoteSosRepository
-import com.example.studentpsychologicalsupport.domain.model.Appointment
-import com.example.studentpsychologicalsupport.domain.model.AppointmentStatus
 import com.example.studentpsychologicalsupport.domain.model.SosEvent
 import com.example.studentpsychologicalsupport.domain.model.UserRole
 import com.example.studentpsychologicalsupport.domain.repository.SosRepository
+import com.example.studentpsychologicalsupport.domain.repository.SupportRepository
 import com.example.studentpsychologicalsupport.ui.components.NavTab
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -20,41 +19,60 @@ import kotlinx.coroutines.launch
 /**
  * ViewModel quản lý logic và trạng thái của màn hình Trang chủ.
  * - Kiểm tra trạng thái SOS đang hoạt động khi khởi tạo (GET /api/v1/sos/active).
+ * - Tải lịch hẹn sắp tới gần nhất từ [SupportRepository].
  * - Cung cấp cơ chế Debounce 5 giây chống kích hoạt lặp SOS khi đang gửi hoặc sau khi gửi thành công.
  * - Cho phép sinh viên chủ động hủy/đóng sự kiện SOS khi đã an toàn.
  */
 class HomeViewModel(
     private val sosRepository: SosRepository? = null,
-    private val dispatcher: CoroutineDispatcher = Dispatchers.Main
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
+    private val supportRepository: SupportRepository? = null
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
         HomeUiState(
             studentName = "bạn",
-            upcomingAppointment = Appointment(
-                id = "apt-default-1",
-                dayOfWeek = "TH 5",
-                dayOfMonth = "08",
-                title = "Tham vấn trực tiếp",
-                time = "09:00",
-                locationOrCounselor = "[Phòng tham vấn] · [Tên chuyên viên]",
-                status = AppointmentStatus.CONFIRMED
-            ),
+            upcomingAppointment = null,
             selectedTab = NavTab.HOME,
-            hasUnreadNotifications = true
+            hasUnreadNotifications = false
         )
     )
     val uiState: StateFlow<HomeUiState> = _uiState.asStateFlow()
 
     private var isSending: Boolean = false
     private var lastSuccessTimestamp: Long = 0L
+    private var skipNextResumeRefresh: Boolean = true
 
     init {
+        refreshActiveSos()
+        refreshUpcomingAppointment()
+    }
+
+    fun onScreenResumed() {
+        if (skipNextResumeRefresh) {
+            skipNextResumeRefresh = false
+            return
+        }
+        refreshUpcomingAppointment()
         refreshActiveSos()
     }
 
     fun onTabSelected(tab: NavTab) {
         _uiState.update { it.copy(selectedTab = tab) }
+    }
+
+    /**
+     * Tải lịch hẹn sắp tới gần nhất từ server để hiển thị trên Trang chủ.
+     */
+    fun refreshUpcomingAppointment() {
+        val repo = supportRepository ?: return
+        viewModelScope.launch(dispatcher) {
+            repo.getUpcomingAppointments().onSuccess { appointments ->
+                _uiState.update {
+                    it.copy(upcomingAppointment = appointments.firstOrNull())
+                }
+            }
+        }
     }
 
     /**

@@ -15,6 +15,14 @@ data class BookAppointmentRequestDto(
     val reason: String?
 )
 
+data class CancelAppointmentRequestDto(
+    val reason: String
+)
+
+data class RescheduleAppointmentRequestDto(
+    val rescheduleNote: String
+)
+
 data class AppointmentResponseDto(
     val appointmentId: Int?,
     val status: String?,
@@ -24,5 +32,9 @@ data class AppointmentResponseDto(
     val endTime: String?,
     val location: String?,
     val reason: String?,
-    val createdAt: String?
+    val createdAt: String?,
+    val rescheduleNote: String? = null,
+    val cancelledReason: String? = null,
+    val confirmedAt: String? = null,
+    val cancelledAt: String? = null
 )
