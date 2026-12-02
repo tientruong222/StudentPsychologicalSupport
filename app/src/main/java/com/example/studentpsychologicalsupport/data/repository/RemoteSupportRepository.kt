@@ -7,8 +7,10 @@ import com.example.studentpsychologicalsupport.data.remote.api.SupportApiService
 import com.example.studentpsychologicalsupport.data.remote.dto.AppointmentResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.AvailableSlotDto
 import com.example.studentpsychologicalsupport.data.remote.dto.BookAppointmentRequestDto
+import com.example.studentpsychologicalsupport.data.remote.dto.CancelAppointmentRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.CreateSupportRequestDto
+import com.example.studentpsychologicalsupport.data.remote.dto.RescheduleAppointmentRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.SupportRequestResponseDto
 import com.example.studentpsychologicalsupport.domain.model.*
 import com.example.studentpsychologicalsupport.domain.repository.SupportRepository
@@ -30,7 +32,6 @@ import java.time.format.DateTimeFormatter
  * - Không log description, thông tin nhạy cảm.
  * - Ánh xạ an toàn từ enum backend sang UI model (có fallback dự phòng, null-safety).
  * - Tự động nhận diện bản ghi từ luồng SOS để hiển thị đúng nhãn "Khẩn cấp (SOS)".
- * - Hủy/đổi lịch chưa có API backend nên trả lỗi rõ ràng.
  */
 class RemoteSupportRepository(
     private val supportApiService: SupportApiService = NetworkModule.supportApiService,
@@ -118,12 +119,50 @@ class RemoteSupportRepository(
         apiCall("Tải lịch hẹn thất bại.") { appointmentApiService.getMyAppointments(it, "PAST") }
             .map { list -> list.map(::mapAppointment) }
 
-    // Backend chưa có API hủy/đổi lịch (FR-21): báo lỗi rõ ràng thay vì giả vờ thành công.
-    override suspend fun cancelAppointment(appointmentId: String): Result<Unit> =
-        Result.failure(Exception("Chức năng hủy lịch hẹn chưa được hỗ trợ."))
+    override suspend fun cancelAppointment(appointmentId: String, reason: String): Result<Unit> {
+        val (id, trimmed) = validateAppointmentInput(
+            appointmentId = appointmentId,
+            text = reason,
+            emptyError = "Lý do hủy lịch không được để trống.",
+            maxLengthError = "Lý do hủy lịch tối đa $MAX_REASON_LENGTH ký tự."
+        ).getOrElse { return Result.failure(it) }
+        return apiCall("Hủy lịch hẹn thất bại.") {
+            appointmentApiService.cancelAppointment(it, id, CancelAppointmentRequestDto(trimmed))
+        }.map { Unit }
+    }
 
-    override suspend fun requestRescheduleAppointment(appointmentId: String): Result<Unit> =
-        Result.failure(Exception("Chức năng đổi lịch hẹn chưa được hỗ trợ."))
+    override suspend fun requestRescheduleAppointment(
+        appointmentId: String,
+        rescheduleNote: String
+    ): Result<Unit> {
+        val (id, trimmed) = validateAppointmentInput(
+            appointmentId = appointmentId,
+            text = rescheduleNote,
+            emptyError = "Ghi chú đề nghị đổi lịch không được để trống.",
+            maxLengthError = "Ghi chú đề nghị đổi lịch tối đa $MAX_REASON_LENGTH ký tự."
+        ).getOrElse { return Result.failure(it) }
+        return apiCall("Gửi đề nghị đổi lịch thất bại.") {
+            appointmentApiService.requestReschedule(it, id, RescheduleAppointmentRequestDto(trimmed))
+        }.map { Unit }
+    }
+
+    private fun validateAppointmentInput(
+        appointmentId: String,
+        text: String,
+        emptyError: String,
+        maxLengthError: String
+    ): Result<Pair<Int, String>> {
+        val id = appointmentId.toIntOrNull()
+            ?: return Result.failure(Exception("Mã lịch hẹn không hợp lệ."))
+        val trimmed = text.trim()
+        if (trimmed.isBlank()) {
+            return Result.failure(Exception(emptyError))
+        }
+        if (trimmed.length > MAX_REASON_LENGTH) {
+            return Result.failure(Exception(maxLengthError))
+        }
+        return Result.success(id to trimmed)
+    }
 
     /** Backend không có API danh sách chuyên viên: lấy các chuyên viên đang có suất trống. */
     override suspend fun getAvailableCounselors(): Result<List<Counselor>> =
@@ -141,9 +180,9 @@ class RemoteSupportRepository(
                 }
         }
 
-    /** Các ngày (trong 14 ngày tới, mặc định của backend) còn ít nhất một suất trống. */
-    override suspend fun getAvailableDays(): Result<List<BookingDateOption>> =
-        fetchSlots(null, null, null).map { slots ->
+    /** Các ngày (trong 14 ngày tới, mặc định của backend) còn ít nhất một suất trống (lọc theo chuyên viên nếu truyền [counselorId]). */
+    override suspend fun getAvailableDays(counselorId: String?): Result<List<BookingDateOption>> =
+        fetchSlots(counselorId?.toIntOrNull(), null, null).map { slots ->
             slots.mapNotNull { parseDateTime(it.startTime)?.toLocalDate() }
                 .distinct()
                 .sorted()
@@ -224,9 +263,13 @@ class RemoteSupportRepository(
         val end = parseDateTime(dto.endTime)
         val status = when (dto.status?.trim()?.uppercase()) {
             "CONFIRMED" -> AppointmentStatus.CONFIRMED
+            "PENDING" -> AppointmentStatus.PENDING
+            "RESCHEDULE_REQUESTED" -> AppointmentStatus.RESCHEDULE_REQUESTED
             "COMPLETED" -> AppointmentStatus.COMPLETED
-            "CANCELLED", "NO_SHOW" -> AppointmentStatus.CANCELLED
-            else -> AppointmentStatus.PENDING // PENDING, RESCHEDULE_REQUESTED, giá trị lạ
+            "CANCELLED" -> AppointmentStatus.CANCELLED
+            "NO_SHOW" -> AppointmentStatus.NO_SHOW
+            "EXPIRED" -> AppointmentStatus.EXPIRED
+            else -> AppointmentStatus.PENDING
         }
         val timeText = start?.format(HH_MM).orEmpty()
         val range = listOfNotNull(start?.format(HH_MM), end?.format(HH_MM)).joinToString(" - ")
@@ -240,7 +283,10 @@ class RemoteSupportRepository(
                 dto.location?.takeIf { it.isNotBlank() },
                 dto.counselorName?.takeIf { it.isNotBlank() }
             ).joinToString(" · "),
-            status = status
+            status = status,
+            hasGuidanceNote = status == AppointmentStatus.COMPLETED,
+            rescheduleNote = dto.rescheduleNote?.trim()?.takeIf { it.isNotBlank() },
+            cancelledReason = dto.cancelledReason?.trim()?.takeIf { it.isNotBlank() }
         )
     }
 
@@ -264,6 +310,7 @@ class RemoteSupportRepository(
 
     private companion object {
         const val SLOT_ALREADY_BOOKED = 4001
+        const val MAX_REASON_LENGTH = 1000
         val HH_MM: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm")
         val ISO_LOCAL: DateTimeFormatter = DateTimeFormatter.ISO_LOCAL_DATE_TIME
     }
@@ -346,7 +393,7 @@ class RemoteSupportRepository(
         return when (httpCode) {
             400 -> "Dữ liệu yêu cầu không hợp lệ. Vui lòng kiểm tra lại."
             401 -> "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."
-            403 -> "Bạn không có quyền gửi yêu cầu hỗ trợ."
+            403 -> "Bạn không có quyền thực hiện thao tác này."
             404 -> "Không tìm thấy tài nguyên trên máy chủ."
             500 -> "Lỗi hệ thống từ máy chủ. Vui lòng thử lại sau."
             else -> "Giao dịch không thành công (Mã lỗi: $httpCode)"

@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -183,17 +185,17 @@ fun BookingContent(
                             modifier = Modifier.padding(bottom = 10.dp)
                         )
 
-                        Row(
+                        LazyRow(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            uiState.days.forEach { day ->
+                            items(uiState.days, key = { it.fullDateString }) { day ->
                                 val isSelected = day.fullDateString == uiState.selectedDate
                                 DayChoiceButton(
                                     day = day,
                                     isSelected = isSelected,
                                     onClick = { onDateSelect(day.fullDateString) },
-                                    modifier = Modifier.weight(1f)
+                                    modifier = Modifier.width(64.dp)
                                 )
                             }
                         }
@@ -211,25 +213,43 @@ fun BookingContent(
                             modifier = Modifier.padding(bottom = 10.dp)
                         )
 
-                        // Lưới 3 cột suất giờ
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            uiState.slots.chunked(3).forEach { rowSlots ->
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                ) {
-                                    rowSlots.forEach { slot ->
-                                        val isSelected = slot.time == uiState.selectedSlot && slot.isAvailable
-                                        TimeSlotButton(
-                                            slot = slot,
-                                            isSelected = isSelected,
-                                            onClick = { onSlotSelect(slot.time) },
-                                            modifier = Modifier.weight(1f)
-                                        )
-                                    }
-                                    // Bù thêm cột nếu hàng cuối chưa đủ 3 phần tử
-                                    for (i in 0 until (3 - rowSlots.size)) {
-                                        Spacer(modifier = Modifier.weight(1f))
+                        if (uiState.slots.isEmpty()) {
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = Color.White,
+                                border = BorderStroke(1.dp, Color(0xFFDBE7E4)),
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.booking_slots_empty),
+                                    style = MaterialTheme.typography.bodySmall.copy(
+                                        fontSize = 13.sp,
+                                        color = Color(0xFF526360)
+                                    ),
+                                    modifier = Modifier.padding(16.dp)
+                                )
+                            }
+                        } else {
+                            // Lưới 3 cột suất giờ
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                uiState.slots.chunked(3).forEach { rowSlots ->
+                                    Row(
+                                        modifier = Modifier.fillMaxWidth(),
+                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                    ) {
+                                        rowSlots.forEach { slot ->
+                                            val isSelected = slot.time == uiState.selectedSlot && slot.isAvailable
+                                            TimeSlotButton(
+                                                slot = slot,
+                                                isSelected = isSelected,
+                                                onClick = { onSlotSelect(slot.time) },
+                                                modifier = Modifier.weight(1f)
+                                            )
+                                        }
+                                        // Bù thêm cột nếu hàng cuối chưa đủ 3 phần tử
+                                        for (i in 0 until (3 - rowSlots.size)) {
+                                            Spacer(modifier = Modifier.weight(1f))
+                                        }
                                     }
                                 }
                             }

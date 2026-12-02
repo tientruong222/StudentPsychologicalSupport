@@ -32,47 +32,86 @@ class BookingViewModel(
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
         viewModelScope.launch(dispatcher) {
             val counselorsResult = repository.getAvailableCounselors()
-            val daysResult = repository.getAvailableDays()
-
-            if (counselorsResult.isSuccess && daysResult.isSuccess) {
-                val counselors = counselorsResult.getOrDefault(emptyList())
-                val days = daysResult.getOrDefault(emptyList())
-                val defaultCounselorId = counselors.firstOrNull()?.id
-                val defaultDate = days.getOrNull(1)?.fullDateString ?: days.firstOrNull()?.fullDateString
-
-                val slotsResult = if (defaultCounselorId != null && defaultDate != null) {
-                    repository.getTimeSlots(defaultCounselorId, defaultDate)
-                } else Result.success(emptyList())
-
-                val slots = slotsResult.getOrDefault(emptyList())
-                val defaultSlot = slots.firstOrNull { it.isAvailable }?.time
-
+            if (counselorsResult.isFailure) {
                 _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = null,
-                        counselors = counselors,
-                        selectedCounselorId = defaultCounselorId,
-                        days = days,
-                        selectedDate = defaultDate,
-                        slots = slots,
-                        selectedSlot = defaultSlot
-                    )
+                    it.copy(isLoading = false, errorMessage = "Không thể tải thông tin đặt lịch.")
                 }
+                return@launch
+            }
+
+            val counselors = counselorsResult.getOrDefault(emptyList())
+            val defaultCounselorId = counselors.firstOrNull()?.id
+            val daysResult = repository.getAvailableDays(defaultCounselorId)
+            if (daysResult.isFailure) {
+                _uiState.update {
+                    it.copy(isLoading = false, errorMessage = "Không thể tải thông tin đặt lịch.")
+                }
+                return@launch
+            }
+
+            val days = daysResult.getOrDefault(emptyList())
+            val defaultDate = days.getOrNull(1)?.fullDateString ?: days.firstOrNull()?.fullDateString
+
+            val slotsResult = if (defaultCounselorId != null && defaultDate != null) {
+                repository.getTimeSlots(defaultCounselorId, defaultDate)
             } else {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = "Không thể tải thông tin đặt lịch."
-                    )
-                }
+                Result.success(emptyList())
+            }
+
+            val slots = slotsResult.getOrDefault(emptyList())
+            val defaultSlot = slots.firstOrNull { it.isAvailable }?.time
+
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    errorMessage = null,
+                    counselors = counselors,
+                    selectedCounselorId = defaultCounselorId,
+                    days = days,
+                    selectedDate = defaultDate,
+                    slots = slots,
+                    selectedSlot = defaultSlot
+                )
             }
         }
     }
 
     fun selectCounselor(counselorId: String) {
         _uiState.update { it.copy(selectedCounselorId = counselorId) }
-        refreshSlots()
+        viewModelScope.launch(dispatcher) {
+            val currentDate = _uiState.value.selectedDate
+            val daysResult = repository.getAvailableDays(counselorId)
+            val updatedDays = if (daysResult.isSuccess) {
+                daysResult.getOrDefault(emptyList())
+            } else {
+                _uiState.value.days
+            }
+            val targetDate = if (updatedDays.any { it.fullDateString == currentDate }) {
+                currentDate
+            } else {
+                updatedDays.firstOrNull()?.fullDateString
+            }
+
+            val slots = if (targetDate != null) {
+                repository.getTimeSlots(counselorId, targetDate).getOrNull()
+            } else {
+                emptyList()
+            }
+
+            _uiState.update {
+                val finalSlots = slots ?: it.slots
+                it.copy(
+                    days = updatedDays,
+                    selectedDate = targetDate,
+                    slots = finalSlots,
+                    selectedSlot = if (finalSlots.any { s -> s.time == it.selectedSlot && s.isAvailable }) {
+                        it.selectedSlot
+                    } else {
+                        finalSlots.firstOrNull { s -> s.isAvailable }?.time
+                    }
+                )
+            }
+        }
     }
 
     fun selectDate(dateString: String) {

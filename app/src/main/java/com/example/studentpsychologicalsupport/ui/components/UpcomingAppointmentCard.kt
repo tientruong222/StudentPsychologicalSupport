@@ -100,9 +100,14 @@ fun UpcomingAppointmentCard(
                     Spacer(modifier = Modifier.width(12.dp))
 
                     // Thông tin lịch hẹn
+                    val headline = if (appointment.time.isBlank() || appointment.title.contains(appointment.time)) {
+                        appointment.title
+                    } else {
+                        "${appointment.title} · ${appointment.time}"
+                    }
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "${appointment.title} · ${appointment.time}",
+                            text = headline,
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onSurface,
                             maxLines = 1,
@@ -131,17 +136,32 @@ fun UpcomingAppointmentCard(
                     AppointmentStatus.PENDING -> Triple(
                         MaterialTheme.appColors.statusPendingBg,
                         MaterialTheme.appColors.statusPendingText,
-                        "Chờ duyệt"
+                        stringResource(R.string.appointments_status_pending)
+                    )
+                    AppointmentStatus.RESCHEDULE_REQUESTED -> Triple(
+                        MaterialTheme.appColors.calloutBg,
+                        MaterialTheme.appColors.calloutText,
+                        stringResource(R.string.appointments_status_reschedule_requested)
                     )
                     AppointmentStatus.COMPLETED -> Triple(
                         MaterialTheme.appColors.statusCompletedBg,
                         MaterialTheme.appColors.statusCompletedText,
-                        "Hoàn thành"
+                        stringResource(R.string.appointments_status_completed)
                     )
                     AppointmentStatus.CANCELLED -> Triple(
                         MaterialTheme.colorScheme.surfaceVariant,
                         MaterialTheme.colorScheme.onSurfaceVariant,
-                        "Đã hủy"
+                        stringResource(R.string.appointments_status_cancelled)
+                    )
+                    AppointmentStatus.NO_SHOW -> Triple(
+                        MaterialTheme.colorScheme.errorContainer,
+                        MaterialTheme.colorScheme.error,
+                        stringResource(R.string.appointments_status_no_show)
+                    )
+                    AppointmentStatus.EXPIRED -> Triple(
+                        MaterialTheme.colorScheme.surfaceVariant,
+                        MaterialTheme.colorScheme.onSurfaceVariant,
+                        stringResource(R.string.appointments_status_expired)
                     )
                 }
 

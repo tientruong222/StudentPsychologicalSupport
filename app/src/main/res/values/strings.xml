@@ -156,21 +156,33 @@
     <string name="appointments_tab_past">Đã qua</string>
     <string name="appointments_status_confirmed">Đã xác nhận</string>
     <string name="appointments_status_pending">Chờ xác nhận</string>
+    <string name="appointments_status_reschedule_requested">Đề nghị đổi lịch</string>
     <string name="appointments_status_completed">Hoàn thành</string>
+    <string name="appointments_status_cancelled">Đã hủy</string>
+    <string name="appointments_status_no_show">Vắng mặt</string>
+    <string name="appointments_status_expired">Hết hạn xác nhận</string>
     <string name="appointments_action_reschedule">Đề nghị đổi</string>
     <string name="appointments_action_cancel">Hủy lịch</string>
     <string name="appointments_action_view_guidance">Xem hướng dẫn</string>
     <string name="appointments_action_book_new">Đặt lịch mới</string>
+    <string name="appointments_action_refresh">Làm mới</string>
     <string name="appointments_section_recent">GẦN ĐÂY</string>
     <string name="appointments_empty_upcoming">Bạn không có lịch hẹn nào sắp tới.</string>
     <string name="appointments_empty_past">Bạn chưa có lịch hẹn nào đã qua.</string>
     <string name="appointments_cancel_dialog_title">Hủy lịch hẹn</string>
-    <string name="appointments_cancel_dialog_message">Bạn có chắc chắn muốn hủy lịch hẹn này không?</string>
+    <string name="appointments_cancel_dialog_message">Vui lòng nhập lý do để chuyên viên nắm thông tin trước khi hủy lịch hẹn.</string>
+    <string name="appointments_cancel_reason_label">Lý do hủy lịch *</string>
+    <string name="appointments_cancel_reason_placeholder">Ví dụ: Em bị trùng lịch thi đột xuất...</string>
     <string name="appointments_cancel_dialog_confirm">Hủy lịch</string>
     <string name="appointments_cancel_dialog_dismiss">Giữ lại</string>
     <string name="appointments_reschedule_dialog_title">Đề nghị đổi lịch</string>
-    <string name="appointments_reschedule_dialog_message">Yêu cầu đổi lịch sẽ được gửi đến chuyên viên phụ trách. Bạn có muốn gửi yêu cầu?</string>
+    <string name="appointments_reschedule_dialog_message">Nhập khung giờ hoặc lưu ý mong muốn để gửi đến chuyên viên phụ trách.</string>
+    <string name="appointments_reschedule_note_label">Ghi chú đổi lịch *</string>
+    <string name="appointments_reschedule_note_placeholder">Ví dụ: Em muốn đổi sang sáng thứ 5 lúc 09:00...</string>
     <string name="appointments_reschedule_dialog_confirm">Gửi đề nghị</string>
+    <string name="appointments_reschedule_note_prefix">Đề nghị đổi: %s</string>
+    <string name="appointments_cancelled_reason_prefix">Lý do hủy: %s</string>
+    <string name="appointments_submitting">Đang gửi...</string>
 
     <!-- Module 3.2: Booking Screen Strings -->
     <string name="booking_title">Đặt lịch tham vấn</string>
@@ -180,7 +192,8 @@
     <string name="booking_slots_strikethrough_notice">Suất gạch ngang đã có người đặt.</string>
     <string name="booking_section_reason">Lý do muốn gặp</string>
     <string name="booking_reason_placeholder">Ví dụ: áp lực học tập, khó thích nghi...</string>
-    <string name="booking_footer_notice">Tham vấn trực tiếp tại [Phòng tham vấn]. Lịch ở trạng thái Chờ xác nhận cho đến khi chuyên viên xác nhận.</string>
+    <string name="booking_footer_notice">Tham vấn trực tiếp tại phòng tham vấn của chuyên viên. Lịch ở trạng thái Chờ xác nhận cho đến khi chuyên viên xác nhận.</string>
+    <string name="booking_slots_empty">Không có suất trống trong ngày này. Vui lòng chọn ngày hoặc chuyên viên khác.</string>
     <string name="booking_submit_btn_format">Gửi yêu cầu đặt lịch · %s</string>
     <string name="booking_submit_btn_default">Gửi yêu cầu đặt lịch</string>
     <string name="booking_success_message">Gửi yêu cầu đặt lịch thành công!</string>

@@ -2,6 +2,8 @@ package com.example.studentpsychologicalsupport.ui.screens.booking
 
 import com.example.studentpsychologicalsupport.data.fake.FakeSupportRepository
 import com.example.studentpsychologicalsupport.domain.model.Appointment
+import com.example.studentpsychologicalsupport.domain.model.BookingDateOption
+import com.example.studentpsychologicalsupport.domain.model.Counselor
 import com.example.studentpsychologicalsupport.domain.model.SlotTakenException
 import com.example.studentpsychologicalsupport.domain.model.TimeSlot
 import com.example.studentpsychologicalsupport.domain.repository.SupportRepository
@@ -130,5 +132,44 @@ class BookingViewModelTest {
         assertFalse(state.isBookingSuccess)
         assertEquals(listOf("10:00"), state.slots.map { it.time })
         assertEquals("10:00", state.selectedSlot)
+    }
+
+    @Test
+    fun selectCounselor_reloadsPerCounselorDaysAndSelectsAvailableDate() = runBlocking {
+        val repo = object : SupportRepository by FakeSupportRepository() {
+            override suspend fun getAvailableCounselors(): Result<List<Counselor>> = Result.success(
+                listOf(
+                    Counselor("1", "Chuyên viên 1", "1", "Học tập"),
+                    Counselor("2", "Chuyên viên 2", "2", "Cảm xúc")
+                )
+            )
+
+            override suspend fun getAvailableDays(counselorId: String?): Result<List<BookingDateOption>> =
+                when (counselorId) {
+                    "1" -> Result.success(listOf(BookingDateOption("T3", "01", "2026-12-01")))
+                    "2" -> Result.success(listOf(BookingDateOption("T5", "03", "2026-12-03")))
+                    else -> Result.success(emptyList())
+                }
+
+            override suspend fun getTimeSlots(counselorId: String, date: String): Result<List<TimeSlot>> =
+                when (counselorId to date) {
+                    "1" to "2026-12-01" -> Result.success(listOf(TimeSlot("08:00", true, "s1")))
+                    "2" to "2026-12-03" -> Result.success(listOf(TimeSlot("14:20", true, "s2")))
+                    else -> Result.success(emptyList())
+                }
+        }
+
+        val viewModel = BookingViewModel(repository = repo, dispatcher = Dispatchers.Unconfined)
+        assertEquals("1", viewModel.uiState.value.selectedCounselorId)
+        assertEquals(listOf("2026-12-01"), viewModel.uiState.value.days.map { it.fullDateString })
+        assertEquals("2026-12-01", viewModel.uiState.value.selectedDate)
+        assertEquals("08:00", viewModel.uiState.value.selectedSlot)
+
+        viewModel.selectCounselor("2")
+        val updated = viewModel.uiState.value
+        assertEquals("2", updated.selectedCounselorId)
+        assertEquals(listOf("2026-12-03"), updated.days.map { it.fullDateString })
+        assertEquals("2026-12-03", updated.selectedDate)
+        assertEquals("14:20", updated.selectedSlot)
     }
 }
