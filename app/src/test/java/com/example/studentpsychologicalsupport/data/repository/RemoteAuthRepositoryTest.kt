@@ -281,4 +281,43 @@ class RemoteAuthRepositoryTest {
             SessionManager.setInstanceForTesting(null)
         }
     }
+
+    @Test
+    fun contactRegister_sendsInvitationCodeAndSavesContactSession() = runBlocking {
+        val sessionManager = SessionManager(mutableMapOf())
+        SessionManager.setInstanceForTesting(sessionManager)
+        try {
+            val repository = repositoryRespondingWith(
+                201,
+                """{"code":201,"message":"Đăng ký tài khoản thành công","data":{"accessToken":"acc-contact","tokenType":"Bearer","expiresIn":900,"refreshToken":"ref-contact","userId":40,"username":"0912345678","fullName":null,"role":"CONTACT"}}"""
+            )
+
+            val session = repository.contactRegister(" 0912345678 ", "482913", "MatKhau123", "MatKhau123").getOrThrow()
+
+            assertEquals("POST", requestMethod)
+            assertEquals("/api/v1/auth/contact/register", requestPath)
+            val body = JsonParser.parseString(requestBody).asJsonObject
+            assertEquals("0912345678", body["phoneNumber"].asString)
+            assertEquals("482913", body["invitationCode"].asString)
+            assertEquals("MatKhau123", body["password"].asString)
+            assertEquals("MatKhau123", body["confirmPassword"].asString)
+            assertEquals("CONTACT", session.role)
+            assertEquals("acc-contact", sessionManager.getAccessToken())
+        } finally {
+            SessionManager.setInstanceForTesting(null)
+        }
+    }
+
+    @Test
+    fun contactRegister_wrongCode_returnsServerMessage() = runBlocking {
+        val repository = repositoryRespondingWith(
+            400,
+            """{"code":2031,"message":"Mã lời mời không đúng hoặc đã hết hạn"}"""
+        )
+
+        assertEquals(
+            "Mã lời mời không đúng hoặc đã hết hạn",
+            repository.contactRegister("0912345678", "000000", "MatKhau123", "MatKhau123").exceptionOrNull()?.message
+        )
+    }
 }
