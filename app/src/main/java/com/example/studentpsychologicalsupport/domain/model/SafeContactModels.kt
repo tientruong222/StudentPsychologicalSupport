@@ -15,6 +15,15 @@ enum class UserRole {
  * Tối đa 2 người: 1 liên hệ chính, 1 dự phòng.
  * Số điện thoại luôn được che (masked) để đảm bảo an toàn riêng tư, không lưu thô.
  */
+/**
+ * Mã lời mời 6 số sinh viên đọc cho người liên hệ (SE1-21). Chỉ có ngay lúc tạo; server chỉ lưu dạng băm.
+ */
+data class InvitationCode(
+    val contactName: String,
+    val code: String,
+    val expiresAt: String? = null // Định dạng hiển thị "HH:mm dd/MM/yyyy"
+)
+
 data class SafeContact(
     val id: String,
     val name: String,
@@ -23,7 +32,8 @@ data class SafeContact(
     val isPrimary: Boolean, // true = Liên hệ chính, false = Dự phòng
     val isVerified: Boolean,
     val allowSosAlert: Boolean,
-    val grantedAt: String? = null // Thời điểm cấp quyền ví dụ: "14:30 20/10/2026"
+    val grantedAt: String? = null, // Thời điểm cấp quyền ví dụ: "14:30 20/10/2026"
+    val invitationCode: InvitationCode? = null // Có khi vừa gửi lời mời (để hiện mã cho sinh viên)
 )
 
 /**
