@@ -101,7 +101,8 @@ class RemoteSafeContactRepositoryTest {
                 invitedAt = "2026-11-26T19:00:00",
                 expiresAt = "2026-11-29T19:00:00",
                 isVerified = false,
-                alertPermission = true
+                // Backend: lời mời mới luôn chưa có quyền nhận cảnh báo (chỉ bật được sau khi người liên hệ xác minh)
+                alertPermission = false
             )
             contactsList.add(newDto)
             return Response.success(
@@ -289,7 +290,21 @@ class RemoteSafeContactRepositoryTest {
         assertEquals("3", contact.id)
         assertEquals("Nguyen Van Anh", contact.name)
         assertFalse(contact.isPrimary)
-        assertTrue(contact.allowSosAlert)
+        // Hiện đúng trạng thái server: lời mời chưa chấp nhận thì chưa nhận cảnh báo
+        assertFalse(contact.allowSosAlert)
+        // Mã 6 số được trả kèm để màn hình hiện cho sinh viên (SE1-21)
+        assertEquals("123456", contact.invitationCode?.code)
+        assertEquals("Nguyen Van Anh", contact.invitationCode?.contactName)
+    }
+
+    @Test
+    fun issueInvitationCode_returnsNewCodeForPendingInvitation() = runBlocking {
+        val fakeApi = FakeContactApiService()
+        val repo = RemoteSafeContactRepository(fakeApi, testSessionManager, Dispatchers.Unconfined)
+
+        val code = repo.issueInvitationCode("2", UserRole.STUDENT).getOrThrow()
+
+        assertEquals("654321", code?.code)
     }
 
     @Test

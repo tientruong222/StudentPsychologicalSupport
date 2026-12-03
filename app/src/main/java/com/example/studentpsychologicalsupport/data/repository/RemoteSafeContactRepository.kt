@@ -15,6 +15,7 @@ import com.example.studentpsychologicalsupport.domain.model.AlertResponseChoice
 import com.example.studentpsychologicalsupport.domain.model.AlertsData
 import com.example.studentpsychologicalsupport.domain.model.ContactInviteDetails
 import com.example.studentpsychologicalsupport.domain.model.ContactInviteRequest
+import com.example.studentpsychologicalsupport.domain.model.InvitationCode
 import com.example.studentpsychologicalsupport.domain.model.SafeContact
 import com.example.studentpsychologicalsupport.domain.model.StudentAlert
 import com.example.studentpsychologicalsupport.domain.model.UserRole
@@ -127,6 +128,23 @@ class RemoteSafeContactRepository(
         }
     }
 
+    override suspend fun issueInvitationCode(contactId: String, role: UserRole): Result<InvitationCode?> = withContext(ioDispatcher) {
+        try {
+            val id = contactId.toIntOrNull()
+                ?: return@withContext Result.failure(IllegalArgumentException("ID người liên hệ không hợp lệ: $contactId"))
+            val response = apiService.regenerateInvitationCode(getAuthHeader(), id)
+            val data = response.body()?.data
+            if (response.isSuccessful && data != null) {
+                Result.success(InvitationCode(data.invitation.fullName, data.code, formatDateTime(data.codeExpiresAt)))
+            } else {
+                val err = parseErrorMessage(response.errorBody()?.string(), "Tạo mã mới thất bại.")
+                Result.failure(Exception(err))
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
+
     override suspend fun addContact(
         request: ContactInviteRequest,
         role: UserRole
@@ -155,7 +173,17 @@ class RemoteSafeContactRepository(
                     )
                 }
 
-                Result.success(contact.copy(allowSosAlert = request.allowSosAlert))
+                // Lời mời chưa được chấp nhận thì backend chưa cho bật SOS: hiện đúng trạng thái server trả về.
+                // Mã 6 số chỉ có ngay lúc này, trả kèm để màn hình hiện cho sinh viên đọc cho người liên hệ.
+                Result.success(
+                    contact.copy(
+                        invitationCode = InvitationCode(
+                            contactName = inviteData.invitation.fullName,
+                            code = inviteData.code,
+                            expiresAt = formatDateTime(inviteData.codeExpiresAt)
+                        )
+                    )
+                )
             } else {
                 val err = parseErrorMessage(response.errorBody()?.string(), "Thêm người liên hệ thất bại.")
                 Result.failure(Exception(err))
@@ -377,5 +405,13 @@ class RemoteSafeContactRepository(
         } catch (_: Exception) {
             fallback
         }
+    }
+
+    /** "2026-12-03T08:30:15" -> "08:30 03/12/2026"; sai định dạng thì giữ nguyên */
+    private fun formatDateTime(iso: String?): String? {
+        if (iso.isNullOrBlank()) return null
+        val match = Regex("""^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})""").find(iso) ?: return iso
+        val (y, mo, d, h, mi) = match.destructured
+        return "$h:$mi $d/$mo/$y"
     }
 }
