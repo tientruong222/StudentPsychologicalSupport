@@ -1,5 +1,6 @@
 package com.example.studentpsychologicalsupport.ui.screens.addcontact
 
+import com.example.studentpsychologicalsupport.ui.components.InvitationCodeDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -109,6 +110,10 @@ fun AddContactScreen(
         if (uiState.isSuccess) {
             onInviteSentSuccess()
         }
+    }
+
+    uiState.issuedCode?.let { code ->
+        InvitationCodeDialog(invitation = code, onDismiss = viewModel::dismissIssuedCode)
     }
 
     AddContactContent(

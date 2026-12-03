@@ -79,15 +79,23 @@ class SafeContactsViewModel(
 
     fun resendInvite(contactId: String) {
         viewModelScope.launch(dispatcher) {
-            val result = repository.resendInvite(contactId, userRole)
+            val result = repository.issueInvitationCode(contactId, userRole)
             if (result.isSuccess) {
-                _uiState.update { it.copy(userMessage = "Đã gửi lại lời mời thành công.") }
+                val code = result.getOrNull()
+                _uiState.update {
+                    if (code != null) it.copy(issuedCode = code)
+                    else it.copy(userMessage = "Đã gửi lại lời mời thành công.")
+                }
             } else {
                 _uiState.update {
                     it.copy(errorMessage = result.exceptionOrNull()?.message ?: "Gửi lại lời mời thất bại.")
                 }
             }
         }
+    }
+
+    fun dismissIssuedCode() {
+        _uiState.update { it.copy(issuedCode = null) }
     }
 
     fun dismissUserMessage() {

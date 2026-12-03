@@ -1,5 +1,6 @@
 package com.example.studentpsychologicalsupport.ui.screens.safecontacts
 
+import com.example.studentpsychologicalsupport.ui.components.InvitationCodeDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -87,6 +88,10 @@ fun SafeContactsScreen(
     onContactSettingsClick: (String) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+
+    uiState.issuedCode?.let { code ->
+        InvitationCodeDialog(invitation = code, onDismiss = viewModel::dismissIssuedCode)
+    }
 
     SafeContactsContent(
         modifier = modifier,
