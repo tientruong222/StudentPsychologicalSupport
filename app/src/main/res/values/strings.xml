@@ -258,7 +258,7 @@
     <string name="safe_contacts_sos_toggle">Cho phép nhận cảnh báo SOS</string>
     <string name="safe_contacts_granted_format">Cấp quyền lúc %s. Bạn có thể thu hồi bất kỳ lúc nào.</string>
     <string name="safe_contacts_unverified_notice">Đang chờ người này cài ứng dụng và xác minh số điện thoại bằng mã OTP.</string>
-    <string name="safe_contacts_btn_resend_invite">Gửi lại lời mời</string>
+    <string name="safe_contacts_btn_resend_invite">Tạo mã mới</string>
     <string name="safe_contacts_privacy_notice">Người liên hệ chỉ nhận yêu cầu liên hệ khẩn và mã sự kiện. Họ không xem được ghi chú tham vấn hay kết quả khảo sát của bạn.</string>
     <string name="safe_contacts_btn_limit_reached">Đã đủ 2 người liên hệ</string>
     <string name="safe_contacts_btn_add">Thêm người liên hệ</string>
@@ -266,6 +266,11 @@
     <string name="safe_contacts_resend_success">Đã gửi lại lời mời thành công.</string>
 
     <!-- Module 5.2: Add Contact Screen Strings -->
+    <string name="invitation_code_title">Mã lời mời người liên hệ</string>
+    <string name="invitation_code_desc_format">Đọc mã này cho %1$s. Người đó mở ứng dụng, chọn "Bạn được mời làm người liên hệ?" và nhập số điện thoại cùng mã.</string>
+    <string name="invitation_code_expires_format">Mã hết hạn lúc %1$s</string>
+    <string name="invitation_code_hint">Mã chỉ hiện một lần. Hết hạn hoặc quên mã thì bấm "Tạo mã mới" ở màn Người liên hệ.</string>
+    <string name="invitation_code_done">Đã ghi lại mã</string>
     <string name="add_contact_title">Thêm người liên hệ</string>
     <string name="add_contact_name_label">Họ tên</string>
     <string name="add_contact_name_placeholder">[Họ tên người liên hệ]</string>

@@ -82,7 +82,12 @@ class AddContactViewModel(
             )
             val result = repository.addContact(req, userRole)
             if (result.isSuccess) {
-                _uiState.update { it.copy(isLoading = false, isSuccess = true) }
+                val code = result.getOrNull()?.invitationCode
+                _uiState.update {
+                    // Có mã thì giữ màn hình để sinh viên ghi lại mã, đóng hộp thoại mới quay về
+                    if (code != null) it.copy(isLoading = false, issuedCode = code)
+                    else it.copy(isLoading = false, isSuccess = true)
+                }
             } else {
                 _uiState.update {
                     it.copy(
@@ -92,5 +97,9 @@ class AddContactViewModel(
                 }
             }
         }
+    }
+
+    fun dismissIssuedCode() {
+        _uiState.update { it.copy(issuedCode = null, isSuccess = true) }
     }
 }
