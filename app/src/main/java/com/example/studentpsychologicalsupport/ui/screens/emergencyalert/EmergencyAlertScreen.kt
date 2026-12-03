@@ -51,6 +51,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studentpsychologicalsupport.R
 import com.example.studentpsychologicalsupport.core.EmergencyContacts
@@ -148,7 +150,15 @@ private val InfoCirclePrivacyIcon: ImageVector by lazy {
 fun EmergencyAlertScreen(
     alertId: String,
     modifier: Modifier = Modifier,
-    viewModel: EmergencyAlertViewModel = viewModel(),
+    viewModel: EmergencyAlertViewModel = viewModel(
+        key = "emergency_alert_$alertId",
+        factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                return EmergencyAlertViewModel(alertId = alertId) as T
+            }
+        }
+    ),
     onBackClick: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
@@ -327,12 +337,12 @@ fun EmergencyAlertContent(
                             Column {
                                 DetailRow(
                                     label = stringResource(R.string.emergency_alert_event_code_label),
-                                    value = alert?.eventCode ?: "SK-8921"
+                                    value = alert?.eventCode ?: "—"
                                 )
                                 HorizontalDivider(color = Color(0xFFF1F5F9))
                                 DetailRow(
                                     label = stringResource(R.string.emergency_alert_time_label),
-                                    value = alert?.timestamp ?: "14:30, 23/10/2026"
+                                    value = alert?.timestamp ?: "—"
                                 )
                                 HorizontalDivider(color = Color(0xFFF1F5F9))
                                 DetailRow(
@@ -345,9 +355,8 @@ fun EmergencyAlertContent(
                         Spacer(modifier = Modifier.height(12.dp))
 
                         // Student Location Card (GPS Recorded)
-                        val locationAddress = alert?.location
-                            ?: "Phòng 402, Nhà B3, Ký túc xá Khu B, ĐHQG-HCM, TP. Dĩ An"
-                        val locationTime = alert?.timestamp ?: "14:30, 23/10/2026"
+                        val locationAddress = alert?.location ?: "Chưa có dữ liệu vị trí"
+                        val locationTime = alert?.timestamp ?: "—"
 
                         StudentLocationCard(
                             location = locationAddress,
