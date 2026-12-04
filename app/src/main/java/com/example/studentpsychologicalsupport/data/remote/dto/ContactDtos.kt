@@ -106,3 +106,17 @@ data class LinkedStudentResponseDto(
     @SerializedName("alertPermission")
     val alertPermission: Boolean? = null
 )
+
+/**
+ * Một dòng lịch sử cấp / thu hồi quyền nhận cảnh báo (GRANTED | REVOKED).
+ */
+data class ConsentHistoryResponseDto(
+    @SerializedName("consentId")
+    val consentId: Int,
+
+    @SerializedName("action")
+    val action: String,
+
+    @SerializedName("createdAt")
+    val createdAt: String? = null
+)

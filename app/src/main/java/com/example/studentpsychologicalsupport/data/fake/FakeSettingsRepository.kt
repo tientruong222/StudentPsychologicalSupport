@@ -31,7 +31,7 @@ class FakeSettingsRepository(
     )
 
     private var contactSettings = ContactPermissionSettings(
-        id = "CT-89420",
+        id = SAMPLE_CONTACT_ID,
         contactName = "Bà Lê Thị Thu Dung",
         relationship = "Mẹ",
         maskedPhone = "09••••• [456]",
@@ -208,5 +208,10 @@ class FakeSettingsRepository(
             )
         )
         return Result.success(report)
+    }
+
+    companion object {
+        /** ID người liên hệ mẫu, chỉ dùng cho Preview và unit test */
+        const val SAMPLE_CONTACT_ID = "CT-89420"
     }
 }
