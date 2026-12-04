@@ -40,7 +40,9 @@ class RemoteStudentProfileRepositoryTest {
     private class FakeApiService(
         var shouldFail: Boolean = false,
         var errorMessage: String = "Lỗi máy chủ",
-        var hasActiveProfile: Boolean = true
+        var hasActiveProfile: Boolean = true,
+        var supportStatus: String? = if (hasActiveProfile) "IN_PROGRESS" else null,
+        var keepGuidancesWhenInactive: Boolean = false
     ) : StudentProfileApiService {
 
         override suspend fun getProfile(bearerToken: String): Response<ApiResponseDto<StudentProfileResponseDto>> {
@@ -77,14 +79,15 @@ class RemoteStudentProfileRepositoryTest {
                     "{\"code\":5000,\"message\":\"$errorMessage\"}".toResponseBody("application/json".toMediaTypeOrNull())
                 )
             }
+            val showProfileDetails = hasActiveProfile || keepGuidancesWhenInactive
             val dto = StudentActiveSupportProfileResponseDto(
                 hasActiveProfile = hasActiveProfile,
-                profileId = if (hasActiveProfile) 10 else null,
-                counselorName = if (hasActiveProfile) "ThS. Tran Minh Tam" else null,
-                assignedDate = if (hasActiveProfile) "2026-10-20" else null,
-                status = if (hasActiveProfile) "IN_PROGRESS" else null,
-                summary = if (hasActiveProfile) "Đang can thiệp giảm căng thẳng học tập" else null,
-                guidances = if (hasActiveProfile) listOf(
+                profileId = if (showProfileDetails) 10 else null,
+                counselorName = if (showProfileDetails) "ThS. Tran Minh Tam" else null,
+                assignedDate = if (showProfileDetails) "2026-10-20" else null,
+                status = supportStatus,
+                summary = if (showProfileDetails) "Đang can thiệp giảm căng thẳng học tập" else null,
+                guidances = if (showProfileDetails) listOf(
                     CounselorGuidanceDto(
                         id = "gd-1",
                         sessionTitle = "Buổi 1 - 20/10/2026",
@@ -154,5 +157,49 @@ class RemoteStudentProfileRepositoryTest {
         val result = repo.logout()
         assertTrue(result.isSuccess)
         assertFalse(testSessionManager.isLoggedIn())
+    }
+
+    @Test
+    fun getStudentProfile_mapsVietnameseAndEnumStatusesAndClosedGuidances() = runBlocking {
+        val completedApi = FakeApiService(
+            hasActiveProfile = false,
+            supportStatus = "Đã hoàn thành",
+            keepGuidancesWhenInactive = true
+        )
+        val completedRepo = RemoteStudentProfileRepository(
+            apiService = completedApi,
+            sessionManager = testSessionManager,
+            ioDispatcher = Dispatchers.Unconfined
+        )
+        assertEquals("Đã hoàn thành", completedRepo.getStudentProfile().getOrNull()?.status)
+        assertEquals(1, completedRepo.getCounselorGuidances().getOrNull()?.size)
+
+        val closedEnumApi = FakeApiService(
+            hasActiveProfile = false,
+            supportStatus = "CLOSED",
+            keepGuidancesWhenInactive = true
+        )
+        val closedEnumRepo = RemoteStudentProfileRepository(
+            apiService = closedEnumApi,
+            sessionManager = testSessionManager,
+            ioDispatcher = Dispatchers.Unconfined
+        )
+        assertEquals("Đã hoàn thành", closedEnumRepo.getStudentProfile().getOrNull()?.status)
+
+        val activeVnApi = FakeApiService(hasActiveProfile = true, supportStatus = "Đang hỗ trợ")
+        val activeVnRepo = RemoteStudentProfileRepository(
+            apiService = activeVnApi,
+            sessionManager = testSessionManager,
+            ioDispatcher = Dispatchers.Unconfined
+        )
+        assertEquals("Đang hỗ trợ", activeVnRepo.getStudentProfile().getOrNull()?.status)
+
+        val noProfileApi = FakeApiService(hasActiveProfile = false, supportStatus = null)
+        val noProfileRepo = RemoteStudentProfileRepository(
+            apiService = noProfileApi,
+            sessionManager = testSessionManager,
+            ioDispatcher = Dispatchers.Unconfined
+        )
+        assertEquals("Chưa có hồ sơ", noProfileRepo.getStudentProfile().getOrNull()?.status)
     }
 }
