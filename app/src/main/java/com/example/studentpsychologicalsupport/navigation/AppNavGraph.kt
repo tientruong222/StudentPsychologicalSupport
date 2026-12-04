@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import com.example.studentpsychologicalsupport.data.local.SessionManager
+import com.example.studentpsychologicalsupport.push.AppFirebaseMessagingService
 import com.example.studentpsychologicalsupport.push.FcmTokenSyncManager
 import com.example.studentpsychologicalsupport.push.rememberNotificationPermissionState
 import androidx.compose.ui.Alignment
@@ -95,7 +96,15 @@ fun AppNavGraph(
         // Chờ tới khi đã rời AuthGraph (hoặc đã ở Student/Contact graph) rồi mới deep-link
         if (currentRoute == Routes.Auth.LOGIN || currentRoute == Routes.Auth.REGISTER) return@LaunchedEffect
 
-        if (type == "SOS_STATUS_UPDATE" && session.role.equals("STUDENT", ignoreCase = true)) {
+        if (type == AppFirebaseMessagingService.TYPE_APPOINTMENT_UPDATE &&
+            session.role.equals("STUDENT", ignoreCase = true)
+        ) {
+            navController.navigate(Routes.Student.APPOINTMENTS) {
+                popUpTo(Routes.Student.HOME) { inclusive = false }
+                launchSingleTop = true
+            }
+            onConsumePendingAlertId()
+        } else if (type == "SOS_STATUS_UPDATE" && session.role.equals("STUDENT", ignoreCase = true)) {
             navController.navigate(Routes.Student.SOS_SENT) {
                 launchSingleTop = true
             }

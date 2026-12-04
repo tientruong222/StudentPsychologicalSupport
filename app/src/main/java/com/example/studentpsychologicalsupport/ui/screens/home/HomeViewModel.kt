@@ -4,7 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studentpsychologicalsupport.data.repository.RemoteSosRepository
 import com.example.studentpsychologicalsupport.domain.model.SosEvent
+import com.example.studentpsychologicalsupport.domain.model.StudentNotification
 import com.example.studentpsychologicalsupport.domain.model.UserRole
+import com.example.studentpsychologicalsupport.domain.repository.NotificationRepository
 import com.example.studentpsychologicalsupport.domain.repository.SosRepository
 import com.example.studentpsychologicalsupport.domain.repository.SupportRepository
 import com.example.studentpsychologicalsupport.ui.components.NavTab
@@ -26,7 +28,8 @@ import kotlinx.coroutines.launch
 class HomeViewModel(
     private val sosRepository: SosRepository? = null,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
-    private val supportRepository: SupportRepository? = null
+    private val supportRepository: SupportRepository? = null,
+    private val notificationRepository: NotificationRepository? = null
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -46,6 +49,7 @@ class HomeViewModel(
     init {
         refreshActiveSos()
         refreshUpcomingAppointment()
+        refreshNotifications()
     }
 
     fun onScreenResumed() {
@@ -55,10 +59,94 @@ class HomeViewModel(
         }
         refreshUpcomingAppointment()
         refreshActiveSos()
+        refreshNotifications()
     }
 
     fun onTabSelected(tab: NavTab) {
         _uiState.update { it.copy(selectedTab = tab) }
+    }
+
+    fun refreshNotifications(showLoading: Boolean = false) {
+        val repo = notificationRepository ?: return
+        if (showLoading) {
+            _uiState.update { it.copy(isLoadingNotifications = true, notificationsError = null) }
+        }
+        viewModelScope.launch(dispatcher) {
+            repo.getMyNotifications().onSuccess { inbox ->
+                _uiState.update {
+                    it.copy(
+                        unreadNotificationCount = inbox.unreadCount,
+                        hasUnreadNotifications = inbox.unreadCount > 0,
+                        notifications = inbox.items,
+                        isLoadingNotifications = false,
+                        notificationsError = null
+                    )
+                }
+            }.onFailure { err ->
+                _uiState.update {
+                    it.copy(
+                        isLoadingNotifications = false,
+                        notificationsError = err.message ?: "Không thể tải thông báo. Vui lòng thử lại."
+                    )
+                }
+            }
+        }
+    }
+
+    fun onNotificationBellClicked() {
+        val shouldShowLoading = _uiState.value.notifications.isEmpty()
+        _uiState.update { it.copy(showNotificationsSheet = true, notificationsError = null) }
+        refreshNotifications(showLoading = shouldShowLoading)
+    }
+
+    fun onDismissNotificationsSheet() {
+        _uiState.update { it.copy(showNotificationsSheet = false) }
+    }
+
+    fun onNotificationItemClicked(
+        item: StudentNotification,
+        onNavigateToAppointments: () -> Unit
+    ) {
+        if (!item.isRead) {
+            val updatedItems = _uiState.value.notifications.map {
+                if (it.id == item.id) it.copy(isRead = true) else it
+            }
+            val newUnread = updatedItems.count { !it.isRead }
+            _uiState.update {
+                it.copy(
+                    notifications = updatedItems,
+                    unreadNotificationCount = newUnread,
+                    hasUnreadNotifications = newUnread > 0,
+                    showNotificationsSheet = false
+                )
+            }
+            val repo = notificationRepository
+            if (repo != null) {
+                viewModelScope.launch(dispatcher) {
+                    repo.markAsRead(item.id)
+                }
+            }
+        } else {
+            _uiState.update { it.copy(showNotificationsSheet = false) }
+        }
+        onNavigateToAppointments()
+    }
+
+    fun onMarkAllNotificationsRead() {
+        val repo = notificationRepository ?: return
+        val updatedItems = _uiState.value.notifications.map { it.copy(isRead = true) }
+        _uiState.update {
+            it.copy(
+                notifications = updatedItems,
+                unreadNotificationCount = 0,
+                hasUnreadNotifications = false
+            )
+        }
+        viewModelScope.launch(dispatcher) {
+            repo.markAllAsRead().onFailure {
+                refreshNotifications(showLoading = false)
+            }
+        }
     }
 
     /**

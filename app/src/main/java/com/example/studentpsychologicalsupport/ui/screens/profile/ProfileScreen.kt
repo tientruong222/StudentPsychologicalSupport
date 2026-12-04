@@ -2,6 +2,7 @@ package com.example.studentpsychologicalsupport.ui.screens.profile
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,8 +22,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -57,10 +62,22 @@ fun ProfileScreen(
     viewModel: ProfileViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.onScreenResumed()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     ProfileContent(
         uiState = uiState,
         onTabSelected = onTabSelected,
+        onRefresh = { viewModel.refresh() },
         onRetry = { viewModel.retry() },
         modifier = modifier
     )
@@ -71,7 +88,8 @@ fun ProfileContent(
     uiState: ProfileUiState,
     onTabSelected: (NavTab) -> Unit,
     onRetry: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRefresh: () -> Unit = {}
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -127,16 +145,33 @@ fun ProfileContent(
                             .padding(horizontal = 20.dp)
                             .padding(top = 24.dp, bottom = 32.dp)
                     ) {
-                        // Header màn hình
-                        Text(
-                            text = stringResource(R.string.profile_title),
-                            style = MaterialTheme.typography.headlineMedium.copy(
-                                fontSize = 24.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color(0xFF16231E)
-                            ),
-                            modifier = Modifier.padding(bottom = 20.dp)
-                        )
+                        // Header màn hình + Làm mới
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 20.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = stringResource(R.string.profile_title),
+                                style = MaterialTheme.typography.headlineMedium.copy(
+                                    fontSize = 24.sp,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFF16231E)
+                                )
+                            )
+                            Text(
+                                text = stringResource(R.string.profile_refresh_button),
+                                style = MaterialTheme.typography.labelLarge.copy(
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary
+                                ),
+                                modifier = Modifier
+                                    .clickable(onClick = onRefresh)
+                                    .padding(vertical = 4.dp, horizontal = 6.dp)
+                            )
+                        }
 
                         // Thẻ tóm tắt hồ sơ (ProfileStatusCard)
                         ProfileStatusCard(
@@ -233,7 +268,11 @@ private fun ProfileStatusCard(
                 )
                 AppBadge(
                     text = status,
-                    style = AppBadgeStyle.Success
+                    style = if (status == stringResource(R.string.profile_status_supporting)) {
+                        AppBadgeStyle.Success
+                    } else {
+                        AppBadgeStyle.Neutral
+                    }
                 )
             }
 

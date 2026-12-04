@@ -49,8 +49,13 @@ class MainActivity : ComponentActivity() {
             ?: intent.getStringExtra(AppFirebaseMessagingService.KEY_TYPE)
         val alertId = intent.getStringExtra(AppFirebaseMessagingService.EXTRA_ALERT_ID)
             ?: intent.getStringExtra(AppFirebaseMessagingService.KEY_ALERT_ID)
+        val appointmentId = intent.getStringExtra(AppFirebaseMessagingService.EXTRA_APPOINTMENT_ID)
+            ?: intent.getStringExtra(AppFirebaseMessagingService.KEY_APPOINTMENT_ID)
         if (!type.isNullOrBlank()) {
             pendingNotificationType = type
+        }
+        if (!appointmentId.isNullOrBlank() && pendingNotificationType.isNullOrBlank()) {
+            pendingNotificationType = AppFirebaseMessagingService.TYPE_APPOINTMENT_UPDATE
         }
         if (!alertId.isNullOrBlank()) {
             pendingAlertId = alertId
