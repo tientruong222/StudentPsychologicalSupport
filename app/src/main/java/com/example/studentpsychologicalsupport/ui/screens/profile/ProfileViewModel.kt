@@ -23,12 +23,28 @@ class ProfileViewModel(
     private val _uiState = MutableStateFlow(ProfileUiState(isLoading = true))
     val uiState: StateFlow<ProfileUiState> = _uiState.asStateFlow()
 
+    private var skipNextResumeRefresh: Boolean = true
+
     init {
-        loadProfileData()
+        loadProfileData(showLoading = true)
     }
 
-    fun loadProfileData() {
-        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+    fun onScreenResumed() {
+        if (skipNextResumeRefresh) {
+            skipNextResumeRefresh = false
+            return
+        }
+        loadProfileData(showLoading = false)
+    }
+
+    fun refresh() {
+        loadProfileData(showLoading = false)
+    }
+
+    fun loadProfileData(showLoading: Boolean = true) {
+        if (showLoading) {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+        }
         viewModelScope.launch(dispatcher) {
             val profileResult = repository.getStudentProfile()
             val guidancesResult = repository.getCounselorGuidances()
@@ -43,7 +59,7 @@ class ProfileViewModel(
                         errorMessage = null,
                         counselorName = profile?.counselorName,
                         assignedDate = profile?.assignedDate,
-                        status = profile?.status ?: "Đang hỗ trợ",
+                        status = profile?.status ?: "Chưa có hồ sơ",
                         guidances = guidances
                     )
                 }
@@ -62,6 +78,6 @@ class ProfileViewModel(
     }
 
     fun retry() {
-        loadProfileData()
+        loadProfileData(showLoading = true)
     }
 }

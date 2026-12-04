@@ -57,7 +57,7 @@ class RemoteStudentProfileRepository(
                 phoneNumber = phone,
                 counselorName = supportDto?.counselorName,
                 assignedDate = supportDto?.assignedDate,
-                status = if (supportDto?.status == "CLOSED") "Đã kết thúc" else "Đang hỗ trợ",
+                status = mapSupportStatusLabel(supportDto?.status),
                 verifiedContactsCount = if (studentDto?.isPhoneVerified == true) 1 else 0,
                 pendingContactsCount = 0,
                 psychologicalHistoryNotes = supportDto?.summary
@@ -101,6 +101,17 @@ class RemoteStudentProfileRepository(
             Result.success(Unit)
         } catch (e: Exception) {
             Result.failure(e)
+        }
+    }
+
+    private fun mapSupportStatusLabel(rawStatus: String?): String {
+        val normalized = rawStatus?.trim().orEmpty()
+        return when {
+            normalized.equals("Đang hỗ trợ", ignoreCase = true) ||
+                normalized.equals("IN_PROGRESS", ignoreCase = true) -> "Đang hỗ trợ"
+            normalized.equals("Đã hoàn thành", ignoreCase = true) ||
+                normalized.equals("CLOSED", ignoreCase = true) -> "Đã hoàn thành"
+            else -> "Chưa có hồ sơ"
         }
     }
 }
