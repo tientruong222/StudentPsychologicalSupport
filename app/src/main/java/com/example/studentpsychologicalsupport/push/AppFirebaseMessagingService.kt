@@ -42,8 +42,63 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
         super.onMessageReceived(message)
 
         val type = message.data[KEY_TYPE] ?: TYPE_SOS_ALERT
+        if (type == TYPE_APPOINTMENT_UPDATE) {
+            showAppointmentNotification(message)
+            return
+        }
         val alertId = message.data[KEY_ALERT_ID]?.takeIf { it.isNotBlank() } ?: DEFAULT_ALERT_ID
         showEmergencyNotification(type, alertId)
+    }
+
+    private fun showAppointmentNotification(message: RemoteMessage) {
+        NotificationChannels.createAppointmentChannel(applicationContext)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) return
+        }
+
+        val appointmentId = message.data[KEY_APPOINTMENT_ID]?.takeIf { it.isNotBlank() }
+        val fallbackCopy = AppointmentNotificationCopy.resolveResources(message.data[KEY_STATUS])
+        val title = message.notification?.title?.takeIf { it.isNotBlank() }
+            ?: message.data[KEY_TITLE]?.takeIf { it.isNotBlank() }
+            ?: getString(fallbackCopy.titleRes)
+        val body = message.notification?.body?.takeIf { it.isNotBlank() }
+            ?: message.data[KEY_BODY]?.takeIf { it.isNotBlank() }
+            ?: getString(fallbackCopy.bodyRes)
+
+        val intent = Intent(applicationContext, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra(EXTRA_NOTIFICATION_TYPE, TYPE_APPOINTMENT_UPDATE)
+            if (appointmentId != null) {
+                putExtra(EXTRA_APPOINTMENT_ID, appointmentId)
+            }
+        }
+
+        val notifId = (TYPE_APPOINTMENT_UPDATE + (appointmentId ?: "")).hashCode()
+        val pendingIntent = PendingIntent.getActivity(
+            applicationContext,
+            notifId,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = NotificationCompat.Builder(applicationContext, NotificationChannels.APPOINTMENT_CHANNEL_ID)
+            .setSmallIcon(R.mipmap.ic_launcher)
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setCategory(NotificationCompat.CATEGORY_REMINDER)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setAutoCancel(true)
+            .setContentIntent(pendingIntent)
+            .build()
+
+        NotificationManagerCompat.from(applicationContext).notify(notifId, notification)
     }
 
     private fun showEmergencyNotification(type: String, alertId: String) {
@@ -107,10 +162,16 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
     companion object {
         const val KEY_TYPE = "type"
         const val KEY_ALERT_ID = "alertId"
+        const val KEY_APPOINTMENT_ID = "appointmentId"
+        const val KEY_STATUS = "status"
+        const val KEY_TITLE = "title"
+        const val KEY_BODY = "body"
         const val TYPE_SOS_ALERT = "SOS_ALERT"
         const val TYPE_SOS_STATUS_UPDATE = "SOS_STATUS_UPDATE"
+        const val TYPE_APPOINTMENT_UPDATE = "APPOINTMENT_STATUS_UPDATE"
         const val EXTRA_NOTIFICATION_TYPE = "extra_notification_type"
         const val EXTRA_ALERT_ID = "extra_sos_alert_id"
+        const val EXTRA_APPOINTMENT_ID = "extra_appointment_id"
         private const val DEFAULT_ALERT_ID = "al-01"
     }
 }

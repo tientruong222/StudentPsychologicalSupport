@@ -507,4 +507,25 @@
     <string name="notification_sos_update_title">Cập nhật yêu cầu khẩn cấp</string>
     <string name="notification_sos_update_body">Trạng thái hỗ trợ từ người liên hệ của bạn vừa được cập nhật. Mở ứng dụng để xem chi tiết.</string>
     <string name="notification_permission_denied_callout">Thông báo đang bị tắt. Hãy bật quyền thông báo trong Cài đặt thiết bị để không bỏ lỡ cảnh báo khẩn cấp.</string>
+
+    <!-- Appointment Notification & Inbox strings (FR-20, 1B) -->
+    <string name="notification_channel_appointment_name">Cập nhật lịch hẹn tham vấn</string>
+    <string name="notification_channel_appointment_description">Thông báo khi chuyên viên xác nhận, giữ nguyên hoặc hủy lịch hẹn tham vấn</string>
+    <string name="notification_appointment_confirmed_title">Lịch hẹn tham vấn đã được xác nhận</string>
+    <string name="notification_appointment_confirmed_body">Chuyên viên đã xác nhận lịch hẹn của bạn. Mở mục Lịch hẹn để xem chi tiết.</string>
+    <string name="notification_appointment_kept_title">Chuyên viên giữ nguyên lịch hẹn</string>
+    <string name="notification_appointment_kept_body">Lịch hẹn được giữ nguyên khung giờ cũ. Mở mục Lịch hẹn để xem chi tiết.</string>
+    <string name="notification_appointment_cancelled_title">Lịch hẹn tham vấn đã bị hủy</string>
+    <string name="notification_appointment_cancelled_body">Lịch hẹn đã được chuyên viên hủy. Mở mục Lịch hẹn để xem lý do và đặt lại lịch.</string>
+    <string name="notification_appointment_default_title">Cập nhật lịch hẹn tham vấn</string>
+    <string name="notification_appointment_default_body">Lịch hẹn tham vấn của bạn vừa được cập nhật. Mở mục Lịch hẹn để xem chi tiết.</string>
+    <string name="home_notifications_sheet_title">Thông báo</string>
+    <string name="home_notifications_mark_all_read">Đánh dấu đã đọc</string>
+    <string name="home_notifications_empty">Chưa có thông báo lịch hẹn nào.</string>
+    <string name="home_notifications_error">Không thể tải thông báo. Vui lòng thử lại.</string>
+    <string name="home_notifications_retry">Thử lại</string>
+    <string name="home_notifications_unread_badge">Mới</string>
+    <string name="profile_status_completed">Đã hoàn thành</string>
+    <string name="profile_status_none">Chưa có hồ sơ</string>
+    <string name="profile_refresh_button">Làm mới</string>
 </resources>
