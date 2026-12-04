@@ -13,7 +13,6 @@ import com.example.studentpsychologicalsupport.data.remote.dto.RespondAlertReque
 import com.example.studentpsychologicalsupport.data.remote.dto.UpdateAlertPermissionRequestDto
 import com.example.studentpsychologicalsupport.domain.model.AlertResponseChoice
 import com.example.studentpsychologicalsupport.domain.model.AlertsData
-import com.example.studentpsychologicalsupport.domain.model.ContactInviteDetails
 import com.example.studentpsychologicalsupport.domain.model.ContactInviteRequest
 import com.example.studentpsychologicalsupport.domain.model.InvitationCode
 import com.example.studentpsychologicalsupport.domain.model.SafeContact
@@ -193,25 +192,6 @@ class RemoteSafeContactRepository(
         }
     }
 
-    override suspend fun getInvitationDetails(role: UserRole): Result<ContactInviteDetails> = withContext(ioDispatcher) {
-        try {
-            val response = apiService.getLinkedStudents(getAuthHeader())
-            if (response.isSuccessful) {
-                val list = response.body()?.data
-                val firstStudent = list?.firstOrNull()
-                val details = ContactInviteDetails(
-                    studentName = firstStudent?.studentFullName ?: "Sinh viên UIT",
-                    maskedPhone = "09•••••"
-                )
-                Result.success(details)
-            } else {
-                Result.success(ContactInviteDetails(studentName = "Sinh viên UIT", maskedPhone = "09•••••"))
-            }
-        } catch (e: Exception) {
-            Result.success(ContactInviteDetails(studentName = "Sinh viên UIT", maskedPhone = "09•••••"))
-        }
-    }
-
     override suspend fun verifyContactOtp(otp: String, role: UserRole): Result<Unit> = withContext(ioDispatcher) {
         try {
             val response = apiService.acceptInvitation(
@@ -227,10 +207,6 @@ class RemoteSafeContactRepository(
         } catch (e: Exception) {
             Result.failure(e)
         }
-    }
-
-    override suspend fun rejectInvitation(role: UserRole): Result<Unit> = withContext(ioDispatcher) {
-        Result.success(Unit)
     }
 
     override suspend fun getAlerts(role: UserRole): Result<AlertsData> = withContext(ioDispatcher) {

@@ -23,48 +23,15 @@ class VerifyContactViewModel(
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(VerifyContactUiState(isLoading = true))
+    // Chỉ người liên hệ đã đăng nhập mới nhận thêm lời mời; BE vẫn kiểm tra lại vai trò
+    private val _uiState = MutableStateFlow(
+        if (userRole == UserRole.CONTACT) VerifyContactUiState()
+        else VerifyContactUiState(
+            isAccessDenied = true,
+            errorMessage = "Bạn không có quyền truy cập chức năng này theo vai trò hiện tại."
+        )
+    )
     val uiState: StateFlow<VerifyContactUiState> = _uiState.asStateFlow()
-
-    init {
-        loadDetails()
-    }
-
-    fun loadDetails() {
-        if (userRole != UserRole.CONTACT) {
-            _uiState.update {
-                it.copy(
-                    isLoading = false,
-                    isAccessDenied = true,
-                    errorMessage = "Bạn không có quyền truy cập chức năng này theo vai trò hiện tại."
-                )
-            }
-            return
-        }
-
-        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-        viewModelScope.launch(dispatcher) {
-            val result = repository.getInvitationDetails(userRole)
-            if (result.isSuccess) {
-                val details = result.getOrNull()
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        studentName = details?.studentName ?: "Sinh viên",
-                        maskedPhone = details?.maskedPhone ?: "09••••• [3 số cuối]",
-                        errorMessage = null
-                    )
-                }
-            } else {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = result.exceptionOrNull()?.message ?: "Không thể tải thông tin lời mời."
-                    )
-                }
-            }
-        }
-    }
 
     fun onOtpChange(newOtp: String) {
         if (newOtp.length <= 6 && newOtp.all { it.isDigit() }) {
@@ -72,16 +39,12 @@ class VerifyContactViewModel(
         }
     }
 
-    fun resendOtp() {
-        _uiState.update { it.copy(userMessage = "Mã OTP mới đã được gửi lại.") }
-    }
-
     fun confirmVerify() {
         val state = _uiState.value
-        if (state.isAccessDenied) return
+        if (state.isAccessDenied || state.isLoading) return
 
         if (!state.isOtpComplete) {
-            _uiState.update { it.copy(errorMessage = "Vui lòng nhập đủ 6 chữ số mã OTP.") }
+            _uiState.update { it.copy(errorMessage = "Vui lòng nhập đủ 6 chữ số mã lời mời.") }
             return
         }
 
@@ -94,31 +57,10 @@ class VerifyContactViewModel(
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        errorMessage = result.exceptionOrNull()?.message ?: "Xác minh mã OTP thất bại."
+                        errorMessage = result.exceptionOrNull()?.message ?: "Mã lời mời không đúng hoặc đã hết hạn."
                     )
                 }
             }
         }
-    }
-
-    fun rejectInvitation() {
-        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
-        viewModelScope.launch(dispatcher) {
-            val result = repository.rejectInvitation(userRole)
-            if (result.isSuccess) {
-                _uiState.update { it.copy(isLoading = false, isRejectedSuccess = true) }
-            } else {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = result.exceptionOrNull()?.message ?: "Từ chối lời mời thất bại."
-                    )
-                }
-            }
-        }
-    }
-
-    fun dismissUserMessage() {
-        _uiState.update { it.copy(userMessage = null, errorMessage = null) }
     }
 }

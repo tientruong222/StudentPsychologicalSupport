@@ -48,14 +48,6 @@ data class ContactInviteRequest(
 )
 
 /**
- * Thông tin lời mời hiển thị cho người liên hệ khi xác minh OTP (Screen 5.3).
- */
-data class ContactInviteDetails(
-    val studentName: String,
-    val maskedPhone: String
-)
-
-/**
  * Thông tin cảnh báo gửi tới người liên hệ (Screen 5.4 & 5.5).
  */
 data class StudentAlert(

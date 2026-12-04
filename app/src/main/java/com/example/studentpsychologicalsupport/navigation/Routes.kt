@@ -14,7 +14,6 @@ object Routes {
         const val LOGIN = "login"
         const val REGISTER = "register"
         const val DATA_PRIVACY = "dataprivacy"
-        const val VERIFY_CONTACT = "verifycontact"
         const val CONTACT_REGISTER = "contactregister"
         const val FORGOT_PASSWORD = "forgotpassword"
         const val VERIFY_OTP = "verifyotp/{email}"
@@ -60,6 +59,7 @@ object Routes {
     object Contact {
         const val ROOT = "contact_graph"
         const val ALERTS = "alerts"
+        const val ACCEPT_INVITATION = "acceptinvitation"
         const val EMERGENCY_ALERT = "emergencyalert/{alertId}"
 
         fun emergencyAlert(alertId: String): String = "emergencyalert/$alertId"

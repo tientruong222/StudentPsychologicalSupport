@@ -2,7 +2,6 @@ package com.example.studentpsychologicalsupport.data.fake
 
 import com.example.studentpsychologicalsupport.domain.model.AlertResponseChoice
 import com.example.studentpsychologicalsupport.domain.model.AlertsData
-import com.example.studentpsychologicalsupport.domain.model.ContactInviteDetails
 import com.example.studentpsychologicalsupport.domain.model.ContactInviteRequest
 import com.example.studentpsychologicalsupport.domain.model.SafeContact
 import com.example.studentpsychologicalsupport.domain.model.StudentAlert
@@ -156,21 +155,6 @@ class FakeSafeContactRepository(
 
     // === VAI TRÒ NGƯỜI LIÊN HỆ (CONTACT) ===
 
-    override suspend fun getInvitationDetails(role: UserRole): Result<ContactInviteDetails> {
-        if (role != UserRole.CONTACT) {
-            return Result.failure(SecurityException("Truy cập bị từ chối: Chỉ người liên hệ mới có quyền xem thông tin xác minh."))
-        }
-        if (shouldReturnError) {
-            return Result.failure(Exception("Lỗi mô phỏng: Không thể tải thông tin lời mời."))
-        }
-        return Result.success(
-            ContactInviteDetails(
-                studentName = "Nguyễn Văn A",
-                maskedPhone = "09••••• 888"
-            )
-        )
-    }
-
     override suspend fun verifyContactOtp(otp: String, role: UserRole): Result<Unit> {
         if (role != UserRole.CONTACT) {
             return Result.failure(SecurityException("Truy cập bị từ chối: Chỉ người liên hệ mới có quyền xác minh mã OTP."))
@@ -180,16 +164,6 @@ class FakeSafeContactRepository(
         }
         if (otp.length != 6) {
             return Result.failure(IllegalArgumentException("Mã OTP phải gồm 6 chữ số."))
-        }
-        return Result.success(Unit)
-    }
-
-    override suspend fun rejectInvitation(role: UserRole): Result<Unit> {
-        if (role != UserRole.CONTACT) {
-            return Result.failure(SecurityException("Truy cập bị từ chối: Chỉ người liên hệ mới có quyền từ chối lời mời."))
-        }
-        if (shouldReturnError) {
-            return Result.failure(Exception("Lỗi mô phỏng: Thao tác từ chối thất bại."))
         }
         return Result.success(Unit)
     }

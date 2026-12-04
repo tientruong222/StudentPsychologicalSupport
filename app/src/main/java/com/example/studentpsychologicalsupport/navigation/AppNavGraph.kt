@@ -276,19 +276,6 @@ fun NavGraphBuilder.authGraph(navController: NavHostController) {
             )
         }
 
-        composable(Routes.Auth.VERIFY_CONTACT) {
-            VerifyContactScreen(
-                onBackClick = { navController.popBackStack() },
-                onVerifySuccess = {
-                    navController.navigate(Routes.Contact.ROOT) {
-                        popUpTo(Routes.Auth.ROOT) { inclusive = true }
-                    }
-                },
-                onRejectSuccess = {
-                    navController.popBackStack()
-                }
-            )
-        }
     }
 }
 
@@ -553,6 +540,9 @@ fun NavGraphBuilder.contactGraph(navController: NavHostController) {
                 onAlertClick = { alertId ->
                     navController.navigate(Routes.Contact.emergencyAlert(alertId))
                 },
+                onAcceptInvitationClick = {
+                    navController.navigate(Routes.Contact.ACCEPT_INVITATION)
+                },
                 onLogoutClick = {
                     scope.launch {
                         tokenSyncManager.unregisterCurrentToken(SessionManager.getInstanceOrNull())
@@ -567,6 +557,14 @@ fun NavGraphBuilder.contactGraph(navController: NavHostController) {
                         popUpTo(Routes.Contact.ROOT) { inclusive = true }
                     }
                 }
+            )
+        }
+
+        composable(Routes.Contact.ACCEPT_INVITATION) {
+            VerifyContactScreen(
+                onBackClick = { navController.popBackStack() },
+                // Quay về Cảnh báo, màn đó tự tải lại để hiện sinh viên vừa liên kết
+                onVerifySuccess = { navController.popBackStack() }
             )
         }
 

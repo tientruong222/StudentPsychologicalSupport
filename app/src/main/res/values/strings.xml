@@ -4,7 +4,7 @@
     <!-- Login Screen Strings -->
     <string name="login_title">Hỗ trợ tâm lý sinh viên</string>
     <string name="login_subtitle">Đăng nhập để đặt lịch tham vấn, theo dõi hỗ trợ và gửi SOS khi cần.</string>
-    <string name="login_student_id_label">Mã sinh viên hoặc email trường</string>
+    <string name="login_student_id_label">Mã sinh viên, email trường hoặc số điện thoại</string>
     <string name="login_student_id_placeholder">VD: [MSSV]@[trường].edu.vn</string>
     <string name="login_password_label">Mật khẩu</string>
     <string name="login_password_placeholder">Nhập mật khẩu</string>
@@ -13,8 +13,8 @@
     <string name="login_no_account">Chưa có tài khoản?</string>
     <string name="login_register_action">Đăng ký</string>
     <string name="login_contact_card_title">Bạn được mời làm người liên hệ?</string>
-    <string name="login_contact_card_desc">Xác minh số điện thoại để nhận cảnh báo khi sinh viên cần giúp.</string>
-    <string name="login_contact_card_action">Xác minh bằng số điện thoại</string>
+    <string name="login_contact_card_desc">Tạo tài khoản bằng số điện thoại và mã lời mời 6 số do sinh viên đọc cho bạn.</string>
+    <string name="login_contact_card_action">Đăng ký bằng mã lời mời</string>
     <string name="login_emergency_footer_prompt">Khẩn cấp, chưa đăng nhập được?</string>
     <string name="login_emergency_footer_action">[Số khẩn cấp]</string>
     
@@ -301,20 +301,17 @@
     <string name="contact_register_password_hint">Từ 8 đến 72 ký tự, có ít nhất 1 chữ hoa, 1 chữ thường và 1 chữ số.</string>
     <string name="contact_register_btn_submit">Đăng ký và nhận cảnh báo</string>
     <string name="contact_register_btn_login">Đã có tài khoản? Đăng nhập</string>
-    <string name="verify_contact_title">Người liên hệ – Xác minh</string>
-    <string name="verify_contact_headline_format">%s mời bạn làm người liên hệ an toàn</string>
+    <string name="verify_contact_title">Nhập mã lời mời mới</string>
+    <string name="verify_contact_headline">Thêm một sinh viên mời bạn làm người liên hệ an toàn</string>
+    <string name="alerts_accept_invitation">Nhập mã lời mời mới</string>
     <string name="verify_contact_benefit_title">Bạn sẽ nhận gì</string>
     <string name="verify_contact_benefit_desc">Yêu cầu liên hệ khẩn và mã sự kiện khi sinh viên gửi SOS hoặc chuyên viên cần phối hợp.</string>
     <string name="verify_contact_restriction_title">Bạn không xem được</string>
     <string name="verify_contact_restriction_desc">Ghi chú tham vấn, kết quả khảo sát hay hồ sơ của sinh viên.</string>
-    <string name="verify_contact_phone_label">Số điện thoại của bạn</string>
-    <string name="verify_contact_otp_label">Mã OTP</string>
-    <string name="verify_contact_btn_resend_otp">Gửi lại mã</string>
-    <string name="verify_contact_btn_confirm">Đồng ý và xác minh</string>
-    <string name="verify_contact_btn_reject">Từ chối lời mời</string>
+    <string name="verify_contact_otp_label">Mã lời mời (6 số, sinh viên đọc cho bạn)</string>
+    <string name="verify_contact_btn_confirm">Đồng ý làm người liên hệ</string>
     <string name="verify_contact_error_otp">Vui lòng nhập đủ 6 chữ số mã OTP.</string>
     <string name="verify_contact_success">Xác minh người liên hệ an toàn thành công!</string>
-    <string name="verify_contact_reject_success">Đã từ chối lời mời.</string>
 
     <!-- Module 5.4: Alerts Screen Strings -->
     <string name="alerts_title">Cảnh báo</string>

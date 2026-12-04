@@ -2,11 +2,9 @@ package com.example.studentpsychologicalsupport.ui.screens.verifycontact
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -29,33 +26,28 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studentpsychologicalsupport.R
-import com.example.studentpsychologicalsupport.ui.components.AppTextField
 import com.example.studentpsychologicalsupport.ui.components.NoticeCallout
 import com.example.studentpsychologicalsupport.ui.components.OtpInputField
 import com.example.studentpsychologicalsupport.ui.components.PrimaryButton
-import com.example.studentpsychologicalsupport.ui.components.SecondaryButton
 import com.example.studentpsychologicalsupport.ui.components.TopBackBar
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
-import com.example.studentpsychologicalsupport.ui.theme.TealPrimary
 import com.example.studentpsychologicalsupport.ui.theme.spacing
 
 /**
- * Màn hình Người liên hệ – Xác minh (Screen 5.3).
- * Vai trò: [UserRole.CONTACT].
+ * Người liên hệ đã có tài khoản nhập mã lời mời của một sinh viên khác (Screen 5.3).
+ * Vai trò: [UserRole.CONTACT]. Mã do sinh viên đọc cho, không gửi SMS.
  */
 @Composable
 fun VerifyContactScreen(
     modifier: Modifier = Modifier,
     viewModel: VerifyContactViewModel = viewModel(),
     onBackClick: () -> Unit = {},
-    onVerifySuccess: () -> Unit = {},
-    onRejectSuccess: () -> Unit = {}
+    onVerifySuccess: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -65,20 +57,12 @@ fun VerifyContactScreen(
         }
     }
 
-    LaunchedEffect(uiState.isRejectedSuccess) {
-        if (uiState.isRejectedSuccess) {
-            onRejectSuccess()
-        }
-    }
-
     VerifyContactContent(
         modifier = modifier,
         uiState = uiState,
         onBackClick = onBackClick,
         onOtpChange = viewModel::onOtpChange,
-        onResendOtp = viewModel::resendOtp,
-        onConfirmVerify = viewModel::confirmVerify,
-        onRejectInvitation = viewModel::rejectInvitation
+        onConfirmVerify = viewModel::confirmVerify
     )
 }
 
@@ -88,9 +72,7 @@ fun VerifyContactContent(
     modifier: Modifier = Modifier,
     onBackClick: () -> Unit = {},
     onOtpChange: (String) -> Unit = {},
-    onResendOtp: () -> Unit = {},
-    onConfirmVerify: () -> Unit = {},
-    onRejectInvitation: () -> Unit = {}
+    onConfirmVerify: () -> Unit = {}
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -107,12 +89,7 @@ fun VerifyContactContent(
                 .fillMaxSize()
                 .padding(paddingValues)
         ) {
-            if (uiState.isLoading && uiState.studentName.isEmpty()) {
-                CircularProgressIndicator(
-                    modifier = Modifier.align(Alignment.Center),
-                    color = MaterialTheme.colorScheme.primary
-                )
-            } else if (uiState.isAccessDenied) {
+            if (uiState.isAccessDenied) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
@@ -131,7 +108,7 @@ fun VerifyContactContent(
                 ) {
                     // Headline
                     Text(
-                        text = stringResource(R.string.verify_contact_headline_format, uiState.studentName),
+                        text = stringResource(R.string.verify_contact_headline),
                         style = MaterialTheme.typography.titleLarge.copy(
                             fontWeight = FontWeight.Bold,
                             fontSize = 20.sp,
@@ -193,34 +170,6 @@ fun VerifyContactContent(
                         Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
                     }
 
-                    if (uiState.userMessage != null) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(Color(0xFFE6F4F1))
-                                .padding(MaterialTheme.spacing.small)
-                        ) {
-                            Text(
-                                text = uiState.userMessage,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = TealPrimary,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
-                    }
-
-                    // Readonly Phone Field
-                    AppTextField(
-                        value = uiState.maskedPhone,
-                        onValueChange = {},
-                        label = stringResource(R.string.verify_contact_phone_label),
-                        readOnly = true,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
 
                     // OTP Section
                     Text(
@@ -237,20 +186,6 @@ fun VerifyContactContent(
                         modifier = Modifier.fillMaxWidth()
                     )
 
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = stringResource(R.string.verify_contact_btn_resend_otp),
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            color = Color(0xFF1E40AF),
-                            fontWeight = FontWeight.Medium,
-                            textDecoration = TextDecoration.Underline
-                        ),
-                        modifier = Modifier
-                            .clickable { onResendOtp() }
-                            .padding(vertical = 4.dp)
-                    )
-
                     Spacer(modifier = Modifier.height(MaterialTheme.spacing.large))
 
                     // Action Buttons Group
@@ -259,14 +194,6 @@ fun VerifyContactContent(
                         onClick = onConfirmVerify,
                         isLoading = uiState.isLoading,
                         enabled = uiState.isOtpComplete && !uiState.isLoading,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-
-                    Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))
-
-                    SecondaryButton(
-                        text = stringResource(R.string.verify_contact_btn_reject),
-                        onClick = onRejectInvitation,
                         modifier = Modifier.fillMaxWidth()
                     )
 
@@ -282,11 +209,7 @@ fun VerifyContactContent(
 private fun VerifyContactScreenPreview() {
     StudentPsychologicalSupportTheme {
         VerifyContactContent(
-            uiState = VerifyContactUiState(
-                studentName = "Nguyễn Văn A",
-                maskedPhone = "09••••• 888",
-                otp = "1234"
-            )
+            uiState = VerifyContactUiState(otp = "1234")
         )
     }
 }

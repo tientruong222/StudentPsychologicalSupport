@@ -30,7 +30,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -51,6 +55,7 @@ import com.example.studentpsychologicalsupport.domain.model.StudentAlert
 import com.example.studentpsychologicalsupport.ui.components.AppBadge
 import com.example.studentpsychologicalsupport.ui.components.AppBadgeStyle
 import com.example.studentpsychologicalsupport.ui.components.NoticeCallout
+import com.example.studentpsychologicalsupport.ui.components.SecondaryButton
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
 import com.example.studentpsychologicalsupport.ui.theme.spacing
 
@@ -97,15 +102,23 @@ fun AlertsScreen(
     modifier: Modifier = Modifier,
     viewModel: AlertsViewModel = viewModel(),
     onAlertClick: (String) -> Unit = {},
+    onAcceptInvitationClick: () -> Unit = {},
     onLogoutClick: () -> Unit = {},
     onBackToLoginClick: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
+    // Quay lại từ màn nhập mã lời mời: tải lại để thấy sinh viên vừa liên kết (lần đầu init đã tải)
+    var returned by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (returned) viewModel.loadAlerts() else returned = true
+    }
+
     AlertsContent(
         modifier = modifier,
         uiState = uiState,
         onAlertClick = onAlertClick,
+        onAcceptInvitationClick = onAcceptInvitationClick,
         onLogoutClick = onLogoutClick,
         onBackToLoginClick = onBackToLoginClick
     )
@@ -116,6 +129,7 @@ fun AlertsContent(
     uiState: AlertsUiState,
     modifier: Modifier = Modifier,
     onAlertClick: (String) -> Unit = {},
+    onAcceptInvitationClick: () -> Unit = {},
     onLogoutClick: () -> Unit = {},
     onBackToLoginClick: () -> Unit = {}
 ) {
@@ -188,6 +202,15 @@ fun AlertsContent(
                         NoticeCallout(text = uiState.errorMessage)
                         Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
                     }
+
+                    // Đã có tài khoản mà được thêm một sinh viên khác mời: nhập mã sinh viên đó đọc cho
+                    SecondaryButton(
+                        text = stringResource(R.string.alerts_accept_invitation),
+                        onClick = onAcceptInvitationClick,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
 
                     // Student & Role Info Card
                     Box(

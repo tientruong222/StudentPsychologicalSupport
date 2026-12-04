@@ -14,7 +14,7 @@ import org.junit.Test
 class VerifyContactViewModelTest {
 
     @Test
-    fun loadDetails_asContact_success() = runBlocking {
+    fun asContact_startsReadyWithoutFakeDetails() = runBlocking {
         val repo = FakeSafeContactRepository()
         val viewModel = VerifyContactViewModel(
             repository = repo,
@@ -25,12 +25,11 @@ class VerifyContactViewModelTest {
         val state = viewModel.uiState.value
         assertFalse(state.isLoading)
         assertFalse(state.isAccessDenied)
-        assertEquals("Nguyễn Văn A", state.studentName)
-        assertEquals("09••••• 888", state.maskedPhone)
+        assertNull(state.errorMessage)
     }
 
     @Test
-    fun loadDetails_asStudent_accessDenied() = runBlocking {
+    fun asStudent_accessDenied() = runBlocking {
         val repo = FakeSafeContactRepository()
         val viewModel = VerifyContactViewModel(
             repository = repo,
@@ -97,18 +96,20 @@ class VerifyContactViewModelTest {
     }
 
     @Test
-    fun rejectInvitation_success() = runBlocking {
-        val repo = FakeSafeContactRepository()
+    fun confirmVerify_backendError_showsMessage() = runBlocking {
+        val repo = FakeSafeContactRepository().apply { shouldReturnError = true }
         val viewModel = VerifyContactViewModel(
             repository = repo,
             userRole = UserRole.CONTACT,
             dispatcher = Dispatchers.Unconfined
         )
 
-        viewModel.rejectInvitation()
+        viewModel.onOtpChange("123456")
+        viewModel.confirmVerify()
 
         val state = viewModel.uiState.value
+        assertFalse(state.isVerifiedSuccess)
         assertFalse(state.isLoading)
-        assertTrue(state.isRejectedSuccess)
+        assertNotNull(state.errorMessage)
     }
 }

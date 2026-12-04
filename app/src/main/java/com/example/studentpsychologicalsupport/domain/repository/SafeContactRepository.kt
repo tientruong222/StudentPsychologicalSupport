@@ -2,7 +2,6 @@ package com.example.studentpsychologicalsupport.domain.repository
 
 import com.example.studentpsychologicalsupport.domain.model.AlertResponseChoice
 import com.example.studentpsychologicalsupport.domain.model.AlertsData
-import com.example.studentpsychologicalsupport.domain.model.ContactInviteDetails
 import com.example.studentpsychologicalsupport.domain.model.ContactInviteRequest
 import com.example.studentpsychologicalsupport.domain.model.InvitationCode
 import com.example.studentpsychologicalsupport.domain.model.SafeContact
@@ -30,9 +29,8 @@ interface SafeContactRepository {
     suspend fun addContact(request: ContactInviteRequest, role: UserRole = UserRole.STUDENT): Result<SafeContact>
 
     // === VAI TRÒ NGƯỜI LIÊN HỆ (CONTACT) ===
-    suspend fun getInvitationDetails(role: UserRole = UserRole.CONTACT): Result<ContactInviteDetails>
+    /** Người liên hệ đã có tài khoản nhận thêm lời mời của một sinh viên khác bằng mã sinh viên đọc cho */
     suspend fun verifyContactOtp(otp: String, role: UserRole = UserRole.CONTACT): Result<Unit>
-    suspend fun rejectInvitation(role: UserRole = UserRole.CONTACT): Result<Unit>
     suspend fun getAlerts(role: UserRole = UserRole.CONTACT): Result<AlertsData>
     suspend fun getEmergencyAlert(alertId: String, role: UserRole = UserRole.CONTACT): Result<StudentAlert>
     suspend fun respondToAlert(alertId: String, choice: AlertResponseChoice, role: UserRole = UserRole.CONTACT): Result<Unit>
