@@ -1,5 +1,7 @@
 package com.example.studentpsychologicalsupport.ui.screens.contactsettings
 
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -99,7 +101,13 @@ private val PersonRemoveIcon: ImageVector by lazy {
 fun ContactSettingsScreen(
     onBackClick: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: ContactSettingsViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    contactId: String = com.example.studentpsychologicalsupport.data.fake.FakeSettingsRepository.SAMPLE_CONTACT_ID,
+    viewModel: ContactSettingsViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
+        key = "contactsettings-$contactId",
+        factory = viewModelFactory {
+            initializer { ContactSettingsViewModel(contactId = contactId) }
+        }
+    )
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }

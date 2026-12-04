@@ -52,7 +52,8 @@ object Routes {
         // Module 7: Màn hình bổ sung & Cài đặt hệ thống
         const val PERSONAL_INFO = "personalinfo"
         const val CHANGE_PASSWORD = "changepassword"
-        const val CONTACT_SETTINGS = "contactsettings"
+        const val CONTACT_SETTINGS = "contactsettings/{contactId}"
+        fun contactSettings(contactId: String): String = "contactsettings/${android.net.Uri.encode(contactId)}"
         const val LOCATION_SETTINGS = "locationsettings"
     }
 
