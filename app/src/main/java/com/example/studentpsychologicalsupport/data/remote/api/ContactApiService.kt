@@ -2,6 +2,7 @@ package com.example.studentpsychologicalsupport.data.remote.api
 
 import com.example.studentpsychologicalsupport.data.remote.dto.AcceptInvitationRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
+import com.example.studentpsychologicalsupport.data.remote.dto.ConsentHistoryResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ContactInvitationResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.CreateContactInvitationRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.InvitationCodeResponseDto
@@ -54,6 +55,24 @@ interface ContactApiService {
     /**
      * Thu hồi lời mời chưa được chấp nhận (Task SE1-20).
      */
+    /**
+     * Xóa người liên hệ: người đã chấp nhận thì thu hồi quyền + xóa, lời mời đang chờ thì thu hồi (Task SE1-20).
+     */
+    @DELETE("api/v1/students/me/contacts/{contactId}")
+    suspend fun removeContact(
+        @Header("Authorization") authorization: String,
+        @Path("contactId") contactId: Int
+    ): Response<ApiResponseDto<Void?>>
+
+    /**
+     * Lịch sử cấp / thu hồi quyền nhận cảnh báo, mới nhất trước (Task SE1-22).
+     */
+    @GET("api/v1/students/me/contacts/{contactId}/consent-history")
+    suspend fun getConsentHistory(
+        @Header("Authorization") authorization: String,
+        @Path("contactId") contactId: Int
+    ): Response<ApiResponseDto<List<ConsentHistoryResponseDto>>>
+
     @DELETE("api/v1/students/me/contacts/invitations/{contactId}")
     suspend fun revokeInvitation(
         @Header("Authorization") authorization: String,

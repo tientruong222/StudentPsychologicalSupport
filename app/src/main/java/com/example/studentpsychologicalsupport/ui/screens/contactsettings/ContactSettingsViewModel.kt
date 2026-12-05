@@ -3,6 +3,7 @@ package com.example.studentpsychologicalsupport.ui.screens.contactsettings
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.studentpsychologicalsupport.data.fake.FakeSettingsRepository
+import com.example.studentpsychologicalsupport.data.repository.RemoteSettingsRepository
 import com.example.studentpsychologicalsupport.domain.model.UserRole
 import com.example.studentpsychologicalsupport.domain.repository.SettingsRepository
 import kotlinx.coroutines.CoroutineDispatcher
@@ -18,9 +19,11 @@ import kotlinx.coroutines.launch
  * Vai trò bắt buộc: [UserRole.STUDENT].
  */
 class ContactSettingsViewModel(
-    private val repository: SettingsRepository = FakeSettingsRepository(),
+    private val repository: SettingsRepository = RemoteSettingsRepository(),
     private val userRole: UserRole = UserRole.STUDENT,
-    private val dispatcher: CoroutineDispatcher = Dispatchers.Main
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
+    /** ID người liên hệ được chọn ở màn danh sách; giá trị mặc định chỉ dùng cho dữ liệu mẫu / test */
+    private val contactId: String = FakeSettingsRepository.SAMPLE_CONTACT_ID
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(ContactSettingsUiState(isLoading = true))
@@ -30,7 +33,7 @@ class ContactSettingsViewModel(
         loadSettings()
     }
 
-    fun loadSettings(contactId: String = "CT-89420") {
+    fun loadSettings(contactId: String = this.contactId) {
         if (userRole != UserRole.STUDENT) {
             _uiState.update {
                 it.copy(
@@ -130,7 +133,7 @@ class ContactSettingsViewModel(
             return
         }
 
-        val contactId = _uiState.value.contactSettings?.id ?: "CT-89420"
+        val contactId = _uiState.value.contactSettings?.id ?: this.contactId
         _uiState.update { it.copy(isUnlinking = true, showUnlinkConfirmDialog = false, errorMessage = null) }
 
         viewModelScope.launch(dispatcher) {

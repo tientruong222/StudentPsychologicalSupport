@@ -459,8 +459,9 @@ fun NavGraphBuilder.studentGraph(navController: NavHostController) {
             SafeContactsScreen(
                 onBackClick = { navController.popBackStack() },
                 onAddContactClick = { navController.navigate(Routes.Student.ADD_CONTACT) },
-                onContactSettingsClick = { _ ->
-                    navController.navigate(Routes.Student.CONTACT_SETTINGS)
+                onContactSettingsClick = { contactId ->
+                    // Truyền đúng người liên hệ được chọn, không mở dữ liệu mẫu (SE1-20)
+                    navController.navigate(Routes.Student.contactSettings(contactId))
                 }
             )
         }
@@ -516,8 +517,13 @@ fun NavGraphBuilder.studentGraph(navController: NavHostController) {
             )
         }
 
-        composable(Routes.Student.CONTACT_SETTINGS) {
+        composable(
+            route = Routes.Student.CONTACT_SETTINGS,
+            arguments = listOf(navArgument("contactId") { type = NavType.StringType })
+        ) { backStackEntry ->
+            val contactId = backStackEntry.arguments?.getString("contactId").orEmpty()
             ContactSettingsScreen(
+                contactId = contactId,
                 onBackClick = { navController.popBackStack() }
             )
         }

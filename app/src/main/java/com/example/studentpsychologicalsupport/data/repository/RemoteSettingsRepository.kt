@@ -3,7 +3,10 @@ package com.example.studentpsychologicalsupport.data.repository
 import com.example.studentpsychologicalsupport.data.fake.FakeSettingsRepository
 import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.data.remote.NetworkModule
+import com.example.studentpsychologicalsupport.data.remote.api.ContactApiService
 import com.example.studentpsychologicalsupport.data.remote.api.StudentProfileApiService
+import com.example.studentpsychologicalsupport.data.remote.dto.ContactInvitationResponseDto
+import com.example.studentpsychologicalsupport.data.remote.dto.UpdateAlertPermissionRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.StudentProfileResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.UpdateStudentProfileRequestDto
@@ -26,7 +29,8 @@ class RemoteSettingsRepository(
     sessionManager: SessionManager? = null,
     private val fallbackRepository: SettingsRepository = FakeSettingsRepository(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val gson: Gson = Gson()
+    private val gson: Gson = Gson(),
+    private val contactApiService: ContactApiService = NetworkModule.contactApiService
 ) : SettingsRepository {
 
     private val explicitSessionManager: SessionManager? = sessionManager
@@ -107,20 +111,131 @@ class RemoteSettingsRepository(
         role: UserRole
     ): Result<Unit> = fallbackRepository.changePassword(currentPass, newPass, confirmPass, role)
 
+    // ------------------------------------------------------------------
+    // Màn 7.3 Cài đặt người liên hệ: dữ liệu thật từ /students/me/contacts (SE1-20, SE1-22)
+    // ------------------------------------------------------------------
+
     override suspend fun getContactSettings(
         contactId: String,
         role: UserRole
-    ): Result<ContactPermissionSettings> = fallbackRepository.getContactSettings(contactId, role)
+    ): Result<ContactPermissionSettings> = withContext(ioDispatcher) {
+        if (role != UserRole.STUDENT) {
+            return@withContext Result.failure(SecurityException("Chỉ sinh viên mới có quyền cài đặt người liên hệ."))
+        }
+        val id = contactId.toIntOrNull()
+            ?: return@withContext Result.failure(IllegalArgumentException("Không tìm thấy người liên hệ."))
+        try {
+            val response = contactApiService.getContacts(authHeader())
+            if (!response.isSuccessful) {
+                return@withContext Result.failure(
+                    Exception(parseErrorMessage(response.errorBody()?.string(), response.code()))
+                )
+            }
+            val dto = response.body()?.data?.firstOrNull { it.contactId == id }
+                ?: return@withContext Result.failure(Exception("Người liên hệ không còn tồn tại hoặc đã bị xóa."))
+            Result.success(dto.toContactSettings(latestGrantedAt(id, dto)))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(Exception(networkErrorMessage(e, "Lỗi khi tải cài đặt người liên hệ."), e))
+        }
+    }
 
     override suspend fun saveContactSettings(
         settings: ContactPermissionSettings,
         role: UserRole
-    ): Result<Unit> = fallbackRepository.saveContactSettings(settings, role)
+    ): Result<Unit> = withContext(ioDispatcher) {
+        if (role != UserRole.STUDENT) {
+            return@withContext Result.failure(SecurityException("Chỉ sinh viên mới có quyền lưu cài đặt."))
+        }
+        val id = settings.id.toIntOrNull()
+            ?: return@withContext Result.failure(IllegalArgumentException("Không tìm thấy người liên hệ."))
+        try {
+            // Backend chỉ lưu quyền nhận cảnh báo SOS; bấm lại trạng thái cũ thì server bỏ qua, không ghi lịch sử
+            val response = contactApiService.updateAlertPermission(
+                authHeader(), id, UpdateAlertPermissionRequestDto(enabled = settings.allowSosAlert)
+            )
+            if (response.isSuccessful) {
+                Result.success(Unit)
+            } else {
+                Result.failure(Exception(parseErrorMessage(response.errorBody()?.string(), response.code())))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(Exception(networkErrorMessage(e, "Không thể lưu cài đặt."), e))
+        }
+    }
 
     override suspend fun unlinkContact(
         contactId: String,
         role: UserRole
-    ): Result<Unit> = fallbackRepository.unlinkContact(contactId, role)
+    ): Result<Unit> = withContext(ioDispatcher) {
+        if (role != UserRole.STUDENT) {
+            return@withContext Result.failure(SecurityException("Chỉ sinh viên mới có quyền hủy liên kết."))
+        }
+        val id = contactId.toIntOrNull()
+            ?: return@withContext Result.failure(IllegalArgumentException("Không tìm thấy người liên hệ."))
+        try {
+            val response = contactApiService.removeContact(authHeader(), id)
+            if (response.isSuccessful) {
+                Result.success(Unit)
+            } else {
+                Result.failure(Exception(parseErrorMessage(response.errorBody()?.string(), response.code())))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(Exception(networkErrorMessage(e, "Không thể hủy liên kết lúc này."), e))
+        }
+    }
+
+    private fun authHeader(): String {
+        val token = currentSessionManager?.getAccessToken()
+        return if (token.isNullOrBlank()) "" else "Bearer $token"
+    }
+
+    /** Thời điểm cấp quyền gần nhất (dòng GRANTED mới nhất); không lấy được thì để trống, không chặn màn hình */
+    private suspend fun latestGrantedAt(contactId: Int, dto: ContactInvitationResponseDto): String? {
+        if (dto.alertPermission != true) return null
+        return try {
+            val response = contactApiService.getConsentHistory(authHeader(), contactId)
+            response.body()?.data
+                ?.firstOrNull { it.action == "GRANTED" }
+                ?.createdAt
+                ?.let { formatIsoDateTimeToDisplay(it) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun ContactInvitationResponseDto.toContactSettings(grantedAt: String?) = ContactPermissionSettings(
+        id = contactId.toString(),
+        contactName = fullName,
+        relationship = relationship ?: "Người thân",
+        maskedPhone = maskPhone(phoneNumber),
+        isVerified = isVerified == true,
+        allowSosAlert = alertPermission == true,
+        grantedAt = grantedAt ?: "",
+        // Backend chưa có cột lưu 2 quyền này (xem ghi chú QC); giữ mặc định của thiết kế
+        allowCounselorCall = true,
+        allowEmergencyLocation = true
+    )
+
+    private fun maskPhone(phone: String?): String {
+        val digits = phone.orEmpty().filter { it.isDigit() }
+        if (digits.length <= 4) return phone.orEmpty()
+        return "${digits.take(2)}••••• ${digits.takeLast(3)}"
+    }
+
+    /** "2026-12-03T08:30:15" -> "08:30 03/12/2026" */
+    private fun formatIsoDateTimeToDisplay(iso: String): String {
+        val match = Regex("""^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})""").find(iso) ?: return iso
+        val (y, mo, d, h, mi) = match.destructured
+        return "$h:$mi $d/$mo/$y"
+    }
 
     override suspend fun getLocationPrivacySettings(
         role: UserRole
