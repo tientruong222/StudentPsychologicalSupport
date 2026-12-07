@@ -50,6 +50,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.studentpsychologicalsupport.R
 import com.example.studentpsychologicalsupport.core.EmergencyContacts
+import com.example.studentpsychologicalsupport.core.PhoneDialerHelper
 import com.example.studentpsychologicalsupport.data.fake.FakeSosRepository
 import com.example.studentpsychologicalsupport.domain.model.SosStatus
 import com.example.studentpsychologicalsupport.ui.components.AppTextArea
@@ -94,11 +95,8 @@ fun SosOffHoursScreen(
         onNoteChanged = viewModel::onNoteChanged,
         onSubmitNote = viewModel::submitNote,
         onCallEmergencyHotline = {
-            val phone = EmergencyContacts.CAMPUS_EMERGENCY_PHONE_NUMBER
-            val intent = Intent(Intent.ACTION_DIAL).apply {
-                data = Uri.parse("tel:$phone")
-            }
-            context.startActivity(intent)
+            val phone = EmergencyContacts.getEffectiveEmergencyNumber()
+            PhoneDialerHelper.openDialer(context, phone)
         }
     )
 }

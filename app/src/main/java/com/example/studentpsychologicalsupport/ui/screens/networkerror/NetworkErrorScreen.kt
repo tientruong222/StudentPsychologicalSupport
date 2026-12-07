@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.studentpsychologicalsupport.R
 import com.example.studentpsychologicalsupport.core.EmergencyContacts
+import com.example.studentpsychologicalsupport.core.PhoneDialerHelper
 import com.example.studentpsychologicalsupport.domain.model.ServiceStatusType
 import com.example.studentpsychologicalsupport.domain.model.SystemServiceItem
 import com.example.studentpsychologicalsupport.domain.model.SystemStatusReport
@@ -260,12 +261,10 @@ fun NetworkErrorScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                         modifier = Modifier.clickable {
-                            if (EmergencyContacts.CAMPUS_EMERGENCY_PHONE_NUMBER != "TODO_PROVIDE_BY_OWNER") {
-                                val intent = Intent(Intent.ACTION_DIAL).apply {
-                                    data = Uri.parse("tel:${EmergencyContacts.CAMPUS_EMERGENCY_PHONE_NUMBER}")
-                                }
-                                context.startActivity(intent)
-                            }
+                            PhoneDialerHelper.openDialer(
+                                context,
+                                EmergencyContacts.getEffectiveEmergencyNumber()
+                            )
                         }
                     ) {
                         Icon(
@@ -275,7 +274,7 @@ fun NetworkErrorScreen(
                             modifier = Modifier.size(16.dp)
                         )
                         Text(
-                            text = EmergencyContacts.CAMPUS_EMERGENCY_PHONE_NUMBER,
+                            text = EmergencyContacts.getEffectiveEmergencyNumber(),
                             style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                             color = TealPrimary
                         )

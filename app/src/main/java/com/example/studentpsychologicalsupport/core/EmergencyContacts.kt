@@ -1,10 +1,11 @@
 package com.example.studentpsychologicalsupport.core
 
+import com.example.studentpsychologicalsupport.data.local.EmergencyHotlineStore
+
 /**
  * Nơi DUY NHẤT lưu trữ các số điện thoại / đường dây nóng khẩn cấp.
  * Tuân thủ AGENTS.md mục 5: Không tự bịa số điện thoại;
- * Sử dụng placeholder TODO_PROVIDE_BY_OWNER khi chủ dự án chưa cung cấp số thực tế.
- * Khi số trường chưa có, dự phòng số cấp cứu y tế quốc gia 115 (NATIONAL_EMERGENCY_AMBULANCE_NUMBER).
+ * Ưu tiên lấy số động đã cache từ /api/v1/public/emergency-hotline, nếu không có mới dùng 115.
  */
 object EmergencyContacts {
     const val CAMPUS_EMERGENCY_HOTLINE_DISPLAY = "[Số khẩn cấp]"
@@ -14,12 +15,8 @@ object EmergencyContacts {
     const val NATIONAL_EMERGENCY_AMBULANCE_NUMBER = "115"
 
     fun getEffectiveEmergencyNumber(): String {
-        return if (CAMPUS_EMERGENCY_PHONE_NUMBER.isNotBlank() &&
-            CAMPUS_EMERGENCY_PHONE_NUMBER != "TODO_PROVIDE_BY_OWNER"
-        ) {
-            CAMPUS_EMERGENCY_PHONE_NUMBER
-        } else {
-            NATIONAL_EMERGENCY_AMBULANCE_NUMBER
-        }
+        return PhoneDialerHelper.sanitizePhone(EmergencyHotlineStore.getCachedPhone())
+            ?: PhoneDialerHelper.sanitizePhone(CAMPUS_EMERGENCY_PHONE_NUMBER)
+            ?: NATIONAL_EMERGENCY_AMBULANCE_NUMBER
     }
 }

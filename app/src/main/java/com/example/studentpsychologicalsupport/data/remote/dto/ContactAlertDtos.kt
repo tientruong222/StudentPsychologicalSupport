@@ -93,6 +93,18 @@ data class ContactAlertDetailDto(
     @SerializedName("counselorInCharge")
     val counselorInCharge: String? = null,
 
+    @SerializedName("counselorPhone")
+    val counselorPhone: String? = null,
+
+    @SerializedName("phoneSource")
+    val phoneSource: String? = null,
+
+    @SerializedName("counselorAssigned")
+    val counselorAssigned: Boolean = false,
+
+    @SerializedName("falseSos")
+    val falseSos: Boolean = false,
+
     @SerializedName("triggeredAt")
     val triggeredAt: String? = null,
 

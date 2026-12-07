@@ -96,4 +96,40 @@ class EmergencyAlertViewModelTest {
         assertFalse(state.isLoading)
         assertNotNull(state.errorMessage)
     }
+
+    @Test
+    fun onDialerUnavailable_setsHelpfulErrorWithPhone() = runBlocking {
+        val repo = FakeSafeContactRepository()
+        val viewModel = EmergencyAlertViewModel(
+            alertId = "al-01",
+            repository = repo,
+            userRole = UserRole.CONTACT,
+            dispatcher = Dispatchers.Unconfined
+        )
+
+        viewModel.onDialerUnavailable("0901234567")
+
+        val state = viewModel.uiState.value
+        assertTrue(state.errorMessage?.contains("0901234567") == true)
+    }
+
+    @Test
+    fun refreshAlert_silentTrue_preservesExistingAlertOnError() = runBlocking {
+        val repo = FakeSafeContactRepository()
+        val viewModel = EmergencyAlertViewModel(
+            alertId = "al-01",
+            repository = repo,
+            userRole = UserRole.CONTACT,
+            dispatcher = Dispatchers.Unconfined
+        )
+        assertNotNull(viewModel.uiState.value.alert)
+
+        repo.shouldReturnError = true
+        viewModel.refreshAlert(silent = true)
+
+        val state = viewModel.uiState.value
+        assertFalse(state.isLoading)
+        assertNotNull(state.alert)
+        assertNull(state.errorMessage)
+    }
 }

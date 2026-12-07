@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.ui.platform.LocalContext
 import com.example.studentpsychologicalsupport.core.EmergencyContacts
+import com.example.studentpsychologicalsupport.core.PhoneDialerHelper
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -314,10 +315,7 @@ fun NavGraphBuilder.studentGraph(navController: NavHostController) {
                 },
                 onEmergencyCallClick = {
                     val phone = EmergencyContacts.getEffectiveEmergencyNumber()
-                    val intent = Intent(Intent.ACTION_DIAL).apply {
-                        data = Uri.parse("tel:$phone")
-                    }
-                    navController.context.startActivity(intent)
+                    PhoneDialerHelper.openDialer(navController.context, phone)
                 },
                 onTabSelected = { tab ->
                     when (tab) {

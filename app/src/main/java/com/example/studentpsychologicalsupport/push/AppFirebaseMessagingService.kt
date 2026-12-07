@@ -47,7 +47,7 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
             return
         }
         val alertId = message.data[KEY_ALERT_ID]?.takeIf { it.isNotBlank() } ?: DEFAULT_ALERT_ID
-        showEmergencyNotification(type, alertId)
+        showEmergencyNotification(type, alertId, message)
     }
 
     private fun showAppointmentNotification(message: RemoteMessage) {
@@ -101,7 +101,7 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
         NotificationManagerCompat.from(applicationContext).notify(notifId, notification)
     }
 
-    private fun showEmergencyNotification(type: String, alertId: String) {
+    private fun showEmergencyNotification(type: String, alertId: String, message: RemoteMessage) {
         NotificationChannels.createEmergencyChannel(applicationContext)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -113,6 +113,7 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
         }
 
         val isStudentUpdate = type == TYPE_SOS_STATUS_UPDATE
+        val isContactUpdate = type == TYPE_CONTACT_ALERT_UPDATE
         val intent = Intent(applicationContext, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra(EXTRA_NOTIFICATION_TYPE, type)
@@ -121,7 +122,11 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
             }
         }
 
-        val notifId = if (isStudentUpdate) TYPE_SOS_STATUS_UPDATE.hashCode() else alertId.hashCode()
+        val notifId = when {
+            isStudentUpdate -> TYPE_SOS_STATUS_UPDATE.hashCode()
+            isContactUpdate -> (TYPE_CONTACT_ALERT_UPDATE + alertId).hashCode()
+            else -> alertId.hashCode()
+        }
         val pendingIntent = PendingIntent.getActivity(
             applicationContext,
             notifId,
@@ -129,21 +134,26 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-        val title = if (isStudentUpdate) {
-            getString(R.string.notification_sos_update_title)
-        } else {
-            getString(R.string.notification_sos_title)
+        val title = when {
+            isContactUpdate -> message.notification?.title?.takeIf { it.isNotBlank() }
+                ?: message.data[KEY_TITLE]?.takeIf { it.isNotBlank() }
+                ?: "Cập nhật sự kiện SOS"
+            isStudentUpdate -> getString(R.string.notification_sos_update_title)
+            else -> getString(R.string.notification_sos_title)
         }
-        val body = if (isStudentUpdate) {
-            getString(R.string.notification_sos_update_body)
-        } else {
-            getString(R.string.notification_sos_body)
+        val body = when {
+            isContactUpdate -> message.notification?.body?.takeIf { it.isNotBlank() }
+                ?: message.data[KEY_BODY]?.takeIf { it.isNotBlank() }
+                ?: "Thông tin chuyên viên phụ trách hoặc trạng thái sự kiện vừa được cập nhật."
+            isStudentUpdate -> getString(R.string.notification_sos_update_body)
+            else -> getString(R.string.notification_sos_body)
         }
 
         val notification = NotificationCompat.Builder(applicationContext, NotificationChannels.SOS_CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(title)
             .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_ALARM)
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -167,6 +177,7 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
         const val KEY_TITLE = "title"
         const val KEY_BODY = "body"
         const val TYPE_SOS_ALERT = "SOS_ALERT"
+        const val TYPE_CONTACT_ALERT_UPDATE = "CONTACT_ALERT_UPDATE"
         const val TYPE_SOS_STATUS_UPDATE = "SOS_STATUS_UPDATE"
         const val TYPE_APPOINTMENT_UPDATE = "APPOINTMENT_STATUS_UPDATE"
         const val EXTRA_NOTIFICATION_TYPE = "extra_notification_type"

@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.studentpsychologicalsupport.R
 import com.example.studentpsychologicalsupport.core.EmergencyContacts
+import com.example.studentpsychologicalsupport.core.PhoneDialerHelper
 import com.example.studentpsychologicalsupport.ui.components.PrimaryButton
 import com.example.studentpsychologicalsupport.ui.theme.CalloutBg
 import com.example.studentpsychologicalsupport.ui.theme.CalloutText
@@ -405,14 +406,14 @@ fun VerifyOtpScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = EmergencyContacts.CAMPUS_EMERGENCY_PHONE_NUMBER,
+                    text = EmergencyContacts.getEffectiveEmergencyNumber(),
                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.clickable {
-                        val intent = Intent(Intent.ACTION_DIAL).apply {
-                            data = Uri.parse("tel:${EmergencyContacts.CAMPUS_EMERGENCY_PHONE_NUMBER}")
-                        }
-                        context.startActivity(intent)
+                        PhoneDialerHelper.openDialer(
+                            context,
+                            EmergencyContacts.getEffectiveEmergencyNumber()
+                        )
                     }
                 )
             }
