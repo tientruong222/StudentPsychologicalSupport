@@ -1,15 +1,27 @@
 package com.example.studentpsychologicalsupport
 
 import android.app.Application
+import com.example.studentpsychologicalsupport.data.local.EmergencyHotlineStore
 import com.example.studentpsychologicalsupport.push.NotificationChannels
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /**
  * Application class khởi tạo kênh thông báo SOS ngay khi tiến trình ứng dụng bắt đầu,
- * đảm bảo thông báo FCM khi app bị tắt vẫn dùng đúng NotificationChannel IMPORTANCE_HIGH.
+ * đồng thời đồng bộ đường dây nóng của đơn vị từ máy chủ.
  */
 class StudentPsychologicalSupportApp : Application() {
+
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
     override fun onCreate() {
         super.onCreate()
         NotificationChannels.createEmergencyChannel(this)
+        EmergencyHotlineStore.init(this)
+        appScope.launch {
+            EmergencyHotlineStore.refreshFromBackend()
+        }
     }
 }
