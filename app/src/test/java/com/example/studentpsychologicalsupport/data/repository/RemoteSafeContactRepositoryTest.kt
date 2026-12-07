@@ -142,6 +142,21 @@ class RemoteSafeContactRepositoryTest {
             return Response.success(ApiResponseDto(200, "Đã thu hồi lời mời", null))
         }
 
+        override suspend fun removeContact(
+            authorization: String,
+            contactId: Int
+        ): Response<ApiResponseDto<Void?>> {
+            contactsList.removeAll { it.contactId == contactId }
+            return Response.success(ApiResponseDto(200, "Đã xóa người liên hệ", null))
+        }
+
+        override suspend fun getConsentHistory(
+            authorization: String,
+            contactId: Int
+        ): Response<ApiResponseDto<List<ConsentHistoryResponseDto>>> {
+            return Response.success(ApiResponseDto(200, "Thành công", emptyList()))
+        }
+
         override suspend fun updateAlertPermission(
             authorization: String,
             contactId: Int,

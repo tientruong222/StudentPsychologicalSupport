@@ -153,4 +153,42 @@ class RemoteContactAlertRepositoryTest {
         assertTrue(result.isFailure)
         assertTrue(result.exceptionOrNull()?.message?.contains("hết hạn") == true)
     }
+
+    @Test
+    fun getEmergencyAlert_mapsFourTierPhoneRoutingAndFalseSos() = runBlocking {
+        mockWebServer.enqueue(
+            MockResponse().setResponseCode(200).setBody(
+                """
+                {
+                  "code": 200,
+                  "message": "OK",
+                  "data": {
+                    "alertId": 502,
+                    "requestCode": "SOS-20261207-BBB",
+                    "studentName": "Trần Thị B",
+                    "counselorInCharge": "ThS. Minh (Đang phụ trách)",
+                    "counselorPhone": "0909111222",
+                    "phoneSource": "ASSIGNED_COUNSELOR",
+                    "counselorAssigned": true,
+                    "falseSos": true,
+                    "triggeredAt": "2026-12-07T09:15:00",
+                    "closed": true,
+                    "noResponse": false,
+                    "statusText": "Đính chính: bấm nhầm (đã an toàn)"
+                  }
+                }
+                """.trimIndent()
+            )
+        )
+
+        val result = repository.getEmergencyAlert("502", UserRole.CONTACT)
+
+        assertTrue(result.isSuccess)
+        val alert = result.getOrThrow()
+        assertEquals("0909111222", alert.counselorPhone)
+        assertEquals("ASSIGNED_COUNSELOR", alert.phoneSource)
+        assertEquals(true, alert.isCounselorAssigned)
+        assertEquals(true, alert.isFalseSos)
+        assertEquals(true, alert.isClosed)
+    }
 }

@@ -32,7 +32,11 @@ class EmergencyAlertViewModel(
         loadAlert()
     }
 
-    fun loadAlert() {
+    fun loadAlert() = loadAlert(silent = false)
+
+    fun refreshAlert(silent: Boolean = true) = loadAlert(silent = silent)
+
+    fun loadAlert(silent: Boolean) {
         if (userRole != UserRole.CONTACT) {
             _uiState.update {
                 it.copy(
@@ -44,7 +48,9 @@ class EmergencyAlertViewModel(
             return
         }
 
-        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+        if (!silent) {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+        }
         viewModelScope.launch(dispatcher) {
             val result = repository.getEmergencyAlert(alertId, userRole)
             if (result.isSuccess) {
@@ -56,11 +62,15 @@ class EmergencyAlertViewModel(
                     )
                 }
             } else {
-                _uiState.update {
-                    it.copy(
-                        isLoading = false,
-                        errorMessage = result.exceptionOrNull()?.message ?: "Không thể tải chi tiết yêu cầu liên hệ khẩn."
-                    )
+                _uiState.update { state ->
+                    if (silent && state.alert != null) {
+                        state.copy(isLoading = false)
+                    } else {
+                        state.copy(
+                            isLoading = false,
+                            errorMessage = result.exceptionOrNull()?.message ?: "Không thể tải chi tiết yêu cầu liên hệ khẩn."
+                        )
+                    }
                 }
             }
         }
@@ -105,6 +115,14 @@ class EmergencyAlertViewModel(
                     )
                 }
             }
+        }
+    }
+
+    fun onDialerUnavailable(phone: String) {
+        _uiState.update {
+            it.copy(
+                errorMessage = "Thiết bị không có ứng dụng gọi điện. Vui lòng gọi trực tiếp số: $phone"
+            )
         }
     }
 

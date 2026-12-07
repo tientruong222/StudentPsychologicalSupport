@@ -58,6 +58,10 @@ data class StudentAlert(
     val isClosed: Boolean, // false: cảnh báo đang mở, true: đã kết thúc
     val statusText: String, // "Chưa phản hồi", "Đã kết thúc", "Đính chính: bấm nhầm"
     val counselorInCharge: String = "Chuyên viên trực",
+    val counselorPhone: String? = null,
+    val phoneSource: String? = null,
+    val isCounselorAssigned: Boolean = false,
+    val isFalseSos: Boolean = false,
     val location: String? = null // Vị trí chỉ hiển thị nếu sinh viên đã cho phép
 )
 

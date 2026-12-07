@@ -29,7 +29,10 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -51,11 +54,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studentpsychologicalsupport.R
 import com.example.studentpsychologicalsupport.core.EmergencyContacts
+import com.example.studentpsychologicalsupport.core.PhoneDialerHelper
+import kotlinx.coroutines.delay
 import com.example.studentpsychologicalsupport.domain.model.AlertResponseChoice
 import com.example.studentpsychologicalsupport.domain.model.StudentAlert
 import com.example.studentpsychologicalsupport.ui.components.NoticeCallout
@@ -163,18 +171,41 @@ fun EmergencyAlertScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner, alertId) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.refreshAlert(silent = true)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    LaunchedEffect(uiState.alert?.isClosed, uiState.alert?.isCounselorAssigned) {
+        if (uiState.alert?.isClosed == true) return@LaunchedEffect
+        while (true) {
+            delay(12_000L)
+            viewModel.refreshAlert(silent = true)
+        }
+    }
+
+    val callablePhone = PhoneDialerHelper.resolveCallablePhone(
+        primary = uiState.alert?.counselorPhone,
+        fallback = EmergencyContacts.getEffectiveEmergencyNumber()
+    )
 
     EmergencyAlertContent(
         modifier = modifier,
         uiState = uiState,
         onBackClick = onBackClick,
+        onRefreshClick = { viewModel.refreshAlert(silent = false) },
         onCallCounselorClick = {
-            val phone = EmergencyContacts.CAMPUS_EMERGENCY_PHONE_NUMBER
-            val dialIntent = Intent(Intent.ACTION_DIAL).apply {
-                data = Uri.parse("tel:$phone")
-            }
-            if (dialIntent.resolveActivity(context.packageManager) != null) {
-                context.startActivity(dialIntent)
+            if (!PhoneDialerHelper.openDialer(context, callablePhone)) {
+                viewModel.onDialerUnavailable(callablePhone)
             }
         },
         onViewMapClick = { address ->
@@ -187,7 +218,11 @@ fun EmergencyAlertScreen(
                     Intent.ACTION_VIEW,
                     Uri.parse("https://maps.google.com/?q=${Uri.encode(address)}")
                 )
-                context.startActivity(webIntent)
+                try {
+                    context.startActivity(webIntent)
+                } catch (_: Exception) {
+                    // Không có trình duyệt / bản đồ trên thiết bị
+                }
             }
         },
         onChoiceSelect = viewModel::selectChoice,
@@ -200,12 +235,24 @@ fun EmergencyAlertContent(
     uiState: EmergencyAlertUiState,
     modifier: Modifier = Modifier,
     onBackClick: () -> Unit = {},
+    onRefreshClick: () -> Unit = {},
     onCallCounselorClick: () -> Unit = {},
     onViewMapClick: (String) -> Unit = {},
     onChoiceSelect: (AlertResponseChoice) -> Unit = {},
     onConfirmReceived: () -> Unit = {}
 ) {
     val alert = uiState.alert
+    val callablePhone = PhoneDialerHelper.resolveCallablePhone(
+        primary = alert?.counselorPhone,
+        fallback = EmergencyContacts.getEffectiveEmergencyNumber()
+    )
+    val callButtonLabel = when (alert?.phoneSource) {
+        "ASSIGNED_COUNSELOR" -> "Gọi chuyên viên phụ trách ($callablePhone)"
+        "ON_DUTY_PRIMARY" -> "Gọi chuyên viên trực ca ($callablePhone)"
+        "SCHOOL_HOTLINE" -> "Gọi đường dây nóng trường ($callablePhone)"
+        "EMERGENCY_FALLBACK" -> "Gọi cấp cứu khẩn cấp ($callablePhone)"
+        else -> "Gọi người phụ trách ($callablePhone)"
+    }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -246,6 +293,7 @@ fun EmergencyAlertContent(
                     ) {
                         Column {
                             Row(
+                                modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 IconButton(
@@ -267,6 +315,17 @@ fun EmergencyAlertContent(
                                     ),
                                     color = Color.White.copy(alpha = 0.9f)
                                 )
+                                Spacer(modifier = Modifier.weight(1f))
+                                TextButton(onClick = onRefreshClick) {
+                                    Text(
+                                        text = "Làm mới",
+                                        style = MaterialTheme.typography.labelMedium.copy(
+                                            fontWeight = FontWeight.SemiBold,
+                                            fontSize = 12.5.sp
+                                        ),
+                                        color = Color.White
+                                    )
+                                }
                             }
 
                             Spacer(modifier = Modifier.height(10.dp))
@@ -325,6 +384,42 @@ fun EmergencyAlertContent(
                             Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
                         }
 
+                        if (alert?.isFalseSos == true) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(Color(0xFFECFDF5))
+                                    .border(1.dp, Color(0xFF6EE7B7), RoundedCornerShape(10.dp))
+                                    .padding(12.dp)
+                            ) {
+                                Text(
+                                    text = "Sự kiện đã được đính chính là bấm nhầm — sinh viên hiện an toàn.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color(0xFF065F46),
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
+                        } else if (alert?.isClosed == true) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(Color(0xFFF1F5F9))
+                                    .border(1.dp, Color(0xFFCBD5E1), RoundedCornerShape(10.dp))
+                                    .padding(12.dp)
+                            ) {
+                                Text(
+                                    text = "Sự kiện SOS đã được xử lý và đóng.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = Color(0xFF334155),
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                            Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
+                        }
+
                         // Event Details Card
                         Box(
                             modifier = Modifier
@@ -341,6 +436,11 @@ fun EmergencyAlertContent(
                                 )
                                 HorizontalDivider(color = Color(0xFFF1F5F9))
                                 DetailRow(
+                                    label = "Trạng thái",
+                                    value = alert?.statusText ?: "Đang xử lý"
+                                )
+                                HorizontalDivider(color = Color(0xFFF1F5F9))
+                                DetailRow(
                                     label = stringResource(R.string.emergency_alert_time_label),
                                     value = alert?.timestamp ?: "—"
                                 )
@@ -348,6 +448,11 @@ fun EmergencyAlertContent(
                                 DetailRow(
                                     label = stringResource(R.string.emergency_alert_counselor_label),
                                     value = alert?.counselorInCharge ?: "Chuyên viên trực"
+                                )
+                                HorizontalDivider(color = Color(0xFFF1F5F9))
+                                DetailRow(
+                                    label = "Số liên hệ",
+                                    value = callablePhone
                                 )
                             }
                         }
@@ -385,7 +490,7 @@ fun EmergencyAlertContent(
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Text(
-                                text = stringResource(R.string.emergency_alert_btn_call),
+                                text = callButtonLabel,
                                 style = MaterialTheme.typography.bodyMedium.copy(
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 14.5.sp

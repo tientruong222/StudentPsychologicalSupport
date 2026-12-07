@@ -332,6 +332,10 @@ class RemoteSafeContactRepository(
             isClosed = dto.isClosed,
             statusText = dto.statusText ?: if (dto.isNoResponse) "Chưa phản hồi" else "Đang chờ phản hồi",
             counselorInCharge = dto.counselorInCharge ?: "Chuyên viên trực",
+            counselorPhone = dto.counselorPhone,
+            phoneSource = dto.phoneSource,
+            isCounselorAssigned = dto.counselorAssigned,
+            isFalseSos = dto.falseSos,
             location = locationText
         )
     }
