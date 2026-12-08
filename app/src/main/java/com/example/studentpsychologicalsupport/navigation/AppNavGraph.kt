@@ -172,6 +172,10 @@ fun NavGraphBuilder.authGraph(navController: NavHostController) {
                 },
                 onForgotPasswordClick = {
                     navController.navigate(Routes.Auth.FORGOT_PASSWORD)
+                },
+                onEmergencyCallClick = {
+                    val phone = EmergencyContacts.getEffectiveEmergencyNumber()
+                    PhoneDialerHelper.openDialer(navController.context, phone)
                 }
             )
         }

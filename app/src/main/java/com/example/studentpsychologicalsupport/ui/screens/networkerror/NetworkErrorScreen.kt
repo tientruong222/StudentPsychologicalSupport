@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import com.example.studentpsychologicalsupport.R
 import com.example.studentpsychologicalsupport.core.EmergencyContacts
 import com.example.studentpsychologicalsupport.core.PhoneDialerHelper
+import com.example.studentpsychologicalsupport.data.local.EmergencyHotlineStore
 import com.example.studentpsychologicalsupport.domain.model.ServiceStatusType
 import com.example.studentpsychologicalsupport.domain.model.SystemServiceItem
 import com.example.studentpsychologicalsupport.domain.model.SystemStatusReport
@@ -582,7 +583,7 @@ private fun EmergencyDirectCallCard(onCallClick: () -> Unit) {
                     Text(
                         text = stringResource(
                             R.string.network_error_emergency_call_btn,
-                            EmergencyContacts.CAMPUS_EMERGENCY_HOTLINE_DISPLAY
+                            EmergencyHotlineStore.hotlineFlow.collectAsState().value
                         ),
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
                     )

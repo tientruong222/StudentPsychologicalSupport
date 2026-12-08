@@ -2,7 +2,9 @@ package com.example.studentpsychologicalsupport.data.repository
 
 import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.data.remote.NetworkModule
+import com.example.studentpsychologicalsupport.data.remote.api.ContactApiService
 import com.example.studentpsychologicalsupport.data.remote.api.StudentProfileApiService
+import com.example.studentpsychologicalsupport.data.remote.dto.ContactInvitationResponseDto
 import com.example.studentpsychologicalsupport.domain.model.CounselorGuidance
 import com.example.studentpsychologicalsupport.domain.model.StudentProfile
 import com.example.studentpsychologicalsupport.domain.repository.StudentProfileRepository
@@ -18,12 +20,19 @@ import org.json.JSONObject
 class RemoteStudentProfileRepository(
     private val apiService: StudentProfileApiService = NetworkModule.studentProfileApiService,
     sessionManager: SessionManager? = null,
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val contactApiService: ContactApiService = NetworkModule.contactApiService
 ) : StudentProfileRepository {
 
     private val explicitSessionManager: SessionManager? = sessionManager
     private val currentSessionManager: SessionManager?
         get() = explicitSessionManager ?: SessionManager.getInstanceOrNull()
+
+    private fun isVerifiedContact(dto: ContactInvitationResponseDto): Boolean =
+        dto.isVerified == true || dto.status.equals("ACCEPTED", ignoreCase = true)
+
+    private fun isPendingContact(dto: ContactInvitationResponseDto): Boolean =
+        !isVerifiedContact(dto) && dto.status.equals("PENDING", ignoreCase = true)
 
     override suspend fun getStudentProfile(): Result<StudentProfile> = withContext(ioDispatcher) {
         try {
@@ -32,6 +41,14 @@ class RemoteStudentProfileRepository(
 
             val studentMeResponse = apiService.getProfile(authHeader)
             val supportProfileResponse = apiService.getSupportProfile(authHeader)
+            val contactsList: List<ContactInvitationResponseDto> = if (authHeader.isNotBlank()) {
+                runCatching {
+                    val contactsRes = contactApiService.getContacts(authHeader)
+                    if (contactsRes.isSuccessful) contactsRes.body()?.data.orEmpty() else emptyList()
+                }.getOrDefault(emptyList())
+            } else {
+                emptyList()
+            }
 
             val studentDto = if (studentMeResponse.isSuccessful) {
                 studentMeResponse.body()?.data
@@ -58,8 +75,8 @@ class RemoteStudentProfileRepository(
                 counselorName = supportDto?.counselorName,
                 assignedDate = supportDto?.assignedDate,
                 status = mapSupportStatusLabel(supportDto?.status),
-                verifiedContactsCount = if (studentDto?.isPhoneVerified == true) 1 else 0,
-                pendingContactsCount = 0,
+                verifiedContactsCount = contactsList.count { isVerifiedContact(it) },
+                pendingContactsCount = contactsList.count { isPendingContact(it) },
                 psychologicalHistoryNotes = supportDto?.summary
             )
 

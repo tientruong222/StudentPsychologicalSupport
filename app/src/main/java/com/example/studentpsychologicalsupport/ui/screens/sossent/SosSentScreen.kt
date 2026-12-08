@@ -37,6 +37,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import com.example.studentpsychologicalsupport.data.local.EmergencyHotlineStore
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -345,7 +346,7 @@ fun SosSentContent(
                     )
                 ) {
                     Text(
-                        text = stringResource(R.string.sos_sent_btn_hotline),
+                        text = "${stringResource(R.string.sos_sent_btn_hotline)} (${EmergencyHotlineStore.hotlineFlow.collectAsState().value})",
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Bold
                     )

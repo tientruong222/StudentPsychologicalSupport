@@ -3,6 +3,7 @@ package com.example.studentpsychologicalsupport.data.repository
 import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.domain.model.AuthTokens
 import com.example.studentpsychologicalsupport.domain.model.UserSession
+import com.example.studentpsychologicalsupport.data.remote.api.ContactApiService
 import com.example.studentpsychologicalsupport.data.remote.api.StudentProfileApiService
 import com.example.studentpsychologicalsupport.data.remote.dto.*
 import kotlinx.coroutines.Dispatchers
@@ -35,6 +36,55 @@ class RemoteStudentProfileRepositoryTest {
                 )
             )
         )
+    }
+
+    private class FakeContactApiService(
+        private val contacts: List<ContactInvitationResponseDto> = emptyList()
+    ) : ContactApiService {
+        override suspend fun getContacts(
+            authorization: String
+        ): Response<ApiResponseDto<List<ContactInvitationResponseDto>>> =
+            Response.success(ApiResponseDto(200, "OK", contacts))
+
+        override suspend fun createInvitation(
+            authorization: String,
+            request: CreateContactInvitationRequestDto
+        ): Response<ApiResponseDto<InvitationCodeResponseDto>> = throw UnsupportedOperationException()
+
+        override suspend fun regenerateInvitationCode(
+            authorization: String,
+            contactId: Int
+        ): Response<ApiResponseDto<InvitationCodeResponseDto>> = throw UnsupportedOperationException()
+
+        override suspend fun removeContact(
+            authorization: String,
+            contactId: Int
+        ): Response<ApiResponseDto<Void?>> = throw UnsupportedOperationException()
+
+        override suspend fun getConsentHistory(
+            authorization: String,
+            contactId: Int
+        ): Response<ApiResponseDto<List<ConsentHistoryResponseDto>>> = throw UnsupportedOperationException()
+
+        override suspend fun revokeInvitation(
+            authorization: String,
+            contactId: Int
+        ): Response<ApiResponseDto<Void?>> = throw UnsupportedOperationException()
+
+        override suspend fun updateAlertPermission(
+            authorization: String,
+            contactId: Int,
+            request: UpdateAlertPermissionRequestDto
+        ): Response<ApiResponseDto<ContactInvitationResponseDto>> = throw UnsupportedOperationException()
+
+        override suspend fun getLinkedStudents(
+            authorization: String
+        ): Response<ApiResponseDto<List<LinkedStudentResponseDto>>> = throw UnsupportedOperationException()
+
+        override suspend fun acceptInvitation(
+            authorization: String,
+            request: AcceptInvitationRequestDto
+        ): Response<ApiResponseDto<List<LinkedStudentResponseDto>>> = throw UnsupportedOperationException()
     }
 
     private class FakeApiService(
@@ -114,7 +164,8 @@ class RemoteStudentProfileRepositoryTest {
         val repo = RemoteStudentProfileRepository(
             apiService = apiService,
             sessionManager = testSessionManager,
-            ioDispatcher = Dispatchers.Unconfined
+            ioDispatcher = Dispatchers.Unconfined,
+            contactApiService = FakeContactApiService()
         )
 
         val result = repo.getStudentProfile()
@@ -133,7 +184,8 @@ class RemoteStudentProfileRepositoryTest {
         val repo = RemoteStudentProfileRepository(
             apiService = apiService,
             sessionManager = testSessionManager,
-            ioDispatcher = Dispatchers.Unconfined
+            ioDispatcher = Dispatchers.Unconfined,
+            contactApiService = FakeContactApiService()
         )
 
         val result = repo.getCounselorGuidances()
@@ -151,7 +203,8 @@ class RemoteStudentProfileRepositoryTest {
         val repo = RemoteStudentProfileRepository(
             apiService = apiService,
             sessionManager = testSessionManager,
-            ioDispatcher = Dispatchers.Unconfined
+            ioDispatcher = Dispatchers.Unconfined,
+            contactApiService = FakeContactApiService()
         )
 
         val result = repo.logout()
@@ -169,7 +222,8 @@ class RemoteStudentProfileRepositoryTest {
         val completedRepo = RemoteStudentProfileRepository(
             apiService = completedApi,
             sessionManager = testSessionManager,
-            ioDispatcher = Dispatchers.Unconfined
+            ioDispatcher = Dispatchers.Unconfined,
+            contactApiService = FakeContactApiService()
         )
         assertEquals("Đã hoàn thành", completedRepo.getStudentProfile().getOrNull()?.status)
         assertEquals(1, completedRepo.getCounselorGuidances().getOrNull()?.size)
@@ -182,7 +236,8 @@ class RemoteStudentProfileRepositoryTest {
         val closedEnumRepo = RemoteStudentProfileRepository(
             apiService = closedEnumApi,
             sessionManager = testSessionManager,
-            ioDispatcher = Dispatchers.Unconfined
+            ioDispatcher = Dispatchers.Unconfined,
+            contactApiService = FakeContactApiService()
         )
         assertEquals("Đã hoàn thành", closedEnumRepo.getStudentProfile().getOrNull()?.status)
 
@@ -190,7 +245,8 @@ class RemoteStudentProfileRepositoryTest {
         val activeVnRepo = RemoteStudentProfileRepository(
             apiService = activeVnApi,
             sessionManager = testSessionManager,
-            ioDispatcher = Dispatchers.Unconfined
+            ioDispatcher = Dispatchers.Unconfined,
+            contactApiService = FakeContactApiService()
         )
         assertEquals("Đang hỗ trợ", activeVnRepo.getStudentProfile().getOrNull()?.status)
 
@@ -198,8 +254,59 @@ class RemoteStudentProfileRepositoryTest {
         val noProfileRepo = RemoteStudentProfileRepository(
             apiService = noProfileApi,
             sessionManager = testSessionManager,
-            ioDispatcher = Dispatchers.Unconfined
+            ioDispatcher = Dispatchers.Unconfined,
+            contactApiService = FakeContactApiService()
         )
         assertEquals("Chưa có hồ sơ", noProfileRepo.getStudentProfile().getOrNull()?.status)
+    }
+
+    @Test
+    fun getStudentProfile_countsVerifiedAndPendingContactsFromContactsApi() = runBlocking {
+        val fakeContactsApi = FakeContactApiService(
+            contacts = listOf(
+                ContactInvitationResponseDto(
+                    contactId = 1,
+                    fullName = "Nguyễn Văn A",
+                    phoneNumber = "0901111111",
+                    relationship = "Mẹ",
+                    priority = 1,
+                    status = "ACCEPTED",
+                    isVerified = true,
+                    alertPermission = true
+                ),
+                ContactInvitationResponseDto(
+                    contactId = 2,
+                    fullName = "Trần Văn B",
+                    phoneNumber = "0902222222",
+                    relationship = "Bố",
+                    priority = 2,
+                    status = "PENDING",
+                    isVerified = false,
+                    alertPermission = false
+                ),
+                ContactInvitationResponseDto(
+                    contactId = 3,
+                    fullName = "Lê Thị C",
+                    phoneNumber = "0903333333",
+                    relationship = "Bạn",
+                    priority = 2,
+                    status = "EXPIRED",
+                    isVerified = false,
+                    alertPermission = false
+                )
+            )
+        )
+        val repo = RemoteStudentProfileRepository(
+            apiService = FakeApiService(),
+            sessionManager = testSessionManager,
+            ioDispatcher = Dispatchers.Unconfined,
+            contactApiService = fakeContactsApi
+        )
+
+        val result = repo.getStudentProfile()
+        assertTrue(result.isSuccess)
+        val profile = result.getOrNull()
+        assertEquals(1, profile?.verifiedContactsCount)
+        assertEquals(1, profile?.pendingContactsCount)
     }
 }
