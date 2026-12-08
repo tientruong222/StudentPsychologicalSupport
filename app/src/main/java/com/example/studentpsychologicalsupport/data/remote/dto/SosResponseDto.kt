@@ -37,5 +37,8 @@ data class SosResponseDto(
     val primaryContactPhone: String? = null,
 
     @SerializedName("contactResponded")
-    val contactResponded: Boolean? = null
+    val contactResponded: Boolean? = null,
+
+    @SerializedName("outOfHours")
+    val outOfHours: Boolean? = null
 )

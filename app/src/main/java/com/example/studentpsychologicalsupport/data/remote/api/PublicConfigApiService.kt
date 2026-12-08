@@ -13,7 +13,10 @@ data class PublicHotlineDto(
     val emergencyPhone: String? = null,
 
     @SerializedName("fallbackEmergencyPhone")
-    val fallbackEmergencyPhone: String? = null
+    val fallbackEmergencyPhone: String? = null,
+
+    @SerializedName("serviceHoursDisplay")
+    val serviceHoursDisplay: String? = null
 )
 
 interface PublicConfigApiService {

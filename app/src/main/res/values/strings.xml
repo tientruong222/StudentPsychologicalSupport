@@ -106,7 +106,7 @@
     <string name="privacy_item_when_notify_contacts_title">Khi nào báo người thân</string>
     <string name="privacy_item_when_notify_contacts_desc">Chỉ khi có SOS hoặc chuyên viên đánh giá cần phối hợp khẩn, chỉ người bạn cho phép, chỉ thông tin tối thiểu.</string>
     <string name="privacy_item_service_hours_title">Giờ phục vụ</string>
-    <string name="privacy_item_service_hours_desc">[08:00–17:00], thứ Hai – thứ Sáu. Ngoài giờ, hệ thống không cam kết có người theo dõi.</string>
+    <string name="privacy_item_service_hours_desc">%1$s. Ngoài giờ phục vụ, hệ thống không cam kết có người theo dõi trực tiếp.</string>
     <string name="privacy_consent_data_purpose">Tôi đồng ý với mục đích thu thập và sử dụng dữ liệu nêu trên</string>
     <string name="privacy_consent_profile_viewers">Tôi đồng ý để chuyên viên được phân công xem hồ sơ hỗ trợ của tôi</string>
     <string name="privacy_consent_alert_conditions">Tôi đồng ý với điều kiện gửi cảnh báo khẩn cấp đến người liên hệ</string>

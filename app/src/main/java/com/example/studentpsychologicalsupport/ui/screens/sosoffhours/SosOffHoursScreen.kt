@@ -52,6 +52,8 @@ import com.example.studentpsychologicalsupport.R
 import com.example.studentpsychologicalsupport.core.EmergencyContacts
 import com.example.studentpsychologicalsupport.core.PhoneDialerHelper
 import com.example.studentpsychologicalsupport.data.fake.FakeSosRepository
+import com.example.studentpsychologicalsupport.data.local.EmergencyHotlineStore
+import com.example.studentpsychologicalsupport.data.repository.RemoteSosRepository
 import com.example.studentpsychologicalsupport.domain.model.SosStatus
 import com.example.studentpsychologicalsupport.ui.components.AppTextArea
 import com.example.studentpsychologicalsupport.ui.components.SecondaryButton
@@ -65,14 +67,15 @@ import com.example.studentpsychologicalsupport.ui.theme.spacing
 
 @Composable
 fun SosOffHoursScreen(
-    viewModel: SosOffHoursViewModel = remember {
-        SosOffHoursViewModel(FakeSosRepository(targetStatus = SosStatus.OFF_HOURS))
+    context: android.content.Context = LocalContext.current,
+    viewModel: SosOffHoursViewModel = remember(context) {
+        SosOffHoursViewModel(RemoteSosRepository(context = context))
     },
     onNavigateBack: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val hotline by EmergencyHotlineStore.hotlineFlow.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val context = LocalContext.current
 
     LaunchedEffect(uiState.userMessage) {
         uiState.userMessage?.let {
@@ -91,6 +94,7 @@ fun SosOffHoursScreen(
     SosOffHoursContent(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
+        hotlineDisplay = hotline,
         onNavigateBack = onNavigateBack,
         onNoteChanged = viewModel::onNoteChanged,
         onSubmitNote = viewModel::submitNote,
@@ -105,6 +109,7 @@ fun SosOffHoursScreen(
 fun SosOffHoursContent(
     uiState: SosOffHoursUiState,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    hotlineDisplay: String = EmergencyContacts.NATIONAL_EMERGENCY_AMBULANCE_NUMBER,
     onNavigateBack: () -> Unit = {},
     onNoteChanged: (String) -> Unit = {},
     onSubmitNote: () -> Unit = {},
@@ -273,7 +278,7 @@ fun SosOffHoursContent(
                             )
                         ) {
                             Text(
-                                text = stringResource(R.string.sos_off_hours_btn_call),
+                                text = "${stringResource(R.string.sos_off_hours_btn_call)} ($hotlineDisplay)",
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Bold
                             )

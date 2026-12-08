@@ -108,6 +108,7 @@ fun HomeScreen(
     ),
     onNotificationClick: () -> Unit = {},
     onSosSuccess: () -> Unit = {},
+    onSosOffHours: () -> Unit = onSosSuccess,
     onSosFailed: (isUnauthorized: Boolean) -> Unit = {},
     onEmergencyCallClick: () -> Unit = {},
     onAppointmentClick: () -> Unit = {},
@@ -144,7 +145,13 @@ fun HomeScreen(
         },
         onSosTriggered = {
             viewModel.onSosTriggered(
-                onSuccess = { onSosSuccess() },
+                onSuccess = { event ->
+                    if (event.status == com.example.studentpsychologicalsupport.domain.model.SosStatus.OFF_HOURS) {
+                        onSosOffHours()
+                    } else {
+                        onSosSuccess()
+                    }
+                },
                 onFailure = { error ->
                     val isUnauthorized = error is com.example.studentpsychologicalsupport.domain.model.UnauthorizedSosException
                     onSosFailed(isUnauthorized)

@@ -2,6 +2,7 @@ package com.example.studentpsychologicalsupport.data.repository
 
 import android.content.Context
 import com.example.studentpsychologicalsupport.data.fake.FakeSosRepository
+import com.example.studentpsychologicalsupport.data.local.EmergencyHotlineStore
 import com.example.studentpsychologicalsupport.data.local.LocationCoordinates
 import com.example.studentpsychologicalsupport.data.local.LocationHelper
 import com.example.studentpsychologicalsupport.data.local.LocationPrivacyStore
@@ -296,13 +297,15 @@ class RemoteSosRepository(
             )
         )
 
+        val isOffHours = dto.outOfHours == true
         return SosEvent(
             id = (dto.requestId ?: 0).toString(),
             eventCode = dto.requestCode ?: "SOS-UNKNOWN",
             timestamp = dto.createdAt ?: dto.triggeredAt ?: "",
-            status = SosStatus.SENT,
+            status = if (isOffHours) SosStatus.OFF_HOURS else SosStatus.SENT,
             primaryContactName = dto.primaryContactName,
             primaryContactPhone = dto.primaryContactPhone,
+            nextShiftTime = if (isOffHours) EmergencyHotlineStore.serviceHoursFlow.value else null,
             timelineSteps = steps,
             isCancelled = false
         )

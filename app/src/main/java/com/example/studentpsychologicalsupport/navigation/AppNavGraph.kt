@@ -250,6 +250,8 @@ fun NavGraphBuilder.authGraph(navController: NavHostController) {
                     if (RegistrationDraft.isActive && pendingEmail != null) {
                         // Đang đăng ký: chấp thuận xong thì nhập mã OTP để kích hoạt tài khoản
                         navController.navigate(Routes.Auth.verifyRegistration(pendingEmail))
+                    } else if (SessionManager.getInstanceOrNull()?.isLoggedIn() == true) {
+                        navController.popBackStack()
                     } else {
                         navController.navigate(Routes.Student.ROOT) {
                             popUpTo(Routes.Auth.ROOT) { inclusive = true }
@@ -318,6 +320,7 @@ fun NavGraphBuilder.studentGraph(navController: NavHostController) {
                 onSupportRequestClick = { navController.navigate(Routes.Student.SUPPORT_REQUEST) },
                 onAppointmentClick = { navController.navigate(Routes.Student.APPOINTMENTS) },
                 onSosSuccess = { navController.navigate(Routes.Student.SOS_SENT) },
+                onSosOffHours = { navController.navigate(Routes.Student.SOS_OFF_HOURS) },
                 onSosFailed = { isUnauthorized ->
                     navController.navigate(Routes.Student.SOS_FAILED)
                 },

@@ -29,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import com.example.studentpsychologicalsupport.data.local.EmergencyHotlineStore
 import com.example.studentpsychologicalsupport.domain.model.ConsentScopes
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -47,11 +48,12 @@ import com.example.studentpsychologicalsupport.ui.theme.spacing
 @Composable
 fun DataPrivacyScreen(
     modifier: Modifier = Modifier,
-    viewModel: DataPrivacyViewModel = remember { DataPrivacyViewModel() },
+    viewModel: DataPrivacyViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
     onBackClick: () -> Unit = {},
     onConfirmSuccess: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val serviceHours by EmergencyHotlineStore.serviceHoursFlow.collectAsState()
 
     DataPrivacyContent(
         uiState = uiState,
@@ -60,6 +62,7 @@ fun DataPrivacyScreen(
         onConfirmConsent = {
             viewModel.confirmConsent(onSuccess = onConfirmSuccess)
         },
+        serviceHoursDisplay = serviceHours,
         modifier = modifier
     )
 }
@@ -73,7 +76,8 @@ fun DataPrivacyContent(
     onConsentChange: (scope: String, checked: Boolean) -> Unit,
     onBackClick: () -> Unit,
     onConfirmConsent: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    serviceHoursDisplay: String = EmergencyHotlineStore.DEFAULT_SERVICE_HOURS
 ) {
     val spacing = MaterialTheme.spacing
     val colorScheme = MaterialTheme.colorScheme
@@ -132,7 +136,7 @@ fun DataPrivacyContent(
                     )
                     PolicyItem(
                         title = stringResource(R.string.privacy_item_service_hours_title),
-                        description = stringResource(R.string.privacy_item_service_hours_desc)
+                        description = stringResource(R.string.privacy_item_service_hours_desc, serviceHoursDisplay)
                     )
                 }
             }
