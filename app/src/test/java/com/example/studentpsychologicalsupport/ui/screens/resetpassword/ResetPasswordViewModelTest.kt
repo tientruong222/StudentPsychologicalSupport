@@ -108,4 +108,29 @@ class ResetPasswordViewModelTest {
         assertFalse(state.isSuccess)
         assertNotNull(state.errorMessage)
     }
+
+    @Test
+    fun resetPassword_weakPasswordMissingUpperLowerOrDigit_rejectsClientSide() = runBlocking {
+        var repoCalls = 0
+        val recordingRepo = object : com.example.studentpsychologicalsupport.domain.repository.AuthRepository by FakeAuthRepository() {
+            override suspend fun resetPassword(email: String, newPassword: String, logoutAllDevices: Boolean): Result<Unit> {
+                repoCalls++
+                return Result.success(Unit)
+            }
+        }
+        val viewModel = ResetPasswordViewModel(
+            email = "sv.2110482@hcmut.edu.vn",
+            repository = recordingRepo,
+            dispatcher = Dispatchers.Unconfined
+        )
+
+        listOf("onlylower1", "ONLYUPPER1", "NoDigitsHere").forEach { weak ->
+            viewModel.onNewPasswordChange(weak)
+            viewModel.onConfirmPasswordChange(weak)
+            viewModel.resetPassword()
+            assertFalse(viewModel.uiState.value.isSuccess)
+            assertNotNull(viewModel.uiState.value.errorMessage)
+        }
+        assertEquals(0, repoCalls)
+    }
 }
