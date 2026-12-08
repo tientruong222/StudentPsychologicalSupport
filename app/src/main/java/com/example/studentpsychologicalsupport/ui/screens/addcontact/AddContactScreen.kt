@@ -19,8 +19,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -124,7 +122,6 @@ fun AddContactScreen(
         onRelationshipChange = viewModel::onRelationshipChange,
         onPhoneChange = viewModel::onPhoneChange,
         onPriorityChange = viewModel::onPriorityChange,
-        onAllowSosChange = viewModel::onAllowSosChange,
         onSubmit = viewModel::submitInvite
     )
 }
@@ -138,7 +135,6 @@ fun AddContactContent(
     onRelationshipChange: (String) -> Unit = {},
     onPhoneChange: (String) -> Unit = {},
     onPriorityChange: (Boolean) -> Unit = {},
-    onAllowSosChange: (Boolean) -> Unit = {},
     onSubmit: () -> Unit = {}
 ) {
     val relationshipOptions = listOf("Cha", "Mẹ", "Vợ/Chồng", "Con", "Anh/Chị/Em", "Bạn bè", "Khác")
@@ -340,28 +336,12 @@ fun AddContactContent(
 
                     Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
 
-                    // Checkbox: SOS Permission
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onAllowSosChange(!uiState.allowSosAlert) }
-                            .padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Checkbox(
-                            checked = uiState.allowSosAlert,
-                            onCheckedChange = onAllowSosChange,
-                            colors = CheckboxDefaults.colors(
-                                checkedColor = TealPrimary
-                            )
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(R.string.add_contact_sos_checkbox),
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
+                    // Backend không bật quyền nhận cảnh báo lúc chấp nhận lời mời (FR-08): sinh viên bật riêng sau khi người này xác minh.
+                    Text(
+                        text = stringResource(R.string.add_contact_sos_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
 
                     Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
 
