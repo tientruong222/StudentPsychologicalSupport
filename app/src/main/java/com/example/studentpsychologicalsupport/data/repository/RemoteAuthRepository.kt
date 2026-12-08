@@ -1,11 +1,16 @@
 package com.example.studentpsychologicalsupport.data.repository
 
+import com.example.studentpsychologicalsupport.data.local.PasswordRecoveryDraft
+import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.data.remote.NetworkModule
 import com.example.studentpsychologicalsupport.data.remote.api.AuthApiService
 import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ContactRegisterRequestDto
+import com.example.studentpsychologicalsupport.data.remote.dto.ForgotPasswordRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.LoginResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.RegisterRequestDto
+import com.example.studentpsychologicalsupport.data.remote.dto.ResetPasswordRequestDto
+import com.example.studentpsychologicalsupport.data.remote.dto.VerifyPasswordResetOtpRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.VerifyRegistrationRequestDto
 import com.example.studentpsychologicalsupport.domain.model.AuthTokens
 import com.example.studentpsychologicalsupport.domain.model.OtpDispatchResult
@@ -18,8 +23,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-
-import com.example.studentpsychologicalsupport.data.local.SessionManager
 
 /**
  * Triển khai Remote của [AuthRepository] kết nối trực tiếp với Backend Spring Boot.
@@ -101,19 +104,59 @@ class RemoteAuthRepository(
     override suspend fun sendPasswordRecoveryOtp(
         studentId: String,
         email: String
-    ): Result<OtpDispatchResult> {
-        // Tạm thời trả về giả lập cho tới khi tích hợp API OTP
-        return Result.success(
-            OtpDispatchResult(
-                isSuccess = true,
-                email = email.trim(),
-                message = "Mã xác thực đã được gửi đến email trường của bạn."
+    ): Result<OtpDispatchResult> = withContext(ioDispatcher) {
+        try {
+            val sanitizedStudentCode = studentId.trim().substringBefore("@")
+            val normalizedEmail = email.trim().lowercase()
+            val response = apiService.forgotPassword(
+                ForgotPasswordRequestDto(
+                    studentCode = sanitizedStudentCode,
+                    email = normalizedEmail
+                )
             )
-        )
+            val body = response.body()
+            val data = body?.data
+            if (response.isSuccessful && data != null) {
+                Result.success(
+                    OtpDispatchResult(
+                        isSuccess = true,
+                        email = data.email,
+                        message = body.message.ifBlank { "Mã xác thực đã được gửi đến email trường của bạn." },
+                        ttlSeconds = data.ttlSeconds?.toInt()
+                    )
+                )
+            } else {
+                Result.failure(Exception(parseErrorMessage(response.errorBody()?.string(), response.code())))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(Exception(networkErrorMessage(e, "Không thể gửi mã xác thực. Vui lòng thử lại sau."), e))
+        }
     }
 
-    override suspend fun verifyOtp(email: String, otp: String): Result<Boolean> {
-        return Result.success(true)
+    override suspend fun verifyOtp(email: String, otp: String): Result<Boolean> = withContext(ioDispatcher) {
+        try {
+            val response = apiService.verifyPasswordResetOtp(
+                VerifyPasswordResetOtpRequestDto(
+                    email = email.trim(),
+                    otp = otp.trim()
+                )
+            )
+            val data = response.body()?.data
+            if (response.isSuccessful && data != null && data.resetToken.isNotBlank()) {
+                PasswordRecoveryDraft.markOtpVerified(data.email, data.resetToken)
+                Result.success(true)
+            } else if (response.isSuccessful) {
+                Result.failure(Exception("Phản hồi xác thực OTP không hợp lệ từ máy chủ."))
+            } else {
+                Result.failure(Exception(parseErrorMessage(response.errorBody()?.string(), response.code())))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(Exception(networkErrorMessage(e, "Đã xảy ra lỗi khi xác thực mã OTP."), e))
+        }
     }
 
     override suspend fun studentLogin(
@@ -214,8 +257,37 @@ class RemoteAuthRepository(
         email: String,
         newPassword: String,
         logoutAllDevices: Boolean
-    ): Result<Unit> {
-        return Result.success(Unit)
+    ): Result<Unit> = withContext(ioDispatcher) {
+        try {
+            val token = PasswordRecoveryDraft.resetToken
+            if (token.isNullOrBlank()) {
+                return@withContext Result.failure(
+                    Exception("Phiên đặt lại mật khẩu đã hết hạn. Vui lòng xác thực lại mã OTP.")
+                )
+            }
+            val response = apiService.resetPassword(
+                ResetPasswordRequestDto(
+                    email = email.trim(),
+                    resetToken = token,
+                    newPassword = newPassword,
+                    confirmNewPassword = newPassword,
+                    logoutAllDevices = logoutAllDevices
+                )
+            )
+            if (response.isSuccessful) {
+                PasswordRecoveryDraft.clear()
+                if (logoutAllDevices) {
+                    sessionManager?.clearSession()
+                }
+                Result.success(Unit)
+            } else {
+                Result.failure(Exception(parseErrorMessage(response.errorBody()?.string(), response.code())))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(Exception(networkErrorMessage(e, "Không thể đặt lại mật khẩu. Vui lòng thử lại sau."), e))
+        }
     }
 
     /** Lưu token và thông tin phiên làm việc vào máy khách (Task SE1-61) */

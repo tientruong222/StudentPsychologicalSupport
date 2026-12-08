@@ -14,7 +14,8 @@ data class PasswordRecoveryRequest(
 data class OtpDispatchResult(
     val isSuccess: Boolean,
     val email: String,
-    val message: String
+    val message: String,
+    val ttlSeconds: Int? = null
 )
 
 /**
