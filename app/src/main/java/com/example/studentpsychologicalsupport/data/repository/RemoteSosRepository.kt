@@ -4,6 +4,7 @@ import android.content.Context
 import com.example.studentpsychologicalsupport.data.fake.FakeSosRepository
 import com.example.studentpsychologicalsupport.data.local.LocationCoordinates
 import com.example.studentpsychologicalsupport.data.local.LocationHelper
+import com.example.studentpsychologicalsupport.data.local.LocationPrivacyStore
 import com.example.studentpsychologicalsupport.data.local.PendingSos
 import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.data.local.SosPendingStorage
@@ -69,10 +70,14 @@ class RemoteSosRepository(
             val pending = if (existingPending != null && !pendingStorage!!.isExpired(existingPending)) {
                 existingPending
             } else {
-                // Lấy vị trí nhanh (tối đa 2s, nếu không có thì null)
-                val coords: LocationCoordinates? = try {
-                    locationHelper?.getCurrentLocation(2000L)
-                } catch (_: Exception) {
+                // Lấy vị trí nhanh (tối đa 2s, chỉ khi sinh viên đang cho phép chia sẻ vị trí SOS)
+                val coords: LocationCoordinates? = if (LocationPrivacyStore.shouldAttachLocationOnSos()) {
+                    try {
+                        locationHelper?.getCurrentLocation(2000L)
+                    } catch (_: Exception) {
+                        null
+                    }
+                } else {
                     null
                 }
                 val newPending = PendingSos(

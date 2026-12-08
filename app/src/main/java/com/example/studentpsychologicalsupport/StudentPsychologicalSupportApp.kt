@@ -2,6 +2,7 @@ package com.example.studentpsychologicalsupport
 
 import android.app.Application
 import com.example.studentpsychologicalsupport.data.local.EmergencyHotlineStore
+import com.example.studentpsychologicalsupport.data.local.LocationPrivacyStore
 import com.example.studentpsychologicalsupport.push.NotificationChannels
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +21,7 @@ class StudentPsychologicalSupportApp : Application() {
         super.onCreate()
         NotificationChannels.createEmergencyChannel(this)
         EmergencyHotlineStore.init(this)
+        LocationPrivacyStore.init(this)
         appScope.launch {
             EmergencyHotlineStore.refreshFromBackend()
         }

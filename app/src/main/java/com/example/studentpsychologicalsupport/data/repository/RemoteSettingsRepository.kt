@@ -1,6 +1,7 @@
 package com.example.studentpsychologicalsupport.data.repository
 
 import com.example.studentpsychologicalsupport.data.fake.FakeSettingsRepository
+import com.example.studentpsychologicalsupport.data.local.LocationPrivacyStore
 import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.data.remote.NetworkModule
 import com.example.studentpsychologicalsupport.data.remote.api.AuthApiService
@@ -245,13 +246,14 @@ class RemoteSettingsRepository(
 
     private fun ContactInvitationResponseDto.toContactSettings(grantedAt: String?) = ContactPermissionSettings(
         id = contactId.toString(),
+        priority = priority,
         contactName = fullName,
         relationship = relationship ?: "Người thân",
         maskedPhone = maskPhone(phoneNumber),
         isVerified = isVerified == true,
         allowSosAlert = alertPermission == true,
         grantedAt = grantedAt ?: "",
-        // Backend chưa có cột lưu 2 quyền này (xem ghi chú QC); giữ mặc định của thiết kế
+        // Backend chưa có cột lưu riêng 2 quyền này; UI chỉ hiển thị công tắc điều khiển quyền cảnh báo SOS thật
         allowCounselorCall = true,
         allowEmergencyLocation = true
     )
@@ -271,14 +273,77 @@ class RemoteSettingsRepository(
 
     override suspend fun getLocationPrivacySettings(
         role: UserRole
-    ): Result<LocationPrivacySettings> = fallbackRepository.getLocationPrivacySettings(role)
+    ): Result<LocationPrivacySettings> = withContext(ioDispatcher) {
+        if (role != UserRole.STUDENT) {
+            return@withContext Result.failure(SecurityException("Chỉ sinh viên mới có quyền cài đặt chia sẻ vị trí."))
+        }
+        Result.success(LocationPrivacyStore.load())
+    }
 
     override suspend fun saveLocationPrivacySettings(
         settings: LocationPrivacySettings,
         role: UserRole
-    ): Result<Unit> = fallbackRepository.saveLocationPrivacySettings(settings, role)
+    ): Result<Unit> = withContext(ioDispatcher) {
+        if (role != UserRole.STUDENT) {
+            return@withContext Result.failure(SecurityException("Chỉ sinh viên mới có quyền lưu cài đặt vị trí."))
+        }
+        LocationPrivacyStore.save(settings)
+        Result.success(Unit)
+    }
 
-    override suspend fun checkSystemStatus(): Result<SystemStatusReport> = fallbackRepository.checkSystemStatus()
+    override suspend fun checkSystemStatus(): Result<SystemStatusReport> = withContext(ioDispatcher) {
+        val startNs = System.nanoTime()
+        var pingOk = false
+        var pingStatusText = "Không phản hồi"
+        try {
+            val pingResp = authApiService.ping()
+            pingOk = pingResp.isSuccessful
+            pingStatusText = if (pingOk) "Hoạt động bình thường" else "Lỗi HTTP ${pingResp.code()}"
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            pingStatusText = "Không thể kết nối"
+        }
+
+        var hotlineOk = false
+        var hotlineStatusText = "Không kiểm tra được"
+        try {
+            val hotlineResp = publicConfigApiService.getEmergencyHotline()
+            hotlineOk = hotlineResp.isSuccessful && hotlineResp.body()?.data != null
+            hotlineStatusText = if (hotlineOk) "Đồng bộ ổn định" else "Chậm phản hồi"
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            hotlineStatusText = "Ngoại tuyến (dùng số dự phòng)"
+        }
+
+        val latencyMs = ((System.nanoTime() - startNs) / 1_000_000L).toInt().coerceAtLeast(1)
+        val services = listOf(
+            SystemServiceItem(
+                id = "backend_api",
+                title = "Máy chủ nghiệp vụ & SOS",
+                subtitle = "/api/v1/auth/ping",
+                statusText = pingStatusText,
+                statusType = if (pingOk) ServiceStatusType.NORMAL else ServiceStatusType.WARNING
+            ),
+            SystemServiceItem(
+                id = "public_hotline",
+                title = "Cấu hình đường dây nóng",
+                subtitle = "/api/v1/public/emergency-hotline",
+                statusText = hotlineStatusText,
+                statusType = if (hotlineOk) ServiceStatusType.NORMAL else ServiceStatusType.WARNING
+            )
+        )
+        Result.success(
+            SystemStatusReport(
+                latencyMs = latencyMs,
+                retryAfterSeconds = if (pingOk) 0 else 8,
+                progressPercent = if (pingOk && hotlineOk) 100 else if (pingOk || hotlineOk) 65 else 20,
+                isConnected = pingOk,
+                services = services
+            )
+        )
+    }
 
     private fun mapDtoToPersonalDetails(dto: StudentProfileResponseDto): StudentPersonalDetails {
         return StudentPersonalDetails(

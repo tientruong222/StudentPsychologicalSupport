@@ -22,6 +22,7 @@ data class StudentPersonalDetails(
  */
 data class ContactPermissionSettings(
     val id: String,
+    val priority: Int = 1,
     val contactName: String,
     val relationship: String,
     val maskedPhone: String,

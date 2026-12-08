@@ -471,7 +471,7 @@
     <string name="location_settings_opt_appointment_desc">Tự động hiển thị vị trí phòng tham vấn khi bạn đến gần cơ sở tư vấn.</string>
     <string name="location_settings_opt_never">Không bao giờ chia sẻ vị trí</string>
     <string name="location_settings_opt_never_desc">Chuyên viên chỉ liên lạc qua số điện thoại hoặc địa chỉ sinh viên đã xác nhận.</string>
-    <string name="location_settings_callout">Bạn có thể thay đổi hoặc tắt quyền này bất cứ lúc nào trong mục Cài đặt cá nhân. SOS luôn sẵn sàng.</string>
+    <string name="location_settings_callout">Cài đặt này được lưu cục bộ trên thiết bị và áp dụng ngay khi gửi tín hiệu SOS. Bạn có thể thay đổi bất cứ lúc nào trong mục Cá nhân.</string>
     <string name="location_settings_btn_confirm">Xác nhận và tiếp tục</string>
     <string name="location_settings_btn_os">Mở Cài đặt hệ điều hành máy</string>
     <string name="location_settings_save_success">Đã cập nhật bảo mật GPS thành công.</string>

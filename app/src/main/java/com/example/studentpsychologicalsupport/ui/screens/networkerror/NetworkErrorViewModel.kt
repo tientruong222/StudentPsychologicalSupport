@@ -2,7 +2,7 @@ package com.example.studentpsychologicalsupport.ui.screens.networkerror
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studentpsychologicalsupport.data.fake.FakeSettingsRepository
+import com.example.studentpsychologicalsupport.data.repository.RemoteSettingsRepository
 import com.example.studentpsychologicalsupport.domain.repository.SettingsRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
  * Dùng chung cho toàn hệ thống (Common).
  */
 class NetworkErrorViewModel(
-    private val repository: SettingsRepository = FakeSettingsRepository(),
+    private val repository: SettingsRepository = RemoteSettingsRepository(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main
 ) : ViewModel() {
 

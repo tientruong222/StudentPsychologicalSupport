@@ -169,15 +169,7 @@ fun ContactSettingsScreen(
         topBar = {
             TopBackBar(
                 title = stringResource(R.string.contact_settings_title),
-                onBackClick = onBackClick,
-                actions = {
-                    Text(
-                        text = "ID: ${uiState.contactSettings?.id ?: "CT-89420"}",
-                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(end = 16.dp)
-                    )
-                }
+                onBackClick = onBackClick
             )
         },
         snackbarHost = { SnackbarHost(snackbarHostState) },
@@ -232,15 +224,7 @@ fun ContactSettingsScreen(
                     onAllowSosAlertChanged = viewModel::onAllowSosAlertChanged
                 )
 
-                // Card 2: Notification & Dispatch Settings
-                DispatchSettingsCard(
-                    allowCounselorCall = uiState.allowCounselorCall,
-                    onAllowCounselorCallChanged = viewModel::onAllowCounselorCallChanged,
-                    allowEmergencyLocation = uiState.allowEmergencyLocation,
-                    onAllowEmergencyLocationChanged = viewModel::onAllowEmergencyLocationChanged
-                )
-
-                // Card 3: Privacy Callout
+                // Card 2: Privacy Callout
                 PrivacyInfoCallout()
 
                 // Action Buttons
@@ -320,7 +304,7 @@ private fun ContactOverviewCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "1 • LIÊN HỆ CHÍNH",
+                    text = if (contact?.priority == 2) "2 • LIÊN HỆ DỰ PHÒNG" else "1 • LIÊN HỆ CHÍNH",
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                     color = TealPrimary
                 )
@@ -366,8 +350,16 @@ private fun ContactOverviewCard(
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
                         color = MaterialTheme.colorScheme.onBackground
                     )
+                    val permissionSubtitle = when {
+                        allowSosAlert && !contact?.grantedAt.isNullOrBlank() ->
+                            "Cấp quyền lúc ${contact?.grantedAt}. Bạn có thể thu hồi bất kỳ lúc nào."
+                        allowSosAlert ->
+                            "Đang bật quyền nhận cảnh báo SOS. Bạn có thể thu hồi bất kỳ lúc nào."
+                        else ->
+                            "Chưa bật quyền nhận cảnh báo SOS. Bật công tắc để cho phép nhận cảnh báo khẩn."
+                    }
                     Text(
-                        text = "Cấp quyền lúc ${contact?.grantedAt ?: "08:30 15/10/2026"}. Bạn có thể thu hồi bất kỳ lúc nào.",
+                        text = permissionSubtitle,
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -376,94 +368,6 @@ private fun ContactOverviewCard(
                 Switch(
                     checked = allowSosAlert,
                     onCheckedChange = onAllowSosAlertChanged,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
-                        checkedTrackColor = TealPrimary,
-                        uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
-                )
-            }
-        }
-    }
-}
-
-@Composable
-private fun DispatchSettingsCard(
-    allowCounselorCall: Boolean,
-    onAllowCounselorCallChanged: (Boolean) -> Unit,
-    allowEmergencyLocation: Boolean,
-    onAllowEmergencyLocationChanged: (Boolean) -> Unit
-) {
-    Card(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        border = BorderStroke(1.dp, CardBorder)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Text(
-                text = stringResource(R.string.contact_settings_section_dispatch).uppercase(),
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                    Text(
-                        text = stringResource(R.string.contact_settings_counselor_call),
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    Text(
-                        text = stringResource(R.string.contact_settings_counselor_call_desc),
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                Switch(
-                    checked = allowCounselorCall,
-                    onCheckedChange = onAllowCounselorCallChanged,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = Color.White,
-                        checkedTrackColor = TealPrimary,
-                        uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant
-                    )
-                )
-            }
-
-            HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, thickness = 1.dp)
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                    Text(
-                        text = stringResource(R.string.contact_settings_location_view),
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-                    Text(
-                        text = stringResource(R.string.contact_settings_location_view_desc),
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
-
-                Switch(
-                    checked = allowEmergencyLocation,
-                    onCheckedChange = onAllowEmergencyLocationChanged,
                     colors = SwitchDefaults.colors(
                         checkedThumbColor = Color.White,
                         checkedTrackColor = TealPrimary,
@@ -496,7 +400,7 @@ private fun PrivacyInfoCallout() {
                 modifier = Modifier.size(20.dp)
             )
             Text(
-                text = "Người liên hệ chỉ nhận yêu cầu liên hệ khẩn và mã sự kiện. Họ không xem được ghi chú tham vấn hay kết quả khảo sát cá nhân của bạn.",
+                text = "Người liên hệ chỉ nhận yêu cầu liên hệ khẩn, thông tin chuyên viên phụ trách và tọa độ SOS (theo cài đặt chia sẻ vị trí của bạn). Họ không xem được ghi chú tham vấn hay kết quả khảo sát cá nhân.",
                 style = MaterialTheme.typography.bodySmall,
                 color = CalloutText,
                 lineHeight = 18.sp

@@ -374,6 +374,7 @@ fun NavGraphBuilder.studentGraph(navController: NavHostController) {
                 onSafeContactsClick = { navController.navigate(Routes.Student.SAFE_CONTACTS) },
                 onAddContactClick = { navController.navigate(Routes.Student.ADD_CONTACT) },
                 onDataPrivacyClick = { navController.navigate(Routes.Auth.DATA_PRIVACY) },
+                onLocationSettingsClick = { navController.navigate(Routes.Student.LOCATION_SETTINGS) },
                 onSubmittedRequestsClick = { navController.navigate(Routes.Student.REQUEST_SENT) },
                 onChangePasswordClick = { navController.navigate(Routes.Student.CHANGE_PASSWORD) },
                 onLogoutSuccess = {

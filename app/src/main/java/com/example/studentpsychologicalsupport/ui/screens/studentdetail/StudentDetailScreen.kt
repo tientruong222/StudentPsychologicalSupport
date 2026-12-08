@@ -75,7 +75,8 @@ fun StudentDetailScreen(
     onLogoutSuccess: () -> Unit,
     onTabSelected: (NavTab) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: StudentDetailViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    viewModel: StudentDetailViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
+    onLocationSettingsClick: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
 
@@ -91,6 +92,7 @@ fun StudentDetailScreen(
         onSafeContactsClick = onSafeContactsClick,
         onAddContactClick = onAddContactClick,
         onDataPrivacyClick = onDataPrivacyClick,
+        onLocationSettingsClick = onLocationSettingsClick,
         onSubmittedRequestsClick = onSubmittedRequestsClick,
         onChangePasswordClick = onChangePasswordClick,
         onLogoutClick = { viewModel.onLogoutClicked() },
@@ -116,7 +118,8 @@ fun StudentDetailContent(
     onDismissLogoutDialog: () -> Unit,
     onTabSelected: (NavTab) -> Unit,
     onRetry: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onLocationSettingsClick: () -> Unit = {}
 ) {
     val chevronIcon = remember {
         ImageVector.Builder(
@@ -297,6 +300,16 @@ fun StudentDetailContent(
                                     subtitle = stringResource(R.string.student_detail_menu_data_privacy_sub),
                                     chevronIcon = chevronIcon,
                                     onClick = onDataPrivacyClick
+                                )
+
+                                HorizontalDivider(color = Color(0xFFEDF1F0), thickness = 1.dp)
+
+                                // Mục: Cài đặt chia sẻ vị trí
+                                SettingMenuItem(
+                                    title = "Cài đặt chia sẻ vị trí",
+                                    subtitle = "Tùy chọn gửi tọa độ GPS khi bấm SOS",
+                                    chevronIcon = chevronIcon,
+                                    onClick = onLocationSettingsClick
                                 )
                             }
                         }
