@@ -140,17 +140,14 @@ fun VerifyOtpScreen(
         factory = object : androidx.lifecycle.ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-                return when (purpose) {
-                    OtpPurpose.PASSWORD_RECOVERY -> VerifyOtpViewModel(email = email)
-                    // Đăng ký gọi Backend thật và lưu phiên đăng nhập khi kích hoạt xong
-                    OtpPurpose.REGISTRATION -> VerifyOtpViewModel(
-                        email = email,
-                        repository = com.example.studentpsychologicalsupport.data.repository.RemoteAuthRepository(
-                            sessionManager = com.example.studentpsychologicalsupport.data.local.SessionManager.getInstance(context)
-                        ),
-                        purpose = OtpPurpose.REGISTRATION
-                    )
-                } as T
+                // Cả hai luồng OTP (đăng ký & quên mật khẩu) đều gọi Backend thật
+                return VerifyOtpViewModel(
+                    email = email,
+                    repository = com.example.studentpsychologicalsupport.data.repository.RemoteAuthRepository(
+                        sessionManager = com.example.studentpsychologicalsupport.data.local.SessionManager.getInstance(context)
+                    ),
+                    purpose = purpose
+                ) as T
             }
         }
     )

@@ -2,7 +2,7 @@ package com.example.studentpsychologicalsupport.ui.screens.resetpassword
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studentpsychologicalsupport.data.fake.FakeAuthRepository
+import com.example.studentpsychologicalsupport.data.repository.RemoteAuthRepository
 import com.example.studentpsychologicalsupport.domain.repository.AuthRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -17,7 +17,7 @@ import kotlinx.coroutines.launch
  */
 class ResetPasswordViewModel(
     private val email: String = "",
-    private val repository: AuthRepository = FakeAuthRepository(),
+    private val repository: AuthRepository = RemoteAuthRepository(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main
 ) : ViewModel() {
 
@@ -46,11 +46,15 @@ class ResetPasswordViewModel(
 
     fun resetPassword(onSuccess: () -> Unit = {}) {
         val current = _uiState.value
-        val pass = current.newPassword.trim()
-        val confirm = current.confirmPassword.trim()
+        val pass = current.newPassword
+        val confirm = current.confirmPassword
 
-        if (pass.length < 8) {
-            _uiState.update { it.copy(errorMessage = "Mật khẩu mới cần tối thiểu 8 ký tự.") }
+        if (pass.length !in 8..72) {
+            _uiState.update { it.copy(errorMessage = "Mật khẩu phải từ 8 đến 72 ký tự.") }
+            return
+        }
+        if (!pass.any { it.isUpperCase() } || !pass.any { it.isLowerCase() } || !pass.any { it.isDigit() }) {
+            _uiState.update { it.copy(errorMessage = "Mật khẩu phải có ít nhất 1 chữ hoa, 1 chữ thường và 1 chữ số.") }
             return
         }
 
