@@ -27,6 +27,9 @@ import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.*
 
+
+internal const val NO_ACTIVE_SOS_MESSAGE = "Không có tín hiệu SOS nào đang hoạt động. Sự kiện có thể đã kết thúc."
+
 /**
  * Triển khai Remote của [SosRepository] kết nối với Backend Spring Boot (SE1-69).
  * - Resolve SessionManager và SosPendingStorage lười (lazy getter) với Context để không bị null token.
@@ -151,21 +154,24 @@ class RemoteSosRepository(
             return@withContext Result.failure(SecurityException("Chỉ sinh viên mới có quyền sử dụng tính năng SOS khẩn cấp."))
         }
 
+        // Không trả dữ liệu giả khi không lấy được SOS thật: sinh viên sẽ tưởng sự kiện vẫn đang được xử lý.
         try {
             val token = sessionManager?.getAccessToken()
-            if (!token.isNullOrBlank()) {
-                val authHeader = "Bearer $token"
-                val response = sosApiService.getActiveSos(authHeader)
-                if (response.isSuccessful && response.body()?.data != null) {
-                    val dto = response.body()!!.data!!
-                    return@withContext Result.success(mapDtoToDomain(dto))
-                }
+            if (token.isNullOrBlank()) return@withContext Result.failure(UnauthorizedSosException())
+            val response = sosApiService.getActiveSos("Bearer $token")
+            val dto = response.body()?.data
+            when {
+                response.isSuccessful && dto != null -> Result.success(mapDtoToDomain(dto))
+                response.isSuccessful -> Result.failure(Exception(NO_ACTIVE_SOS_MESSAGE))
+                response.code() == 401 -> Result.failure(UnauthorizedSosException())
+                else -> Result.failure(Exception(parseErrorMessage(response.errorBody()?.string(), response.code())))
             }
-            fallbackRepository.getSosEvent(eventId, role)
         } catch (e: CancellationException) {
             throw e
-        } catch (_: Exception) {
-            fallbackRepository.getSosEvent(eventId, role)
+        } catch (_: IOException) {
+            Result.failure(Exception("Không thể kết nối máy chủ để tải trạng thái SOS. Vui lòng kiểm tra mạng."))
+        } catch (e: Exception) {
+            Result.failure(e)
         }
     }
 
@@ -221,7 +227,7 @@ class RemoteSosRepository(
                     return@withContext Result.failure(Exception(errorMsg))
                 }
             }
-            fallbackRepository.sendSupplementaryNote(eventId, note, role)
+            Result.failure(UnauthorizedSosException())
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

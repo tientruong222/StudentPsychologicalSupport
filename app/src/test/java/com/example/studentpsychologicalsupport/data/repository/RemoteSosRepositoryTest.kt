@@ -283,6 +283,31 @@ class RemoteSosRepositoryTest {
     }
 
     @Test
+    fun getSosEvent_withoutActiveSos_failsInsteadOfReturningFakeData() = runBlocking {
+        mockWebServer.enqueue(MockResponse().setResponseCode(200).setHeader("Content-Type", "application/json")
+            .setBody("""{"code":200,"data":null}"""))
+        mockWebServer.enqueue(MockResponse().setResponseCode(500).setHeader("Content-Type", "application/json")
+            .setBody("""{"code":9999,"message":"Lỗi hệ thống"}"""))
+        val repository = RemoteSosRepository(
+            sosApiService = sosApiService,
+            explicitSessionManager = sessionManager,
+            explicitPendingStorage = pendingStorage,
+            ioDispatcher = Dispatchers.Unconfined
+        )
+
+        val ended = repository.getSosEvent("CURRENT_SOS", UserRole.STUDENT)
+        assertTrue(ended.isFailure)
+        assertEquals(NO_ACTIVE_SOS_MESSAGE, ended.exceptionOrNull()?.message)
+
+        val serverError = repository.getSosEvent("CURRENT_SOS", UserRole.STUDENT)
+        assertTrue(serverError.isFailure)
+        assertEquals("Lỗi hệ thống", serverError.exceptionOrNull()?.message)
+
+        sessionManager.clearSession()
+        assertTrue(repository.getSosEvent("CURRENT_SOS", UserRole.STUDENT).exceptionOrNull() is UnauthorizedSosException)
+    }
+
+    @Test
     fun triggerSos_outOfHoursTrue_mapsToOffHoursStatus() = runBlocking {
         val jsonResponse = """
             {
