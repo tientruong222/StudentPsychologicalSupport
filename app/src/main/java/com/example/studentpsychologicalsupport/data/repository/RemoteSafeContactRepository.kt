@@ -362,7 +362,7 @@ class RemoteSafeContactRepository(
             isPrimary = dto.priority == 1,
             isVerified = dto.isVerified ?: (dto.status == "ACCEPTED"),
             allowSosAlert = dto.alertPermission ?: false,
-            grantedAt = dto.invitedAt
+            grantedAt = if (dto.alertPermission == true) formatDateTime(dto.invitedAt) else null
         )
     }
 

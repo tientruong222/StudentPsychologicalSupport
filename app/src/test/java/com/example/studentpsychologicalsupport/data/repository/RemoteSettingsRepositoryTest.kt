@@ -2,17 +2,19 @@ package com.example.studentpsychologicalsupport.data.repository
 
 
 
+import com.example.studentpsychologicalsupport.data.local.LocationPrivacyStore
 import com.example.studentpsychologicalsupport.data.local.SessionManager
-
+import com.example.studentpsychologicalsupport.data.remote.api.AuthApiService
+import com.example.studentpsychologicalsupport.data.remote.api.PublicConfigApiService
+import com.example.studentpsychologicalsupport.data.remote.api.PublicHotlineDto
 import com.example.studentpsychologicalsupport.data.remote.api.StudentProfileApiService
-
-import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
-
-import com.example.studentpsychologicalsupport.data.remote.dto.StudentProfileResponseDto
-
-import com.example.studentpsychologicalsupport.data.remote.dto.UpdateStudentProfileRequestDto
-
+import com.example.studentpsychologicalsupport.data.remote.dto.*
+import com.example.studentpsychologicalsupport.domain.model.AuthTokens
+import com.example.studentpsychologicalsupport.domain.model.LocationPrivacyMode
+import com.example.studentpsychologicalsupport.domain.model.LocationPrivacySettings
+import com.example.studentpsychologicalsupport.domain.model.ServiceStatusType
 import com.example.studentpsychologicalsupport.domain.model.UserRole
+import com.example.studentpsychologicalsupport.domain.model.UserSession
 
 import kotlinx.coroutines.Dispatchers
 
@@ -407,5 +409,126 @@ class RemoteSettingsRepositoryTest {
 
     }
 
+    @Test
+    fun changePassword_callsPutPasswordEndpoint_andMapsError() = runBlocking {
+        testSessionManager.saveSession(
+            UserSession(
+                userId = 1,
+                username = "21520001",
+                fullName = "Nguyễn Văn A",
+                studentCode = "21520001",
+                role = "STUDENT",
+                tokens = AuthTokens("acc-pw", "ref-pw")
+            )
+        )
+        var capturedAuth: String? = null
+        var capturedBody: ChangePasswordRequestDto? = null
+        var shouldFail = false
+        val fakeAuthApi = object : AuthApiService {
+            override suspend fun ping(): Response<ApiResponseDto<String>> = throw NotImplementedError()
+            override suspend fun register(request: RegisterRequestDto): Response<ApiResponseDto<RegisterResponseDto>> = throw NotImplementedError()
+            override suspend fun verifyRegistration(request: VerifyRegistrationRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
+            override suspend fun forgotPassword(request: ForgotPasswordRequestDto): Response<ApiResponseDto<ForgotPasswordResponseDto>> = throw NotImplementedError()
+            override suspend fun verifyPasswordResetOtp(request: VerifyPasswordResetOtpRequestDto): Response<ApiResponseDto<VerifyPasswordResetOtpResponseDto>> = throw NotImplementedError()
+            override suspend fun resetPassword(request: ResetPasswordRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
+            override suspend fun studentLogin(request: StudentLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
+            override suspend fun contactLogin(request: ContactLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
+            override suspend fun contactRegister(request: ContactRegisterRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
+            override suspend fun logout(request: LogoutRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
+            override suspend fun changePassword(authorization: String, request: ChangePasswordRequestDto): Response<ApiResponseDto<Void?>> {
+                capturedAuth = authorization
+                capturedBody = request
+                return if (shouldFail) {
+                    Response.error(
+                        400,
+                        "{\"code\":2008,\"message\":\"Mật khẩu hiện tại không chính xác\"}"
+                            .toResponseBody("application/json".toMediaTypeOrNull())
+                    )
+                } else {
+                    Response.success(ApiResponseDto(code = 200, message = "OK", data = null))
+                }
+            }
+        }
+        val repo = RemoteSettingsRepository(
+            profileApiService = FakeStudentProfileApiService(),
+            sessionManager = testSessionManager,
+            ioDispatcher = Dispatchers.Unconfined,
+            authApiService = fakeAuthApi
+        )
+
+        val ok = repo.changePassword("OldPass123", "NewPass123", "NewPass123", UserRole.STUDENT)
+        assertTrue(ok.isSuccess)
+        assertEquals("Bearer acc-pw", capturedAuth)
+        assertEquals("OldPass123", capturedBody?.currentPassword)
+        assertEquals("NewPass123", capturedBody?.newPassword)
+
+        shouldFail = true
+        val err = repo.changePassword("WrongPass", "NewPass123", "NewPass123", UserRole.STUDENT)
+        assertTrue(err.isFailure)
+        assertEquals("Mật khẩu hiện tại không chính xác", err.exceptionOrNull()?.message)
+    }
+
+    @Test
+    fun locationPrivacySettings_persistsInStoreAndControlsSosFlag() = runBlocking {
+        LocationPrivacyStore.resetForTesting()
+        try {
+            val repo = RemoteSettingsRepository(
+                profileApiService = FakeStudentProfileApiService(),
+                sessionManager = testSessionManager,
+                ioDispatcher = Dispatchers.Unconfined
+            )
+
+            assertTrue(LocationPrivacyStore.shouldAttachLocationOnSos())
+            val initial = repo.getLocationPrivacySettings(UserRole.STUDENT).getOrThrow()
+            assertTrue(initial.isGpsMasterEnabled)
+            assertEquals(LocationPrivacyMode.SOS_ONLY, initial.privacyMode)
+
+            val updated = LocationPrivacySettings(isGpsMasterEnabled = false, privacyMode = LocationPrivacyMode.NEVER)
+            assertTrue(repo.saveLocationPrivacySettings(updated, UserRole.STUDENT).isSuccess)
+            assertFalse(LocationPrivacyStore.shouldAttachLocationOnSos())
+
+            val reloaded = repo.getLocationPrivacySettings(UserRole.STUDENT).getOrThrow()
+            assertFalse(reloaded.isGpsMasterEnabled)
+            assertEquals(LocationPrivacyMode.NEVER, reloaded.privacyMode)
+        } finally {
+            LocationPrivacyStore.resetForTesting()
+        }
+    }
+
+    @Test
+    fun checkSystemStatus_hitsRealPingAndHotlineEndpoints() = runBlocking {
+        val fakeAuth = object : AuthApiService {
+            override suspend fun ping(): Response<ApiResponseDto<String>> =
+                Response.success(ApiResponseDto(200, "OK", "pong"))
+            override suspend fun register(request: RegisterRequestDto): Response<ApiResponseDto<RegisterResponseDto>> = throw NotImplementedError()
+            override suspend fun verifyRegistration(request: VerifyRegistrationRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
+            override suspend fun forgotPassword(request: ForgotPasswordRequestDto): Response<ApiResponseDto<ForgotPasswordResponseDto>> = throw NotImplementedError()
+            override suspend fun verifyPasswordResetOtp(request: VerifyPasswordResetOtpRequestDto): Response<ApiResponseDto<VerifyPasswordResetOtpResponseDto>> = throw NotImplementedError()
+            override suspend fun resetPassword(request: ResetPasswordRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
+            override suspend fun studentLogin(request: StudentLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
+            override suspend fun contactLogin(request: ContactLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
+            override suspend fun contactRegister(request: ContactRegisterRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
+            override suspend fun logout(request: LogoutRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
+            override suspend fun changePassword(authorization: String, request: ChangePasswordRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
+        }
+        val fakePublic = object : PublicConfigApiService {
+            override suspend fun getEmergencyHotline(): Response<ApiResponseDto<PublicHotlineDto>> =
+                Response.success(ApiResponseDto(200, "OK", PublicHotlineDto("Unit", "0900000115", "115")))
+        }
+        val repo = RemoteSettingsRepository(
+            profileApiService = FakeStudentProfileApiService(),
+            sessionManager = testSessionManager,
+            ioDispatcher = Dispatchers.Unconfined,
+            authApiService = fakeAuth,
+            publicConfigApiService = fakePublic
+        )
+
+        val report = repo.checkSystemStatus().getOrThrow()
+        assertTrue(report.isConnected)
+        assertEquals(100, report.progressPercent)
+        assertEquals(2, report.services.size)
+        assertEquals(ServiceStatusType.NORMAL, report.services[0].statusType)
+        assertEquals(ServiceStatusType.NORMAL, report.services[1].statusType)
+    }
 }
 

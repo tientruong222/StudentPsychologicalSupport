@@ -17,6 +17,7 @@ import com.example.studentpsychologicalsupport.domain.model.OtpDispatchResult
 import com.example.studentpsychologicalsupport.domain.model.RegistrationChallenge
 import com.example.studentpsychologicalsupport.domain.model.UserSession
 import com.example.studentpsychologicalsupport.domain.repository.AuthRepository
+import com.example.studentpsychologicalsupport.push.FcmTokenSyncManager
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.CancellationException
@@ -31,7 +32,8 @@ class RemoteAuthRepository(
     private val apiService: AuthApiService = NetworkModule.authApiService,
     sessionManager: SessionManager? = null,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val gson: Gson = Gson()
+    private val gson: Gson = Gson(),
+    private val fcmTokenProvider: suspend () -> String? = { FcmTokenSyncManager().fetchCurrentTokenOrNull() }
 ) : AuthRepository {
 
     private val explicitSessionManager: SessionManager? = sessionManager
@@ -234,10 +236,18 @@ class RemoteAuthRepository(
         try {
             val refreshToken = sessionManager?.getRefreshToken()
             if (!refreshToken.isNullOrBlank()) {
+                val fcmToken = try {
+                    fcmTokenProvider()?.takeIf { it.isNotBlank() }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Throwable) {
+                    null
+                }
                 val logoutRequest = com.example.studentpsychologicalsupport.data.remote.dto.LogoutRequestDto(
-                    refreshToken = refreshToken
+                    refreshToken = refreshToken,
+                    fcmToken = fcmToken
                 )
-                // Gửi request thu hồi refresh token trên backend
+                // Gửi request thu hồi refresh token và gỡ FCM token trên backend
                 apiService.logout(logoutRequest)
             }
         } catch (_: Exception) {

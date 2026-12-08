@@ -25,7 +25,11 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -75,9 +79,21 @@ fun StudentDetailScreen(
     onLogoutSuccess: () -> Unit,
     onTabSelected: (NavTab) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: StudentDetailViewModel = androidx.lifecycle.viewmodel.compose.viewModel()
+    viewModel: StudentDetailViewModel = androidx.lifecycle.viewmodel.compose.viewModel(),
+    onLocationSettingsClick: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val lifecycleOwner = LocalLifecycleOwner.current
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.loadStudentProfile()
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
 
     LaunchedEffect(uiState.isLoggedOut) {
         if (uiState.isLoggedOut) {
@@ -91,6 +107,7 @@ fun StudentDetailScreen(
         onSafeContactsClick = onSafeContactsClick,
         onAddContactClick = onAddContactClick,
         onDataPrivacyClick = onDataPrivacyClick,
+        onLocationSettingsClick = onLocationSettingsClick,
         onSubmittedRequestsClick = onSubmittedRequestsClick,
         onChangePasswordClick = onChangePasswordClick,
         onLogoutClick = { viewModel.onLogoutClicked() },
@@ -116,7 +133,8 @@ fun StudentDetailContent(
     onDismissLogoutDialog: () -> Unit,
     onTabSelected: (NavTab) -> Unit,
     onRetry: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onLocationSettingsClick: () -> Unit = {}
 ) {
     val chevronIcon = remember {
         ImageVector.Builder(
@@ -297,6 +315,16 @@ fun StudentDetailContent(
                                     subtitle = stringResource(R.string.student_detail_menu_data_privacy_sub),
                                     chevronIcon = chevronIcon,
                                     onClick = onDataPrivacyClick
+                                )
+
+                                HorizontalDivider(color = Color(0xFFEDF1F0), thickness = 1.dp)
+
+                                // Mục: Cài đặt chia sẻ vị trí
+                                SettingMenuItem(
+                                    title = "Cài đặt chia sẻ vị trí",
+                                    subtitle = "Tùy chọn gửi tọa độ GPS khi bấm SOS",
+                                    chevronIcon = chevronIcon,
+                                    onClick = onLocationSettingsClick
                                 )
                             }
                         }

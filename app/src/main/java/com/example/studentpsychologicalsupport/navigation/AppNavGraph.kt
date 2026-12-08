@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import com.example.studentpsychologicalsupport.data.local.SessionManager
+import com.example.studentpsychologicalsupport.data.repository.RemoteAuthRepository
 import com.example.studentpsychologicalsupport.push.AppFirebaseMessagingService
 import com.example.studentpsychologicalsupport.push.FcmTokenSyncManager
 import com.example.studentpsychologicalsupport.push.rememberNotificationPermissionState
@@ -171,6 +172,10 @@ fun NavGraphBuilder.authGraph(navController: NavHostController) {
                 },
                 onForgotPasswordClick = {
                     navController.navigate(Routes.Auth.FORGOT_PASSWORD)
+                },
+                onEmergencyCallClick = {
+                    val phone = EmergencyContacts.getEffectiveEmergencyNumber()
+                    PhoneDialerHelper.openDialer(navController.context, phone)
                 }
             )
         }
@@ -249,6 +254,8 @@ fun NavGraphBuilder.authGraph(navController: NavHostController) {
                     if (RegistrationDraft.isActive && pendingEmail != null) {
                         // Đang đăng ký: chấp thuận xong thì nhập mã OTP để kích hoạt tài khoản
                         navController.navigate(Routes.Auth.verifyRegistration(pendingEmail))
+                    } else if (SessionManager.getInstanceOrNull()?.isLoggedIn() == true) {
+                        navController.popBackStack()
                     } else {
                         navController.navigate(Routes.Student.ROOT) {
                             popUpTo(Routes.Auth.ROOT) { inclusive = true }
@@ -317,6 +324,7 @@ fun NavGraphBuilder.studentGraph(navController: NavHostController) {
                 onSupportRequestClick = { navController.navigate(Routes.Student.SUPPORT_REQUEST) },
                 onAppointmentClick = { navController.navigate(Routes.Student.APPOINTMENTS) },
                 onSosSuccess = { navController.navigate(Routes.Student.SOS_SENT) },
+                onSosOffHours = { navController.navigate(Routes.Student.SOS_OFF_HOURS) },
                 onSosFailed = { isUnauthorized ->
                     navController.navigate(Routes.Student.SOS_FAILED)
                 },
@@ -373,6 +381,7 @@ fun NavGraphBuilder.studentGraph(navController: NavHostController) {
                 onSafeContactsClick = { navController.navigate(Routes.Student.SAFE_CONTACTS) },
                 onAddContactClick = { navController.navigate(Routes.Student.ADD_CONTACT) },
                 onDataPrivacyClick = { navController.navigate(Routes.Auth.DATA_PRIVACY) },
+                onLocationSettingsClick = { navController.navigate(Routes.Student.LOCATION_SETTINGS) },
                 onSubmittedRequestsClick = { navController.navigate(Routes.Student.REQUEST_SENT) },
                 onChangePasswordClick = { navController.navigate(Routes.Student.CHANGE_PASSWORD) },
                 onLogoutSuccess = {
@@ -552,9 +561,19 @@ fun NavGraphBuilder.contactGraph(navController: NavHostController) {
         composable(Routes.Contact.ALERTS) {
             rememberNotificationPermissionState()
             val tokenSyncManager = remember { FcmTokenSyncManager() }
+            val authRepository = remember { RemoteAuthRepository() }
             val scope = rememberCoroutineScope()
             LaunchedEffect(Unit) {
                 tokenSyncManager.syncCurrentToken(SessionManager.getInstanceOrNull())
+            }
+            val performContactLogout: () -> Unit = {
+                scope.launch {
+                    tokenSyncManager.unregisterCurrentToken(SessionManager.getInstanceOrNull())
+                    authRepository.logout()
+                    navController.navigate(Routes.Auth.LOGIN) {
+                        popUpTo(Routes.Contact.ROOT) { inclusive = true }
+                    }
+                }
             }
             AlertsScreen(
                 onAlertClick = { alertId ->
@@ -563,20 +582,8 @@ fun NavGraphBuilder.contactGraph(navController: NavHostController) {
                 onAcceptInvitationClick = {
                     navController.navigate(Routes.Contact.ACCEPT_INVITATION)
                 },
-                onLogoutClick = {
-                    scope.launch {
-                        tokenSyncManager.unregisterCurrentToken(SessionManager.getInstanceOrNull())
-                        SessionManager.getInstanceOrNull()?.clearSession()
-                        navController.navigate(Routes.Auth.LOGIN) {
-                            popUpTo(Routes.Contact.ROOT) { inclusive = true }
-                        }
-                    }
-                },
-                onBackToLoginClick = {
-                    navController.navigate(Routes.Auth.LOGIN) {
-                        popUpTo(Routes.Contact.ROOT) { inclusive = true }
-                    }
-                }
+                onLogoutClick = performContactLogout,
+                onBackToLoginClick = performContactLogout
             )
         }
 

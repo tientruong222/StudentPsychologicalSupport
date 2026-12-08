@@ -118,6 +118,7 @@ class RemoteSosRepositoryTest {
         assertEquals(SosStatus.SENT, event?.status)
         assertEquals("Nguyễn Văn B", event?.primaryContactName)
         assertEquals("0987654321", event?.primaryContactPhone)
+        assertEquals("18:30 03/11/2026", event?.timestamp)
 
         // Storage phải được dọn sạch sau khi gửi thành công
         assertNull(pendingStorage.getPendingSos())
@@ -257,5 +258,45 @@ class RemoteSosRepositoryTest {
         assertEquals("777", event?.id)
         assertEquals("SOS-ACTIVE-1", event?.eventCode)
         assertEquals("Mẹ", event?.primaryContactName)
+    }
+
+    @Test
+    fun triggerSos_outOfHoursTrue_mapsToOffHoursStatus() = runBlocking {
+        val jsonResponse = """
+            {
+                "code": 201,
+                "message": "Đã ghi nhận SOS ngoài giờ",
+                "data": {
+                    "requestId": 888,
+                    "requestCode": "SOS-20261208-OOH1",
+                    "status": "PENDING",
+                    "source": "STUDENT_SOS",
+                    "outOfHours": true,
+                    "createdAt": "2026-12-08T22:15:00"
+                }
+            }
+        """.trimIndent()
+
+        mockWebServer.enqueue(
+            MockResponse()
+                .setResponseCode(201)
+                .setHeader("Content-Type", "application/json")
+                .setBody(jsonResponse)
+        )
+
+        val repository = RemoteSosRepository(
+            sosApiService = sosApiService,
+            explicitSessionManager = sessionManager,
+            explicitPendingStorage = pendingStorage,
+            ioDispatcher = Dispatchers.Unconfined
+        )
+
+        val result = repository.triggerSos(UserRole.STUDENT)
+
+        assertTrue(result.isSuccess)
+        val event = result.getOrNull()
+        assertEquals(SosStatus.OFF_HOURS, event?.status)
+        assertNotNull(event?.nextShiftTime)
+        assertEquals("22:15 08/12/2026", event?.timestamp)
     }
 }

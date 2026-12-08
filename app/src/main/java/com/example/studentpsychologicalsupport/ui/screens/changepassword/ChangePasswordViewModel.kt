@@ -2,7 +2,7 @@ package com.example.studentpsychologicalsupport.ui.screens.changepassword
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studentpsychologicalsupport.data.fake.FakeSettingsRepository
+import com.example.studentpsychologicalsupport.data.repository.RemoteSettingsRepository
 import com.example.studentpsychologicalsupport.domain.model.UserRole
 import com.example.studentpsychologicalsupport.domain.repository.SettingsRepository
 import kotlinx.coroutines.CoroutineDispatcher
@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
  * Vai trò bắt buộc: [UserRole.STUDENT].
  */
 class ChangePasswordViewModel(
-    private val repository: SettingsRepository = FakeSettingsRepository(),
+    private val repository: SettingsRepository = RemoteSettingsRepository(),
     private val userRole: UserRole = UserRole.STUDENT,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main
 ) : ViewModel() {
@@ -77,9 +77,9 @@ class ChangePasswordViewModel(
         }
 
         val state = _uiState.value
-        val current = state.currentPassword.trim()
-        val newPass = state.newPassword.trim()
-        val confirm = state.confirmPassword.trim()
+        val current = state.currentPassword
+        val newPass = state.newPassword
+        val confirm = state.confirmPassword
 
         var hasError = false
         var currentErr: String? = null
@@ -91,8 +91,14 @@ class ChangePasswordViewModel(
             hasError = true
         }
 
-        if (newPass.length < 8) {
-            newErr = "Mật khẩu mới cần tối thiểu 8 ký tự."
+        if (newPass.length < 8 || newPass.length > 72) {
+            newErr = "Mật khẩu mới phải từ 8 đến 72 ký tự."
+            hasError = true
+        } else if (!newPass.any { it.isUpperCase() } || !newPass.any { it.isLowerCase() } || !newPass.any { it.isDigit() }) {
+            newErr = "Mật khẩu mới phải có ít nhất 1 chữ hoa, 1 chữ thường và 1 chữ số."
+            hasError = true
+        } else if (newPass == current) {
+            newErr = "Mật khẩu mới phải khác mật khẩu hiện tại."
             hasError = true
         }
 

@@ -1,5 +1,6 @@
 package com.example.studentpsychologicalsupport.ui.screens.studentdetail
 
+import com.example.studentpsychologicalsupport.data.fake.FakeAuthRepository
 import com.example.studentpsychologicalsupport.data.fake.FakeStudentProfileRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -17,6 +18,7 @@ class StudentDetailViewModelTest {
         val fakeRepo = FakeStudentProfileRepository(shouldReturnError = false)
         val viewModel = StudentDetailViewModel(
             repository = fakeRepo,
+            authRepository = FakeAuthRepository(),
             dispatcher = Dispatchers.Unconfined
         )
 
@@ -39,6 +41,7 @@ class StudentDetailViewModelTest {
         val fakeRepo = FakeStudentProfileRepository(shouldReturnError = true)
         val viewModel = StudentDetailViewModel(
             repository = fakeRepo,
+            authRepository = FakeAuthRepository(),
             dispatcher = Dispatchers.Unconfined
         )
 
@@ -55,6 +58,7 @@ class StudentDetailViewModelTest {
         val fakeRepo = FakeStudentProfileRepository(shouldReturnError = false)
         val viewModel = StudentDetailViewModel(
             repository = fakeRepo,
+            authRepository = FakeAuthRepository(),
             dispatcher = Dispatchers.Unconfined
         )
 
@@ -79,6 +83,7 @@ class StudentDetailViewModelTest {
         val fakeRepo = FakeStudentProfileRepository(shouldReturnError = true)
         val viewModel = StudentDetailViewModel(
             repository = fakeRepo,
+            authRepository = FakeAuthRepository(),
             dispatcher = Dispatchers.Unconfined
         )
 

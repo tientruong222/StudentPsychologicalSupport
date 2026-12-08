@@ -248,7 +248,7 @@ fun LoginContent(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
-                    text = EmergencyContacts.CAMPUS_EMERGENCY_HOTLINE_DISPLAY,
+                    text = com.example.studentpsychologicalsupport.data.local.EmergencyHotlineStore.hotlineFlow.collectAsState().value,
                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.appColors.link,
                     modifier = Modifier.clickable(

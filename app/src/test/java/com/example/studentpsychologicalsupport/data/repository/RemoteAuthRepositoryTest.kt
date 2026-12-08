@@ -4,6 +4,7 @@ import com.example.studentpsychologicalsupport.data.local.PasswordRecoveryDraft
 import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.data.remote.api.AuthApiService
 import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
+import com.example.studentpsychologicalsupport.data.remote.dto.ChangePasswordRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ContactLoginRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ContactRegisterRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ForgotPasswordRequestDto
@@ -75,6 +76,7 @@ class RemoteAuthRepositoryTest {
 
     private fun repositoryThrowing(error: Exception) = RemoteAuthRepository(
         apiService = object : AuthApiService {
+            override suspend fun ping(): Response<ApiResponseDto<String>> = throw error
             override suspend fun register(request: RegisterRequestDto): Response<ApiResponseDto<RegisterResponseDto>> = throw error
             override suspend fun verifyRegistration(request: VerifyRegistrationRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw error
             override suspend fun forgotPassword(request: ForgotPasswordRequestDto): Response<ApiResponseDto<ForgotPasswordResponseDto>> = throw error
@@ -84,6 +86,7 @@ class RemoteAuthRepositoryTest {
             override suspend fun contactLogin(request: ContactLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw error
             override suspend fun contactRegister(request: ContactRegisterRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw error
             override suspend fun logout(request: LogoutRequestDto): Response<ApiResponseDto<Void?>> = throw error
+            override suspend fun changePassword(authorization: String, request: ChangePasswordRequestDto): Response<ApiResponseDto<Void?>> = throw error
         },
         ioDispatcher = Dispatchers.Unconfined
     )
@@ -221,6 +224,7 @@ class RemoteAuthRepositoryTest {
         val testSessionManager = SessionManager(mutableMapOf())
         val repository = RemoteAuthRepository(
             apiService = object : AuthApiService {
+                override suspend fun ping(): Response<ApiResponseDto<String>> = throw NotImplementedError()
                 override suspend fun register(request: RegisterRequestDto): Response<ApiResponseDto<RegisterResponseDto>> = throw NotImplementedError()
                 override suspend fun verifyRegistration(request: VerifyRegistrationRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
                 override suspend fun forgotPassword(request: ForgotPasswordRequestDto): Response<ApiResponseDto<ForgotPasswordResponseDto>> = throw NotImplementedError()
@@ -243,6 +247,7 @@ class RemoteAuthRepositoryTest {
                 override suspend fun contactLogin(request: ContactLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
                 override suspend fun contactRegister(request: ContactRegisterRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
                 override suspend fun logout(request: LogoutRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
+                override suspend fun changePassword(authorization: String, request: ChangePasswordRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
             },
             sessionManager = testSessionManager,
             ioDispatcher = Dispatchers.Unconfined
@@ -266,7 +271,8 @@ class RemoteAuthRepositoryTest {
             // Khởi tạo không truyền sessionManager (sessionManager = null) để kiểm tra lazy resolution
             val repository = RemoteAuthRepository(
                 apiService = object : AuthApiService {
-                    override suspend fun register(request: RegisterRequestDto): Response<ApiResponseDto<RegisterResponseDto>> = throw NotImplementedError()
+                    override suspend fun ping(): Response<ApiResponseDto<String>> = throw NotImplementedError()
+                override suspend fun register(request: RegisterRequestDto): Response<ApiResponseDto<RegisterResponseDto>> = throw NotImplementedError()
                 override suspend fun verifyRegistration(request: VerifyRegistrationRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
                 override suspend fun forgotPassword(request: ForgotPasswordRequestDto): Response<ApiResponseDto<ForgotPasswordResponseDto>> = throw NotImplementedError()
                 override suspend fun verifyPasswordResetOtp(request: VerifyPasswordResetOtpRequestDto): Response<ApiResponseDto<VerifyPasswordResetOtpResponseDto>> = throw NotImplementedError()
@@ -288,6 +294,7 @@ class RemoteAuthRepositoryTest {
                     override suspend fun contactLogin(request: ContactLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
                     override suspend fun contactRegister(request: ContactRegisterRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
                     override suspend fun logout(request: LogoutRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
+                    override suspend fun changePassword(authorization: String, request: ChangePasswordRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
                 },
                 ioDispatcher = Dispatchers.Unconfined
             )
@@ -463,5 +470,51 @@ class RemoteAuthRepositoryTest {
 
         assertEquals("Mật khẩu mới phải khác mật khẩu hiện tại", result.exceptionOrNull()?.message)
         assertEquals("reset-tok-xyz", PasswordRecoveryDraft.resetToken)
+    }
+
+    @Test
+    fun logout_sendsRefreshTokenAndFcmTokenAndClearsSession() = runBlocking {
+        val sessionManager = SessionManager(mutableMapOf())
+        sessionManager.saveSession(
+            UserSession(
+                userId = 1,
+                username = "21520001",
+                fullName = "Test",
+                studentCode = "21520001",
+                role = "STUDENT",
+                tokens = AuthTokens("acc-123", "ref-456")
+            )
+        )
+        server.createContext("/") { exchange ->
+            requestPath = exchange.requestURI.path
+            requestMethod = exchange.requestMethod
+            requestBody = exchange.requestBody.readBytes().decodeToString()
+            val bytes = """{"code":200,"message":"Đăng xuất thành công"}""".toByteArray()
+            exchange.responseHeaders.add("Content-Type", "application/json")
+            exchange.sendResponseHeaders(200, bytes.size.toLong())
+            exchange.responseBody.use { it.write(bytes) }
+        }
+        server.start()
+        val api = Retrofit.Builder()
+            .baseUrl("http://127.0.0.1:${server.address.port}/")
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(AuthApiService::class.java)
+        val repository = RemoteAuthRepository(
+            apiService = api,
+            sessionManager = sessionManager,
+            ioDispatcher = Dispatchers.Unconfined,
+            fcmTokenProvider = { "fcm-token-999" }
+        )
+
+        val result = repository.logout()
+
+        assertTrue(result.isSuccess)
+        assertEquals("POST", requestMethod)
+        assertEquals("/api/v1/auth/logout", requestPath)
+        val body = JsonParser.parseString(requestBody).asJsonObject
+        assertEquals("ref-456", body["refreshToken"].asString)
+        assertEquals("fcm-token-999", body["fcmToken"].asString)
+        assertFalse(sessionManager.isLoggedIn())
     }
 }

@@ -1,6 +1,7 @@
 package com.example.studentpsychologicalsupport.data.remote.api
 
 import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
+import com.example.studentpsychologicalsupport.data.remote.dto.ChangePasswordRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ContactLoginRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ContactRegisterRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ForgotPasswordRequestDto
@@ -16,12 +17,18 @@ import com.example.studentpsychologicalsupport.data.remote.dto.VerifyRegistratio
 import com.example.studentpsychologicalsupport.data.remote.dto.StudentLoginRequestDto
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.POST
+import retrofit2.http.PUT
 
 /**
  * Interface Retrofit định nghĩa các API Xác thực với Backend Spring Boot.
  */
 interface AuthApiService {
+
+    @GET("api/v1/auth/ping")
+    suspend fun ping(): Response<ApiResponseDto<String>>
 
     @POST("api/v1/auth/register")
     suspend fun register(
@@ -66,6 +73,12 @@ interface AuthApiService {
     @POST("api/v1/auth/logout")
     suspend fun logout(
         @Body request: LogoutRequestDto
+    ): Response<ApiResponseDto<Void?>>
+
+    @PUT("api/v1/auth/me/password")
+    suspend fun changePassword(
+        @Header("Authorization") authorization: String,
+        @Body request: ChangePasswordRequestDto
     ): Response<ApiResponseDto<Void?>>
 }
 

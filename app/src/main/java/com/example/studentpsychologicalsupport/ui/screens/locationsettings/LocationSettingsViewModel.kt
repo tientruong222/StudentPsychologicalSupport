@@ -2,7 +2,7 @@ package com.example.studentpsychologicalsupport.ui.screens.locationsettings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studentpsychologicalsupport.data.fake.FakeSettingsRepository
+import com.example.studentpsychologicalsupport.data.repository.RemoteSettingsRepository
 import com.example.studentpsychologicalsupport.domain.model.LocationPrivacyMode
 import com.example.studentpsychologicalsupport.domain.model.LocationPrivacySettings
 import com.example.studentpsychologicalsupport.domain.model.UserRole
@@ -20,7 +20,7 @@ import kotlinx.coroutines.launch
  * Vai trò bắt buộc: [UserRole.STUDENT].
  */
 class LocationSettingsViewModel(
-    private val repository: SettingsRepository = FakeSettingsRepository(),
+    private val repository: SettingsRepository = RemoteSettingsRepository(),
     private val userRole: UserRole = UserRole.STUDENT,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main
 ) : ViewModel() {

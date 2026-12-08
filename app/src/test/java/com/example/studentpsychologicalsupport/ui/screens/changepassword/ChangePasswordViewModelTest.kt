@@ -150,4 +150,42 @@ class ChangePasswordViewModelTest {
         assertFalse(state.isSuccess)
         assertNotNull(state.errorMessage)
     }
+
+    @Test
+    fun submitChangePassword_weakPassword_setsPolicyError() = runBlocking {
+        val repo = FakeSettingsRepository()
+        val viewModel = ChangePasswordViewModel(
+            repository = repo,
+            userRole = UserRole.STUDENT,
+            dispatcher = Dispatchers.Unconfined
+        )
+
+        viewModel.onCurrentPasswordChange("oldPassword123")
+        viewModel.onNewPasswordChange("lowercaseonly123")
+        viewModel.onConfirmPasswordChange("lowercaseonly123")
+        viewModel.submitChangePassword()
+
+        val state = viewModel.uiState.value
+        assertNotNull(state.newPasswordError)
+        assertFalse(state.isSuccess)
+    }
+
+    @Test
+    fun submitChangePassword_sameAsCurrent_setsErrorWithoutTrimming() = runBlocking {
+        val repo = FakeSettingsRepository()
+        val viewModel = ChangePasswordViewModel(
+            repository = repo,
+            userRole = UserRole.STUDENT,
+            dispatcher = Dispatchers.Unconfined
+        )
+
+        viewModel.onCurrentPasswordChange("OldStrong123")
+        viewModel.onNewPasswordChange("OldStrong123")
+        viewModel.onConfirmPasswordChange("OldStrong123")
+        viewModel.submitChangePassword()
+
+        val state = viewModel.uiState.value
+        assertNotNull(state.newPasswordError)
+        assertFalse(state.isSuccess)
+    }
 }

@@ -1,5 +1,8 @@
 package com.example.studentpsychologicalsupport.ui.components
 
+import androidx.compose.runtime.collectAsState
+import com.example.studentpsychologicalsupport.data.local.EmergencyHotlineStore
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -283,7 +286,7 @@ fun SosCard(
                 )
                 Spacer(modifier = Modifier.width(6.dp))
                 Text(
-                    text = EmergencyContacts.CAMPUS_EMERGENCY_HOTLINE_DISPLAY,
+                    text = EmergencyHotlineStore.hotlineFlow.collectAsState().value,
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.clickable(

@@ -2,8 +2,10 @@ package com.example.studentpsychologicalsupport.data.repository
 
 import android.content.Context
 import com.example.studentpsychologicalsupport.data.fake.FakeSosRepository
+import com.example.studentpsychologicalsupport.data.local.EmergencyHotlineStore
 import com.example.studentpsychologicalsupport.data.local.LocationCoordinates
 import com.example.studentpsychologicalsupport.data.local.LocationHelper
+import com.example.studentpsychologicalsupport.data.local.LocationPrivacyStore
 import com.example.studentpsychologicalsupport.data.local.PendingSos
 import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.data.local.SosPendingStorage
@@ -69,10 +71,14 @@ class RemoteSosRepository(
             val pending = if (existingPending != null && !pendingStorage!!.isExpired(existingPending)) {
                 existingPending
             } else {
-                // Lấy vị trí nhanh (tối đa 2s, nếu không có thì null)
-                val coords: LocationCoordinates? = try {
-                    locationHelper?.getCurrentLocation(2000L)
-                } catch (_: Exception) {
+                // Lấy vị trí nhanh (tối đa 2s, chỉ khi sinh viên đang cho phép chia sẻ vị trí SOS)
+                val coords: LocationCoordinates? = if (LocationPrivacyStore.shouldAttachLocationOnSos()) {
+                    try {
+                        locationHelper?.getCurrentLocation(2000L)
+                    } catch (_: Exception) {
+                        null
+                    }
+                } else {
                     null
                 }
                 val newPending = PendingSos(
@@ -291,16 +297,26 @@ class RemoteSosRepository(
             )
         )
 
+        val isOffHours = dto.outOfHours == true
         return SosEvent(
             id = (dto.requestId ?: 0).toString(),
             eventCode = dto.requestCode ?: "SOS-UNKNOWN",
-            timestamp = dto.createdAt ?: dto.triggeredAt ?: "",
-            status = SosStatus.SENT,
+            timestamp = formatDateTime(dto.createdAt ?: dto.triggeredAt),
+            status = if (isOffHours) SosStatus.OFF_HOURS else SosStatus.SENT,
             primaryContactName = dto.primaryContactName,
             primaryContactPhone = dto.primaryContactPhone,
+            nextShiftTime = if (isOffHours) EmergencyHotlineStore.serviceHoursFlow.value else null,
             timelineSteps = steps,
             isCancelled = false
         )
+    }
+
+    /** "2026-11-03T18:30:00" -> "18:30 03/11/2026"; fallback giữ nguyên nếu khác định dạng */
+    private fun formatDateTime(iso: String?): String {
+        if (iso.isNullOrBlank()) return ""
+        val match = Regex("""^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})""").find(iso) ?: return iso
+        val (y, mo, d, h, mi) = match.destructured
+        return "$h:$mi $d/$mo/$y"
     }
 
     private fun parseErrorMessage(errorBody: String?, statusCode: Int): String {

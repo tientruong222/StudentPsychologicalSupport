@@ -244,6 +244,7 @@ class RemoteSafeContactRepositoryTest {
         assertTrue(primary.isPrimary)
         assertTrue(primary.isVerified)
         assertTrue(primary.allowSosAlert)
+        assertEquals("10:00 20/11/2026", primary.grantedAt)
         assertTrue(primary.maskedPhone.contains("567"))
 
         val backup = list[1]
@@ -251,6 +252,7 @@ class RemoteSafeContactRepositoryTest {
         assertEquals("Tran Van Ba", backup.name)
         assertFalse(backup.isPrimary)
         assertFalse(backup.isVerified)
+        assertNull(backup.grantedAt)
         assertFalse(backup.allowSosAlert)
     }
 

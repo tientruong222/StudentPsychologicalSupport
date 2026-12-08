@@ -8,11 +8,13 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -52,6 +54,8 @@ import com.example.studentpsychologicalsupport.R
 import com.example.studentpsychologicalsupport.core.EmergencyContacts
 import com.example.studentpsychologicalsupport.core.PhoneDialerHelper
 import com.example.studentpsychologicalsupport.data.fake.FakeSosRepository
+import com.example.studentpsychologicalsupport.data.local.EmergencyHotlineStore
+import com.example.studentpsychologicalsupport.data.repository.RemoteSosRepository
 import com.example.studentpsychologicalsupport.domain.model.SosStatus
 import com.example.studentpsychologicalsupport.ui.components.AppTextArea
 import com.example.studentpsychologicalsupport.ui.components.SecondaryButton
@@ -65,14 +69,15 @@ import com.example.studentpsychologicalsupport.ui.theme.spacing
 
 @Composable
 fun SosOffHoursScreen(
-    viewModel: SosOffHoursViewModel = remember {
-        SosOffHoursViewModel(FakeSosRepository(targetStatus = SosStatus.OFF_HOURS))
+    context: android.content.Context = LocalContext.current,
+    viewModel: SosOffHoursViewModel = remember(context) {
+        SosOffHoursViewModel(RemoteSosRepository(context = context))
     },
     onNavigateBack: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val hotline by EmergencyHotlineStore.hotlineFlow.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val context = LocalContext.current
 
     LaunchedEffect(uiState.userMessage) {
         uiState.userMessage?.let {
@@ -91,6 +96,7 @@ fun SosOffHoursScreen(
     SosOffHoursContent(
         uiState = uiState,
         snackbarHostState = snackbarHostState,
+        hotlineDisplay = hotline,
         onNavigateBack = onNavigateBack,
         onNoteChanged = viewModel::onNoteChanged,
         onSubmitNote = viewModel::submitNote,
@@ -105,6 +111,7 @@ fun SosOffHoursScreen(
 fun SosOffHoursContent(
     uiState: SosOffHoursUiState,
     snackbarHostState: SnackbarHostState = remember { SnackbarHostState() },
+    hotlineDisplay: String = EmergencyContacts.NATIONAL_EMERGENCY_AMBULANCE_NUMBER,
     onNavigateBack: () -> Unit = {},
     onNoteChanged: (String) -> Unit = {},
     onSubmitNote: () -> Unit = {},
@@ -265,17 +272,19 @@ fun SosOffHoursContent(
                             onClick = onCallEmergencyHotline,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(spacing.buttonHeight),
+                                .heightIn(min = spacing.buttonHeight),
                             shape = MaterialTheme.shapes.medium,
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Terracotta,
                                 contentColor = Color.White
                             )
                         ) {
                             Text(
-                                text = stringResource(R.string.sos_off_hours_btn_call),
+                                text = "${stringResource(R.string.sos_off_hours_btn_call)} ($hotlineDisplay)",
                                 style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center
                             )
                         }
                     }

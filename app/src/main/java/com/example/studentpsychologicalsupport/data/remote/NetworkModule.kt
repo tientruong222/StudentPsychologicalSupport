@@ -129,4 +129,8 @@ object NetworkModule {
     val publicConfigApiService: com.example.studentpsychologicalsupport.data.remote.api.PublicConfigApiService by lazy {
         getRetrofit().create(com.example.studentpsychologicalsupport.data.remote.api.PublicConfigApiService::class.java)
     }
+
+    val studentConsentApiService: com.example.studentpsychologicalsupport.data.remote.api.StudentConsentApiService by lazy {
+        getRetrofit().create(com.example.studentpsychologicalsupport.data.remote.api.StudentConsentApiService::class.java)
+    }
 }
