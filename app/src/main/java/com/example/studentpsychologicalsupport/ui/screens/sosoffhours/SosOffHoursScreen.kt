@@ -8,11 +8,13 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -270,8 +272,9 @@ fun SosOffHoursContent(
                             onClick = onCallEmergencyHotline,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(spacing.buttonHeight),
+                                .heightIn(min = spacing.buttonHeight),
                             shape = MaterialTheme.shapes.medium,
+                            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = Terracotta,
                                 contentColor = Color.White
@@ -280,7 +283,8 @@ fun SosOffHoursContent(
                             Text(
                                 text = "${stringResource(R.string.sos_off_hours_btn_call)} ($hotlineDisplay)",
                                 style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = FontWeight.Bold
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center
                             )
                         }
                     }
