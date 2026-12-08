@@ -261,6 +261,28 @@ class RemoteSosRepositoryTest {
     }
 
     @Test
+    fun getSosEvent_needRecontactWithoutCounselor_doesNotShowAcknowledged() = runBlocking {
+        fun body(extra: String) = """{"code":200,"data":{"requestId":778,"requestCode":"SOS-NR","status":"NEED_RECONTACT"$extra}}"""
+        listOf(""","acknowledged":false""", ""","acknowledged":true""", "").forEach {
+            mockWebServer.enqueue(MockResponse().setResponseCode(200).setHeader("Content-Type", "application/json").setBody(body(it)))
+        }
+        val repository = RemoteSosRepository(
+            sosApiService = sosApiService,
+            explicitSessionManager = sessionManager,
+            explicitPendingStorage = pendingStorage,
+            ioDispatcher = Dispatchers.Unconfined
+        )
+        suspend fun intakeStep() = repository.getSosEvent("CURRENT_SOS", UserRole.STUDENT).getOrThrow().timelineSteps[1]
+
+        // Báo người liên hệ lỗi: NEED_RECONTACT nhưng chưa ai nhận -> bước tiếp nhận vẫn đang chờ
+        intakeStep().let { assertFalse(it.isCompleted); assertTrue(it.isCurrent) }
+        // Đã có chuyên viên phụ trách
+        intakeStep().let { assertTrue(it.isCompleted); assertFalse(it.isCurrent) }
+        // BE cũ không có trường acknowledged: NEED_RECONTACT không được coi là đã tiếp nhận
+        intakeStep().let { assertFalse(it.isCompleted) }
+    }
+
+    @Test
     fun triggerSos_outOfHoursTrue_mapsToOffHoursStatus() = runBlocking {
         val jsonResponse = """
             {

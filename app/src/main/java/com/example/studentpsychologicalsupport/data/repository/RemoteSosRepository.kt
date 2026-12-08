@@ -272,6 +272,7 @@ class RemoteSosRepository(
     }
 
     private fun mapDtoToDomain(dto: SosResponseDto): SosEvent {
+        val claimed = isClaimedByCounselor(dto)
         val steps = listOf(
             SosTimelineStep(
                 title = "Đã gửi tín hiệu SOS",
@@ -282,8 +283,8 @@ class RemoteSosRepository(
             SosTimelineStep(
                 title = "Tiếp nhận & điều phối",
                 subtitle = "Chuyên viên tâm lý đang tiếp nhận sự kiện",
-                isCompleted = dto.status != "PENDING",
-                isCurrent = dto.status == "PENDING"
+                isCompleted = claimed,
+                isCurrent = !claimed
             ),
             SosTimelineStep(
                 title = "Liên hệ hỗ trợ",
@@ -293,7 +294,7 @@ class RemoteSosRepository(
                     "Chuyên viên hoặc người liên hệ sẽ gọi trực tiếp"
                 },
                 isCompleted = dto.contactResponded == true,
-                isCurrent = dto.status != "PENDING" && dto.contactResponded != true
+                isCurrent = claimed && dto.contactResponded != true
             )
         )
 
@@ -310,6 +311,13 @@ class RemoteSosRepository(
             isCancelled = false
         )
     }
+
+    /**
+     * NEED_RECONTACT / OVERDUE có thể là chưa ai nhận (báo người liên hệ lỗi, quá hạn) nên không suy từ
+     * "khác PENDING". BE cũ chưa có trường acknowledged thì chỉ tin các trạng thái chắc chắn đã có người nhận.
+     */
+    internal fun isClaimedByCounselor(dto: SosResponseDto): Boolean =
+        dto.acknowledged ?: (dto.status in setOf("ACKNOWLEDGED", "IN_PROGRESS", "CLOSED"))
 
     /** "2026-11-03T18:30:00" -> "18:30 03/11/2026"; fallback giữ nguyên nếu khác định dạng */
     private fun formatDateTime(iso: String?): String {

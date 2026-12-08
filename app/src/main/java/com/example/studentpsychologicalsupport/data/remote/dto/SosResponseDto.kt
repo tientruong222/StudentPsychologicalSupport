@@ -40,5 +40,9 @@ data class SosResponseDto(
     val contactResponded: Boolean? = null,
 
     @SerializedName("outOfHours")
-    val outOfHours: Boolean? = null
+    val outOfHours: Boolean? = null,
+
+    /** Đã có chuyên viên phụ trách. Null khi BE cũ chưa trả trường này. */
+    @SerializedName("acknowledged")
+    val acknowledged: Boolean? = null
 )
