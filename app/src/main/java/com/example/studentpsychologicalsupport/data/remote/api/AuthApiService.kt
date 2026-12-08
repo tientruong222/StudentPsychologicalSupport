@@ -3,10 +3,15 @@ package com.example.studentpsychologicalsupport.data.remote.api
 import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ContactLoginRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ContactRegisterRequestDto
+import com.example.studentpsychologicalsupport.data.remote.dto.ForgotPasswordRequestDto
+import com.example.studentpsychologicalsupport.data.remote.dto.ForgotPasswordResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.LoginResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.LogoutRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.RegisterRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.RegisterResponseDto
+import com.example.studentpsychologicalsupport.data.remote.dto.ResetPasswordRequestDto
+import com.example.studentpsychologicalsupport.data.remote.dto.VerifyPasswordResetOtpRequestDto
+import com.example.studentpsychologicalsupport.data.remote.dto.VerifyPasswordResetOtpResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.VerifyRegistrationRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.StudentLoginRequestDto
 import retrofit2.Response
@@ -27,6 +32,21 @@ interface AuthApiService {
     suspend fun verifyRegistration(
         @Body request: VerifyRegistrationRequestDto
     ): Response<ApiResponseDto<LoginResponseDto>>
+
+    @POST("api/v1/auth/forgot-password")
+    suspend fun forgotPassword(
+        @Body request: ForgotPasswordRequestDto
+    ): Response<ApiResponseDto<ForgotPasswordResponseDto>>
+
+    @POST("api/v1/auth/forgot-password/verify")
+    suspend fun verifyPasswordResetOtp(
+        @Body request: VerifyPasswordResetOtpRequestDto
+    ): Response<ApiResponseDto<VerifyPasswordResetOtpResponseDto>>
+
+    @POST("api/v1/auth/reset-password")
+    suspend fun resetPassword(
+        @Body request: ResetPasswordRequestDto
+    ): Response<ApiResponseDto<Void?>>
 
     @POST("api/v1/auth/student/login")
     suspend fun studentLogin(

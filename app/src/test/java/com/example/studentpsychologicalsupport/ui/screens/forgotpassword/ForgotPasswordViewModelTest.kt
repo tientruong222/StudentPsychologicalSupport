@@ -1,8 +1,10 @@
 package com.example.studentpsychologicalsupport.ui.screens.forgotpassword
 
 import com.example.studentpsychologicalsupport.data.fake.FakeAuthRepository
+import com.example.studentpsychologicalsupport.data.local.PasswordRecoveryDraft
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -11,6 +13,11 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ForgotPasswordViewModelTest {
+
+    @After
+    fun tearDown() {
+        PasswordRecoveryDraft.clear()
+    }
 
     @Test
     fun initialState_isEmpty() {
@@ -66,8 +73,8 @@ class ForgotPasswordViewModelTest {
             dispatcher = Dispatchers.Unconfined
         )
 
-        viewModel.onStudentIdChange("21120485")
-        viewModel.onUniversityEmailChange("an.nguyen@hcmut.edu.vn")
+        viewModel.onStudentIdChange("21120485@hcmut.edu.vn")
+        viewModel.onUniversityEmailChange(" AN.Nguyen@HCMUT.EDU.VN ")
 
         var successEmail: String? = null
         viewModel.sendRecoveryOtp { email ->
@@ -80,6 +87,8 @@ class ForgotPasswordViewModelTest {
         assertNotNull(state.successMessage)
         assertNull(state.errorMessage)
         assertEquals("an.nguyen@hcmut.edu.vn", successEmail)
+        assertEquals("21120485", PasswordRecoveryDraft.studentCode)
+        assertEquals("an.nguyen@hcmut.edu.vn", PasswordRecoveryDraft.email)
     }
 
     @Test

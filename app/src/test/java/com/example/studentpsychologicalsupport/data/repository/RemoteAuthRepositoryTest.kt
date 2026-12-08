@@ -1,16 +1,24 @@
 package com.example.studentpsychologicalsupport.data.repository
 
+import com.example.studentpsychologicalsupport.data.local.PasswordRecoveryDraft
 import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.data.remote.api.AuthApiService
 import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ContactLoginRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ContactRegisterRequestDto
+import com.example.studentpsychologicalsupport.data.remote.dto.ForgotPasswordRequestDto
+import com.example.studentpsychologicalsupport.data.remote.dto.ForgotPasswordResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.LoginResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.LogoutRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.RegisterRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.RegisterResponseDto
+import com.example.studentpsychologicalsupport.data.remote.dto.ResetPasswordRequestDto
+import com.example.studentpsychologicalsupport.data.remote.dto.VerifyPasswordResetOtpRequestDto
+import com.example.studentpsychologicalsupport.data.remote.dto.VerifyPasswordResetOtpResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.VerifyRegistrationRequestDto
+import com.example.studentpsychologicalsupport.domain.model.AuthTokens
 import com.example.studentpsychologicalsupport.domain.model.ConsentScopes
+import com.example.studentpsychologicalsupport.domain.model.UserSession
 import com.example.studentpsychologicalsupport.data.remote.dto.StudentLoginRequestDto
 import com.google.gson.JsonParser
 import com.sun.net.httpserver.HttpServer
@@ -41,6 +49,7 @@ class RemoteAuthRepositoryTest {
 
     @After
     fun tearDown() {
+        PasswordRecoveryDraft.clear()
         server.stop(0)
     }
 
@@ -68,6 +77,9 @@ class RemoteAuthRepositoryTest {
         apiService = object : AuthApiService {
             override suspend fun register(request: RegisterRequestDto): Response<ApiResponseDto<RegisterResponseDto>> = throw error
             override suspend fun verifyRegistration(request: VerifyRegistrationRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw error
+            override suspend fun forgotPassword(request: ForgotPasswordRequestDto): Response<ApiResponseDto<ForgotPasswordResponseDto>> = throw error
+            override suspend fun verifyPasswordResetOtp(request: VerifyPasswordResetOtpRequestDto): Response<ApiResponseDto<VerifyPasswordResetOtpResponseDto>> = throw error
+            override suspend fun resetPassword(request: ResetPasswordRequestDto): Response<ApiResponseDto<Void?>> = throw error
             override suspend fun studentLogin(request: StudentLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw error
             override suspend fun contactLogin(request: ContactLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw error
             override suspend fun contactRegister(request: ContactRegisterRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw error
@@ -211,6 +223,9 @@ class RemoteAuthRepositoryTest {
             apiService = object : AuthApiService {
                 override suspend fun register(request: RegisterRequestDto): Response<ApiResponseDto<RegisterResponseDto>> = throw NotImplementedError()
                 override suspend fun verifyRegistration(request: VerifyRegistrationRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
+                override suspend fun forgotPassword(request: ForgotPasswordRequestDto): Response<ApiResponseDto<ForgotPasswordResponseDto>> = throw NotImplementedError()
+                override suspend fun verifyPasswordResetOtp(request: VerifyPasswordResetOtpRequestDto): Response<ApiResponseDto<VerifyPasswordResetOtpResponseDto>> = throw NotImplementedError()
+                override suspend fun resetPassword(request: ResetPasswordRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
                 override suspend fun studentLogin(request: StudentLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> {
                     val loginData = LoginResponseDto(
                         accessToken = "mock_jwt_access_token_12345",
@@ -253,6 +268,9 @@ class RemoteAuthRepositoryTest {
                 apiService = object : AuthApiService {
                     override suspend fun register(request: RegisterRequestDto): Response<ApiResponseDto<RegisterResponseDto>> = throw NotImplementedError()
                 override suspend fun verifyRegistration(request: VerifyRegistrationRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
+                override suspend fun forgotPassword(request: ForgotPasswordRequestDto): Response<ApiResponseDto<ForgotPasswordResponseDto>> = throw NotImplementedError()
+                override suspend fun verifyPasswordResetOtp(request: VerifyPasswordResetOtpRequestDto): Response<ApiResponseDto<VerifyPasswordResetOtpResponseDto>> = throw NotImplementedError()
+                override suspend fun resetPassword(request: ResetPasswordRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
                     override suspend fun studentLogin(request: StudentLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> {
                         val loginData = LoginResponseDto(
                             accessToken = "lazy_resolved_access_token_999",
@@ -323,5 +341,127 @@ class RemoteAuthRepositoryTest {
             "Mã lời mời không đúng hoặc đã hết hạn",
             repository.contactRegister("0912345678", "000000", "MatKhau123", "MatKhau123").exceptionOrNull()?.message
         )
+    }
+
+    @Test
+    fun sendPasswordRecoveryOtp_sendsStudentCodeAndEmailAndReturnsTtl() = runBlocking {
+        val repository = repositoryRespondingWith(
+            200,
+            """{"code":200,"message":"Đã gửi mã OTP khôi phục mật khẩu tới email trường","data":{"email":"21520001@gm.uit.edu.vn","ttlSeconds":300}}"""
+        )
+
+        val dispatch = repository.sendPasswordRecoveryOtp(" 21520001@gm.uit.edu.vn ", " 21520001@GM.UIT.EDU.VN ").getOrThrow()
+
+        assertEquals("POST", requestMethod)
+        assertEquals("/api/v1/auth/forgot-password", requestPath)
+        val body = JsonParser.parseString(requestBody).asJsonObject
+        assertEquals("21520001", body["studentCode"].asString)
+        assertEquals("21520001@gm.uit.edu.vn", body["email"].asString)
+        assertEquals(300, dispatch.ttlSeconds)
+        assertEquals("21520001@gm.uit.edu.vn", dispatch.email)
+    }
+
+    @Test
+    fun sendPasswordRecoveryOtp_resendTooSoon_returnsServerMessage() = runBlocking {
+        val repository = repositoryRespondingWith(
+            429,
+            """{"code":2016,"message":"Vui lòng đợi 50 giây trước khi yêu cầu mã xác minh mới"}"""
+        )
+
+        assertEquals(
+            "Vui lòng đợi 50 giây trước khi yêu cầu mã xác minh mới",
+            repository.sendPasswordRecoveryOtp("21520001", "21520001@gm.uit.edu.vn").exceptionOrNull()?.message
+        )
+    }
+
+    @Test
+    fun verifyOtp_storesResetTokenInDraft() = runBlocking {
+        val repository = repositoryRespondingWith(
+            200,
+            """{"code":200,"message":"Xác thực mã OTP thành công","data":{"email":"21520001@gm.uit.edu.vn","resetToken":"reset-tok-xyz"}}"""
+        )
+
+        val verified = repository.verifyOtp(" 21520001@gm.uit.edu.vn ", "123456").getOrThrow()
+
+        assertTrue(verified)
+        assertEquals("POST", requestMethod)
+        assertEquals("/api/v1/auth/forgot-password/verify", requestPath)
+        val body = JsonParser.parseString(requestBody).asJsonObject
+        assertEquals("21520001@gm.uit.edu.vn", body["email"].asString)
+        assertEquals("123456", body["otp"].asString)
+        assertEquals("reset-tok-xyz", PasswordRecoveryDraft.resetToken)
+    }
+
+    @Test
+    fun verifyOtp_wrongCode_returnsServerMessageAndLeavesTokenEmpty() = runBlocking {
+        val repository = repositoryRespondingWith(
+            400,
+            """{"code":3004,"message":"Mã OTP không chính xác hoặc đã hết hạn"}"""
+        )
+
+        val result = repository.verifyOtp("21520001@gm.uit.edu.vn", "000000")
+
+        assertEquals("Mã OTP không chính xác hoặc đã hết hạn", result.exceptionOrNull()?.message)
+        assertEquals(null, PasswordRecoveryDraft.resetToken)
+    }
+
+    @Test
+    fun resetPassword_sendsResetTokenAndClearsDraftAndSessionWhenLogoutAllDevicesTrue() = runBlocking {
+        val sessionManager = SessionManager(mutableMapOf())
+        sessionManager.saveSession(
+            UserSession(
+                userId = 1,
+                username = "21520001",
+                fullName = "Test",
+                studentCode = "21520001",
+                role = "STUDENT",
+                tokens = AuthTokens("acc", "ref")
+            )
+        )
+        SessionManager.setInstanceForTesting(sessionManager)
+        PasswordRecoveryDraft.markOtpVerified("21520001@gm.uit.edu.vn", "reset-tok-xyz")
+        try {
+            val repository = repositoryRespondingWith(
+                200,
+                """{"code":200,"message":"Đặt lại mật khẩu thành công, vui lòng đăng nhập lại"}"""
+            )
+
+            repository.resetPassword("21520001@gm.uit.edu.vn", "NewStrong1", logoutAllDevices = true).getOrThrow()
+
+            assertEquals("POST", requestMethod)
+            assertEquals("/api/v1/auth/reset-password", requestPath)
+            val body = JsonParser.parseString(requestBody).asJsonObject
+            assertEquals("21520001@gm.uit.edu.vn", body["email"].asString)
+            assertEquals("reset-tok-xyz", body["resetToken"].asString)
+            assertEquals("NewStrong1", body["newPassword"].asString)
+            assertEquals("NewStrong1", body["confirmNewPassword"].asString)
+            assertTrue(body["logoutAllDevices"].asBoolean)
+            assertEquals(null, PasswordRecoveryDraft.resetToken)
+            assertFalse(sessionManager.isLoggedIn())
+        } finally {
+            SessionManager.setInstanceForTesting(null)
+        }
+    }
+
+    @Test
+    fun resetPassword_withoutResetToken_failsBeforeCallingServer() = runBlocking {
+        val result = repositoryThrowing(IllegalStateException("should not call api"))
+            .resetPassword("21520001@gm.uit.edu.vn", "NewStrong1", logoutAllDevices = true)
+
+        assertTrue(result.isFailure)
+    }
+
+    @Test
+    fun resetPassword_sameAsOld_returnsServerMessage() = runBlocking {
+        PasswordRecoveryDraft.markOtpVerified("21520001@gm.uit.edu.vn", "reset-tok-xyz")
+        val repository = repositoryRespondingWith(
+            400,
+            """{"code":2009,"message":"Mật khẩu mới phải khác mật khẩu hiện tại"}"""
+        )
+
+        val result = repository.resetPassword("21520001@gm.uit.edu.vn", "OldStrong1", logoutAllDevices = true)
+
+        assertEquals("Mật khẩu mới phải khác mật khẩu hiện tại", result.exceptionOrNull()?.message)
+        assertEquals("reset-tok-xyz", PasswordRecoveryDraft.resetToken)
     }
 }

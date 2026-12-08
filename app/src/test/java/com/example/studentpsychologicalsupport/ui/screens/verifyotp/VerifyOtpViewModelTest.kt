@@ -1,9 +1,10 @@
 package com.example.studentpsychologicalsupport.ui.screens.verifyotp
 
+import com.example.studentpsychologicalsupport.data.fake.FakeAuthRepository
+import com.example.studentpsychologicalsupport.data.local.PasswordRecoveryDraft
 import com.example.studentpsychologicalsupport.data.local.RegistrationDraft
 import com.example.studentpsychologicalsupport.domain.model.ConsentScopes
-
-import com.example.studentpsychologicalsupport.data.fake.FakeAuthRepository
+import com.example.studentpsychologicalsupport.domain.model.OtpDispatchResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -151,6 +152,7 @@ class VerifyOtpViewModelTest {
     @org.junit.After
     fun clearDraft() {
         RegistrationDraft.clear()
+        PasswordRecoveryDraft.clear()
     }
 
     @Test
@@ -196,5 +198,38 @@ class VerifyOtpViewModelTest {
 
         assertEquals(1, repository.registerCalls)
         assertEquals("Đã gửi lại mã xác minh mới đến email trường.", viewModel.uiState.value.infoMessage)
+    }
+
+    @Test
+    fun passwordRecovery_resendUsesDraftStudentCodeAndSurfacesCooldownError() {
+        PasswordRecoveryDraft.start("21520099", "21520099@gm.uit.edu.vn")
+        var capturedStudentCode: String? = null
+        var shouldFail = false
+        val recordingRepo = object : com.example.studentpsychologicalsupport.domain.repository.AuthRepository by FakeAuthRepository() {
+            override suspend fun sendPasswordRecoveryOtp(studentId: String, email: String): Result<OtpDispatchResult> {
+                capturedStudentCode = studentId
+                return if (shouldFail) {
+                    Result.failure(Exception("Vui lòng đợi 45 giây trước khi yêu cầu mã xác minh mới"))
+                } else {
+                    Result.success(OtpDispatchResult(true, email, "Đã gửi lại mã OTP mới", ttlSeconds = 420))
+                }
+            }
+        }
+        val viewModel = VerifyOtpViewModel(
+            email = "21520099@gm.uit.edu.vn",
+            repository = recordingRepo,
+            dispatcher = Dispatchers.Unconfined,
+            purpose = OtpPurpose.PASSWORD_RECOVERY
+        )
+
+        viewModel.resendOtp()
+        assertEquals("21520099", capturedStudentCode)
+        assertEquals(420, viewModel.uiState.value.remainingSeconds)
+        assertEquals("Đã gửi lại mã OTP mới", viewModel.uiState.value.infoMessage)
+
+        shouldFail = true
+        viewModel.resendOtp()
+        assertEquals("Vui lòng đợi 45 giây trước khi yêu cầu mã xác minh mới", viewModel.uiState.value.errorMessage)
+        assertNull(viewModel.uiState.value.infoMessage)
     }
 }

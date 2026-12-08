@@ -81,18 +81,23 @@ fun ResetPasswordScreen(
     onBackToLoginClick: () -> Unit,
     onResetPasswordSuccess: () -> Unit,
     modifier: Modifier = Modifier,
+    context: android.content.Context = LocalContext.current,
     viewModel: ResetPasswordViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
         factory = object : androidx.lifecycle.ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : androidx.lifecycle.ViewModel> create(modelClass: Class<T>): T {
-                return ResetPasswordViewModel(email = email) as T
+                return ResetPasswordViewModel(
+                    email = email,
+                    repository = com.example.studentpsychologicalsupport.data.repository.RemoteAuthRepository(
+                        sessionManager = com.example.studentpsychologicalsupport.data.local.SessionManager.getInstance(context)
+                    )
+                ) as T
             }
         }
     )
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
-    val context = LocalContext.current
 
     LaunchedEffect(uiState.errorMessage) {
         uiState.errorMessage?.let {

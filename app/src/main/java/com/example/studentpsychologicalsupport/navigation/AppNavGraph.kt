@@ -41,6 +41,7 @@ import com.example.studentpsychologicalsupport.ui.screens.addcontact.AddContactS
 import com.example.studentpsychologicalsupport.ui.screens.alerts.AlertsScreen
 import com.example.studentpsychologicalsupport.ui.screens.appointments.AppointmentsScreen
 import com.example.studentpsychologicalsupport.ui.screens.booking.BookingScreen
+import com.example.studentpsychologicalsupport.data.local.PasswordRecoveryDraft
 import com.example.studentpsychologicalsupport.data.local.RegistrationDraft
 import com.example.studentpsychologicalsupport.ui.screens.dataprivacy.DataPrivacyScreen
 import com.example.studentpsychologicalsupport.ui.screens.emergencyalert.EmergencyAlertScreen
@@ -176,7 +177,10 @@ fun NavGraphBuilder.authGraph(navController: NavHostController) {
 
         composable(Routes.Auth.FORGOT_PASSWORD) {
             ForgotPasswordScreen(
-                onBackToLoginClick = { navController.popBackStack() },
+                onBackToLoginClick = {
+                    PasswordRecoveryDraft.clear()
+                    navController.popBackStack()
+                },
                 onNavigateToVerifyOtp = { email ->
                     navController.navigate(Routes.Auth.verifyOtp(email))
                 }
@@ -191,6 +195,7 @@ fun NavGraphBuilder.authGraph(navController: NavHostController) {
             VerifyOtpScreen(
                 email = emailArg,
                 onBackToLoginClick = {
+                    PasswordRecoveryDraft.clear()
                     navController.navigate(Routes.Auth.LOGIN) {
                         popUpTo(Routes.Auth.LOGIN) { inclusive = true }
                     }
@@ -209,11 +214,13 @@ fun NavGraphBuilder.authGraph(navController: NavHostController) {
             ResetPasswordScreen(
                 email = emailArg,
                 onBackToLoginClick = {
+                    PasswordRecoveryDraft.clear()
                     navController.navigate(Routes.Auth.LOGIN) {
                         popUpTo(Routes.Auth.LOGIN) { inclusive = true }
                     }
                 },
                 onResetPasswordSuccess = {
+                    PasswordRecoveryDraft.clear()
                     navController.navigate(Routes.Auth.LOGIN) {
                         popUpTo(Routes.Auth.LOGIN) { inclusive = true }
                     }

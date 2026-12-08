@@ -2,8 +2,9 @@ package com.example.studentpsychologicalsupport.ui.screens.verifyotp
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.studentpsychologicalsupport.data.fake.FakeAuthRepository
+import com.example.studentpsychologicalsupport.data.local.PasswordRecoveryDraft
 import com.example.studentpsychologicalsupport.data.local.RegistrationDraft
+import com.example.studentpsychologicalsupport.data.repository.RemoteAuthRepository
 import com.example.studentpsychologicalsupport.domain.repository.AuthRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -20,7 +21,7 @@ import kotlinx.coroutines.launch
  */
 class VerifyOtpViewModel(
     private val email: String = "sv.2110482@hcmut.edu.vn",
-    private val repository: AuthRepository = FakeAuthRepository(),
+    private val repository: AuthRepository = RemoteAuthRepository(),
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
     private val purpose: OtpPurpose = OtpPurpose.PASSWORD_RECOVERY
 ) : ViewModel() {
@@ -103,24 +104,9 @@ class VerifyOtpViewModel(
     }
 
     fun resendOtp() {
-        if (purpose == OtpPurpose.REGISTRATION) {
-            resendRegistrationOtp()
-            return
-        }
-        _uiState.update {
-            it.copy(
-                remainingSeconds = 300,
-                otpDigits = List(6) { "" },
-                errorMessage = null,
-                infoMessage = "Đã gửi lại mã OTP mới đến email trường."
-            )
-        }
-        startCountdownTimer()
-        viewModelScope.launch(dispatcher) {
-            repository.sendPasswordRecoveryOtp(
-                studentId = "mock_student_id",
-                email = _uiState.value.email
-            )
+        when (purpose) {
+            OtpPurpose.REGISTRATION -> resendRegistrationOtp()
+            OtpPurpose.PASSWORD_RECOVERY -> resendPasswordRecoveryOtp()
         }
     }
 
@@ -132,22 +118,52 @@ class VerifyOtpViewModel(
                 studentCode = RegistrationDraft.studentCode.orEmpty(),
                 email = _uiState.value.email
             )
-            result.fold(
-                onSuccess = {
-                    _uiState.update {
-                        it.copy(
-                            remainingSeconds = purpose.validSeconds,
-                            otpDigits = List(6) { "" },
-                            infoMessage = "Đã gửi lại mã xác minh mới đến email trường."
-                        )
-                    }
-                    startCountdownTimer()
-                },
-                onFailure = { error ->
-                    _uiState.update { it.copy(errorMessage = error.message ?: "Không gửi lại được mã. Vui lòng thử lại.") }
+            handleResendResult(
+                result = result.map { purpose.validSeconds to "Đã gửi lại mã xác minh mới đến email trường." }
+            )
+        }
+    }
+
+    /** Gửi lại OTP khôi phục mật khẩu từ MSSV đã nhập ở bước trước; tôn trọng cooldown 60s của Backend */
+    private fun resendPasswordRecoveryOtp() {
+        _uiState.update { it.copy(errorMessage = null, infoMessage = null) }
+        val currentEmail = _uiState.value.email
+        val studentCode = PasswordRecoveryDraft.studentCode
+            ?.takeIf { it.isNotBlank() }
+            ?: currentEmail.substringBefore("@")
+        viewModelScope.launch(dispatcher) {
+            val result = repository.sendPasswordRecoveryOtp(
+                studentId = studentCode,
+                email = currentEmail
+            )
+            handleResendResult(
+                result = result.map { dispatch ->
+                    val ttl = dispatch.ttlSeconds ?: purpose.validSeconds
+                    val msg = dispatch.message.ifBlank { "Đã gửi lại mã OTP mới đến email trường." }
+                    ttl to msg
                 }
             )
         }
+    }
+
+    private fun handleResendResult(result: Result<Pair<Int, String>>) {
+        result.fold(
+            onSuccess = { (ttlSeconds, infoMsg) ->
+                _uiState.update {
+                    it.copy(
+                        remainingSeconds = ttlSeconds,
+                        otpDigits = List(6) { "" },
+                        infoMessage = infoMsg
+                    )
+                }
+                startCountdownTimer()
+            },
+            onFailure = { error ->
+                _uiState.update {
+                    it.copy(errorMessage = error.message ?: "Không gửi lại được mã. Vui lòng thử lại.")
+                }
+            }
+        )
     }
 
     fun clearMessages() {
