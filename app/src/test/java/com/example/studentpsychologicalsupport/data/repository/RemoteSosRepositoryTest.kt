@@ -118,6 +118,7 @@ class RemoteSosRepositoryTest {
         assertEquals(SosStatus.SENT, event?.status)
         assertEquals("Nguyễn Văn B", event?.primaryContactName)
         assertEquals("0987654321", event?.primaryContactPhone)
+        assertEquals("18:30 03/11/2026", event?.timestamp)
 
         // Storage phải được dọn sạch sau khi gửi thành công
         assertNull(pendingStorage.getPendingSos())
@@ -296,5 +297,6 @@ class RemoteSosRepositoryTest {
         val event = result.getOrNull()
         assertEquals(SosStatus.OFF_HOURS, event?.status)
         assertNotNull(event?.nextShiftTime)
+        assertEquals("22:15 08/12/2026", event?.timestamp)
     }
 }

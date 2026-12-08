@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -282,6 +283,7 @@ fun EmergencyAlertContent(
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
+                        .navigationBarsPadding()
                         .verticalScroll(rememberScrollState())
                 ) {
                     // Header Section (Nền đỏ đất / terracotta SOS)
@@ -289,7 +291,7 @@ fun EmergencyAlertContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .background(Color(0xFFA73310))
-                            .padding(horizontal = 20.dp, vertical = 24.dp)
+                            .padding(horizontal = 20.dp, vertical = 16.dp)
                     ) {
                         Column {
                             Row(
@@ -609,7 +611,7 @@ fun EmergencyAlertContent(
                             modifier = Modifier.fillMaxWidth()
                         )
 
-                        Spacer(modifier = Modifier.height(MaterialTheme.spacing.large))
+                        Spacer(modifier = Modifier.height(32.dp))
                     }
                 }
             }
@@ -622,7 +624,7 @@ private fun DetailRow(label: String, value: String) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 12.dp),
+            .padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -702,7 +704,7 @@ private fun StudentLocationCard(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(112.dp)
+                    .height(96.dp)
                     .clip(RoundedCornerShape(12.dp))
                     .background(Color(0xFFE6F0EE))
                     .border(1.dp, Color(0xFFDCE2E0), RoundedCornerShape(12.dp)),

@@ -301,7 +301,7 @@ class RemoteSosRepository(
         return SosEvent(
             id = (dto.requestId ?: 0).toString(),
             eventCode = dto.requestCode ?: "SOS-UNKNOWN",
-            timestamp = dto.createdAt ?: dto.triggeredAt ?: "",
+            timestamp = formatDateTime(dto.createdAt ?: dto.triggeredAt),
             status = if (isOffHours) SosStatus.OFF_HOURS else SosStatus.SENT,
             primaryContactName = dto.primaryContactName,
             primaryContactPhone = dto.primaryContactPhone,
@@ -309,6 +309,14 @@ class RemoteSosRepository(
             timelineSteps = steps,
             isCancelled = false
         )
+    }
+
+    /** "2026-11-03T18:30:00" -> "18:30 03/11/2026"; fallback giữ nguyên nếu khác định dạng */
+    private fun formatDateTime(iso: String?): String {
+        if (iso.isNullOrBlank()) return ""
+        val match = Regex("""^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})""").find(iso) ?: return iso
+        val (y, mo, d, h, mi) = match.destructured
+        return "$h:$mi $d/$mo/$y"
     }
 
     private fun parseErrorMessage(errorBody: String?, statusCode: Int): String {
