@@ -69,7 +69,8 @@ fun SosCard(
     isSending: Boolean = false,
     isSosActive: Boolean = false,
     activeSosCode: String? = null,
-    onCancelSosClick: (() -> Unit)? = null
+    onCancelSosClick: (() -> Unit)? = null,
+    onActiveSosClick: (() -> Unit)? = null
 ) {
     val haptic = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
@@ -97,6 +98,11 @@ fun SosCard(
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
                         .background(MaterialTheme.appColors.statusPendingBg)
+                        .then(
+                            if (onActiveSosClick != null) {
+                                Modifier.clickable(onClick = onActiveSosClick)
+                            } else Modifier
+                        )
                         .padding(horizontal = 12.dp, vertical = 8.dp)
                 ) {
                     Column(
@@ -119,6 +125,14 @@ fun SosCard(
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
+                        if (onActiveSosClick != null) {
+                            Spacer(modifier = Modifier.height(4.dp))
+                            Text(
+                                text = "Nhấn để xem chi tiết & thêm ghi chú →",
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
                     }
                 }
                 Spacer(modifier = Modifier.height(14.dp))

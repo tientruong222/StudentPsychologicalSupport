@@ -207,20 +207,21 @@ fun SosSentContent(
                     .padding(spacing.medium),
                 verticalArrangement = Arrangement.spacedBy(spacing.medium)
             ) {
-                // Badge trạng thái ĐÃ GỬI
+                // Badge trạng thái ĐÃ GỬI / ĐÃ KẾT THÚC
+                val badgeColor = if (uiState.isClosedByCounselor) TealPrimary else Terracotta
                 Box(
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
                         .clip(RoundedCornerShape(16.dp))
-                        .background(Terracotta.copy(alpha = 0.12f))
-                        .border(1.dp, Terracotta.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
+                        .background(badgeColor.copy(alpha = 0.12f))
+                        .border(1.dp, badgeColor.copy(alpha = 0.4f), RoundedCornerShape(16.dp))
                         .padding(horizontal = spacing.medium, vertical = 6.dp)
                 ) {
                     Text(
-                        text = stringResource(R.string.sos_sent_badge),
+                        text = if (uiState.isClosedByCounselor) "ĐÃ KẾT THÚC" else stringResource(R.string.sos_sent_badge),
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Terracotta
+                        color = badgeColor
                     )
                 }
 
@@ -326,7 +327,7 @@ fun SosSentContent(
                             text = if (uiState.isNoteSaved) "Đã gửi ghi chú" else stringResource(R.string.sos_sent_btn_save_note),
                             onClick = onSubmitNote,
                             style = SecondaryButtonStyle.OutlinePrimary,
-                            enabled = uiState.supplementaryNoteInput.isNotBlank() && !uiState.isNoteSubmitting,
+                            enabled = !uiState.isClosedByCounselor && uiState.supplementaryNoteInput.isNotBlank() && !uiState.isNoteSubmitting,
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -352,18 +353,20 @@ fun SosSentContent(
                 }
 
                 // Nút bấm nhầm / Hủy yêu cầu
-                Text(
-                    text = stringResource(R.string.sos_sent_cancel_link),
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        textDecoration = TextDecoration.Underline
-                    ),
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { onRequestCancel() }
-                        .padding(vertical = spacing.small)
-                )
+                if (!uiState.isClosedByCounselor) {
+                    Text(
+                        text = stringResource(R.string.sos_sent_cancel_link),
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            textDecoration = TextDecoration.Underline
+                        ),
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onRequestCancel() }
+                            .padding(vertical = spacing.small)
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(spacing.medium))
             }

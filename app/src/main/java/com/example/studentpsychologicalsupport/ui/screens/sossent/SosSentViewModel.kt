@@ -2,14 +2,17 @@ package com.example.studentpsychologicalsupport.ui.screens.sossent
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.studentpsychologicalsupport.data.repository.RemoteSosRepository
 import com.example.studentpsychologicalsupport.domain.model.UserRole
 import com.example.studentpsychologicalsupport.domain.repository.SosRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 /**
@@ -18,7 +21,8 @@ import kotlinx.coroutines.launch
 class SosSentViewModel(
     private val repository: SosRepository,
     private val currentUserRole: UserRole = UserRole.STUDENT,
-    private val dispatcher: CoroutineDispatcher = Dispatchers.Main
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
+    private val enablePolling: Boolean = repository is RemoteSosRepository
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SosSentUiState())
@@ -26,6 +30,42 @@ class SosSentViewModel(
 
     init {
         loadSosEvent()
+        if (enablePolling) {
+            startPollingActiveSos()
+        }
+    }
+
+    private fun startPollingActiveSos() {
+        val remoteRepo = repository as? RemoteSosRepository ?: return
+        viewModelScope.launch(dispatcher) {
+            while (isActive) {
+                delay(4000L)
+                val result = remoteRepo.checkActiveSos()
+                result.onSuccess { activeEvent ->
+                    if (activeEvent == null) {
+                        _uiState.update { state ->
+                            if (state.isClosedByCounselor) {
+                                state
+                            } else {
+                                state.copy(
+                                    isClosedByCounselor = true,
+                                    userMessage = "Sự kiện SOS đã được chuyên viên kết thúc."
+                                )
+                            }
+                        }
+                        return@launch
+                    } else {
+                        _uiState.update { state ->
+                            state.copy(
+                                event = activeEvent,
+                                isCancelled = activeEvent.isCancelled,
+                                isClosedByCounselor = false
+                            )
+                        }
+                    }
+                }
+            }
+        }
     }
 
     fun loadSosEvent(eventId: String = "CURRENT_SOS") {
