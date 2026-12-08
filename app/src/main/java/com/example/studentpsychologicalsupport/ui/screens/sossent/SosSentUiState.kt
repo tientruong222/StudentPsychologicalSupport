@@ -12,6 +12,7 @@ data class SosSentUiState(
     val isNoteSubmitting: Boolean = false,
     val isNoteSaved: Boolean = false,
     val isCancelled: Boolean = false,
+    val isClosedByCounselor: Boolean = false,
     val showCancelDialog: Boolean = false,
     val errorMessage: String? = null,
     val userMessage: String? = null

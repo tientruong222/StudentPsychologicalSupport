@@ -152,6 +152,7 @@ fun HomeScreen(
             )
         },
         onCancelActiveSos = { viewModel.onCancelActiveSos() },
+        onActiveSosClick = onSosSuccess,
         onEmergencyCallClick = onEmergencyCallClick,
         onAppointmentClick = onAppointmentClick,
         onBookingClick = onBookingClick,
@@ -183,6 +184,7 @@ fun HomeContent(
     onNotificationItemClick: (StudentNotification) -> Unit = {},
     onSosTriggered: () -> Unit,
     onCancelActiveSos: () -> Unit = {},
+    onActiveSosClick: () -> Unit = {},
     onEmergencyCallClick: () -> Unit,
     onAppointmentClick: () -> Unit,
     onBookingClick: () -> Unit,
@@ -269,7 +271,8 @@ fun HomeContent(
                 isSending = uiState.isSosSending,
                 isSosActive = uiState.isSosActive,
                 activeSosCode = uiState.activeSosEvent?.eventCode,
-                onCancelSosClick = onCancelActiveSos
+                onCancelSosClick = onCancelActiveSos,
+                onActiveSosClick = onActiveSosClick
             )
 
             Spacer(modifier = Modifier.height(20.dp))
