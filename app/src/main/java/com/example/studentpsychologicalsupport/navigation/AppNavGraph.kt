@@ -20,6 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import com.example.studentpsychologicalsupport.data.local.SessionManager
+import com.example.studentpsychologicalsupport.data.repository.RemoteAuthRepository
 import com.example.studentpsychologicalsupport.push.AppFirebaseMessagingService
 import com.example.studentpsychologicalsupport.push.FcmTokenSyncManager
 import com.example.studentpsychologicalsupport.push.rememberNotificationPermissionState
@@ -552,9 +553,19 @@ fun NavGraphBuilder.contactGraph(navController: NavHostController) {
         composable(Routes.Contact.ALERTS) {
             rememberNotificationPermissionState()
             val tokenSyncManager = remember { FcmTokenSyncManager() }
+            val authRepository = remember { RemoteAuthRepository() }
             val scope = rememberCoroutineScope()
             LaunchedEffect(Unit) {
                 tokenSyncManager.syncCurrentToken(SessionManager.getInstanceOrNull())
+            }
+            val performContactLogout: () -> Unit = {
+                scope.launch {
+                    tokenSyncManager.unregisterCurrentToken(SessionManager.getInstanceOrNull())
+                    authRepository.logout()
+                    navController.navigate(Routes.Auth.LOGIN) {
+                        popUpTo(Routes.Contact.ROOT) { inclusive = true }
+                    }
+                }
             }
             AlertsScreen(
                 onAlertClick = { alertId ->
@@ -563,20 +574,8 @@ fun NavGraphBuilder.contactGraph(navController: NavHostController) {
                 onAcceptInvitationClick = {
                     navController.navigate(Routes.Contact.ACCEPT_INVITATION)
                 },
-                onLogoutClick = {
-                    scope.launch {
-                        tokenSyncManager.unregisterCurrentToken(SessionManager.getInstanceOrNull())
-                        SessionManager.getInstanceOrNull()?.clearSession()
-                        navController.navigate(Routes.Auth.LOGIN) {
-                            popUpTo(Routes.Contact.ROOT) { inclusive = true }
-                        }
-                    }
-                },
-                onBackToLoginClick = {
-                    navController.navigate(Routes.Auth.LOGIN) {
-                        popUpTo(Routes.Contact.ROOT) { inclusive = true }
-                    }
-                }
+                onLogoutClick = performContactLogout,
+                onBackToLoginClick = performContactLogout
             )
         }
 

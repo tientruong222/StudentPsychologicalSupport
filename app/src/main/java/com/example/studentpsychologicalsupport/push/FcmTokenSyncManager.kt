@@ -37,6 +37,16 @@ class FcmTokenSyncManager(
         syncToken(fcmToken, sessionManager)
     }
 
+    suspend fun fetchCurrentTokenOrNull(): String? = withContext(ioDispatcher) {
+        try {
+            tokenProvider()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Throwable) {
+            null
+        }
+    }
+
     suspend fun syncToken(fcmToken: String, sessionManager: SessionManager?): Result<Unit> = withContext(ioDispatcher) {
         val accessToken = sessionManager?.getAccessToken()
         if (accessToken.isNullOrBlank() || fcmToken.isBlank()) {

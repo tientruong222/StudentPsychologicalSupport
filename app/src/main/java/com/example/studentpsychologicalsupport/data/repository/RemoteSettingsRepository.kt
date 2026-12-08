@@ -3,8 +3,11 @@ package com.example.studentpsychologicalsupport.data.repository
 import com.example.studentpsychologicalsupport.data.fake.FakeSettingsRepository
 import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.data.remote.NetworkModule
+import com.example.studentpsychologicalsupport.data.remote.api.AuthApiService
 import com.example.studentpsychologicalsupport.data.remote.api.ContactApiService
+import com.example.studentpsychologicalsupport.data.remote.api.PublicConfigApiService
 import com.example.studentpsychologicalsupport.data.remote.api.StudentProfileApiService
+import com.example.studentpsychologicalsupport.data.remote.dto.ChangePasswordRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ContactInvitationResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.UpdateAlertPermissionRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
@@ -30,7 +33,9 @@ class RemoteSettingsRepository(
     private val fallbackRepository: SettingsRepository = FakeSettingsRepository(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val gson: Gson = Gson(),
-    private val contactApiService: ContactApiService = NetworkModule.contactApiService
+    private val contactApiService: ContactApiService = NetworkModule.contactApiService,
+    private val authApiService: AuthApiService = NetworkModule.authApiService,
+    private val publicConfigApiService: PublicConfigApiService = NetworkModule.publicConfigApiService
 ) : SettingsRepository {
 
     private val explicitSessionManager: SessionManager? = sessionManager
@@ -109,7 +114,34 @@ class RemoteSettingsRepository(
         newPass: String,
         confirmPass: String,
         role: UserRole
-    ): Result<Unit> = fallbackRepository.changePassword(currentPass, newPass, confirmPass, role)
+    ): Result<Unit> = withContext(ioDispatcher) {
+        if (role != UserRole.STUDENT) {
+            return@withContext Result.failure(SecurityException("Chỉ sinh viên mới có quyền đổi mật khẩu."))
+        }
+        val token = currentSessionManager?.getAccessToken()
+        if (token.isNullOrBlank()) {
+            return@withContext Result.failure(Exception("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."))
+        }
+        try {
+            val response = authApiService.changePassword(
+                authorization = authHeader(),
+                request = ChangePasswordRequestDto(
+                    currentPassword = currentPass,
+                    newPassword = newPass,
+                    confirmNewPassword = confirmPass
+                )
+            )
+            if (response.isSuccessful) {
+                Result.success(Unit)
+            } else {
+                Result.failure(Exception(parseErrorMessage(response.errorBody()?.string(), response.code())))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(Exception(networkErrorMessage(e, "Không thể đổi mật khẩu lúc này."), e))
+        }
+    }
 
     // ------------------------------------------------------------------
     // Màn 7.3 Cài đặt người liên hệ: dữ liệu thật từ /students/me/contacts (SE1-20, SE1-22)
