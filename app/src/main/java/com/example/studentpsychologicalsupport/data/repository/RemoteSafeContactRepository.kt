@@ -119,7 +119,7 @@ class RemoteSafeContactRepository(
             if (response.isSuccessful) {
                 Result.success(Unit)
             } else {
-                val err = parseErrorMessage(response.errorBody()?.string(), "Gửi lại mã OTP thất bại.")
+                val err = parseErrorMessage(response.errorBody()?.string(), "Gửi lại lời mời thất bại.")
                 Result.failure(Exception(err))
             }
         } catch (e: Exception) {

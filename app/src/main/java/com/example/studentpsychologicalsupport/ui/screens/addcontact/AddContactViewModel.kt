@@ -27,6 +27,8 @@ class AddContactViewModel(
     private val _uiState = MutableStateFlow(AddContactUiState())
     val uiState: StateFlow<AddContactUiState> = _uiState.asStateFlow()
 
+    private var priorityTouched = false
+
     init {
         if (userRole != UserRole.STUDENT) {
             _uiState.update {
@@ -34,6 +36,15 @@ class AddContactViewModel(
                     isAccessDenied = true,
                     errorMessage = "Bạn không có quyền truy cập chức năng này theo vai trò hiện tại."
                 )
+            }
+        } else {
+            // Chưa có liên hệ chính thì mặc định chọn "Liên hệ chính" cho người được thêm
+            viewModelScope.launch(dispatcher) {
+                repository.getSafeContacts(userRole).onSuccess { contacts ->
+                    if (!priorityTouched && contacts.none { it.isPrimary }) {
+                        _uiState.update { it.copy(isPrimary = true) }
+                    }
+                }
             }
         }
     }
@@ -51,6 +62,7 @@ class AddContactViewModel(
     }
 
     fun onPriorityChange(isPrimary: Boolean) {
+        priorityTouched = true
         _uiState.update { it.copy(isPrimary = isPrimary) }
     }
 

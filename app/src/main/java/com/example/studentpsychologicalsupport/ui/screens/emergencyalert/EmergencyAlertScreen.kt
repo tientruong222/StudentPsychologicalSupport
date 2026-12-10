@@ -461,17 +461,15 @@ fun EmergencyAlertContent(
 
                         Spacer(modifier = Modifier.height(12.dp))
 
-                        // Student Location Card (GPS Recorded)
-                        val locationAddress = alert?.location ?: "Chưa có dữ liệu vị trí"
-                        val locationTime = alert?.timestamp ?: "—"
-
-                        StudentLocationCard(
-                            location = locationAddress,
-                            timestamp = locationTime,
-                            onViewMapClick = onViewMapClick
-                        )
-
-                        Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
+                        // Chỉ vẽ thẻ bản đồ khi thật sự có vị trí, tránh ghim giả trên bản đồ mẫu
+                        alert?.location?.takeIf { it.isNotBlank() }?.let { locationAddress ->
+                            StudentLocationCard(
+                                location = locationAddress,
+                                timestamp = alert?.timestamp ?: "—",
+                                onViewMapClick = onViewMapClick
+                            )
+                            Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
+                        }
 
                         // Call Counselor Button
                         Button(

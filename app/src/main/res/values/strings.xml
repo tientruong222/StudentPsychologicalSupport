@@ -75,7 +75,7 @@
     
     <!-- Home Screen Strings -->
     <string name="home_greeting_label">Hỗ trợ tâm lý sinh viên</string>
-    <string name="home_greeting_title">Chào bạn,</string>
+    <string name="home_greeting_title">Chào %1$s,</string>
     <string name="home_notification_desc">Thông báo</string>
     <string name="home_sos_title">SOS</string>
     <string name="home_sos_subtitle">Cần giúp ngay</string>
@@ -257,7 +257,7 @@
     <string name="safe_contacts_unverified">Chưa xác minh</string>
     <string name="safe_contacts_sos_toggle">Cho phép nhận cảnh báo SOS</string>
     <string name="safe_contacts_granted_format">Cấp quyền lúc %s. Bạn có thể thu hồi bất kỳ lúc nào.</string>
-    <string name="safe_contacts_unverified_notice">Đang chờ người này cài ứng dụng và xác minh số điện thoại bằng mã OTP.</string>
+    <string name="safe_contacts_unverified_notice">Đang chờ người này cài ứng dụng và nhập mã lời mời.</string>
     <string name="safe_contacts_btn_resend_invite">Tạo mã mới</string>
     <string name="safe_contacts_privacy_notice">Người liên hệ chỉ nhận yêu cầu liên hệ khẩn và mã sự kiện. Họ không xem được ghi chú tham vấn hay kết quả khảo sát của bạn.</string>
     <string name="safe_contacts_btn_limit_reached">Đã đủ 2 người liên hệ</string>
@@ -283,7 +283,7 @@
     <string name="add_contact_priority_backup">Dự phòng</string>
     <string name="add_contact_priority_backup_desc">Được gọi nếu không liên lạc được người chính</string>
     <string name="add_contact_sos_hint">Sau khi người này nhập mã và xác minh, hãy bật “Cho phép nhận cảnh báo SOS” trong mục Người liên hệ để họ nhận được cảnh báo khẩn.</string>
-    <string name="add_contact_callout_info">Người này nhận lời mời, cài ứng dụng và xác minh số điện thoại bằng mã OTP. Chưa xác minh thì chưa nhận được cảnh báo.</string>
+    <string name="add_contact_callout_info">Người này cài ứng dụng và đăng ký bằng mã lời mời bạn đọc cho. Chưa đăng ký thì chưa nhận được cảnh báo.</string>
     <string name="add_contact_btn_submit">Gửi lời mời</string>
     <string name="add_contact_error_name">Vui lòng nhập họ tên người liên hệ.</string>
     <string name="add_contact_error_phone">Vui lòng nhập số điện thoại hợp lệ.</string>
@@ -310,7 +310,7 @@
     <string name="verify_contact_restriction_desc">Ghi chú tham vấn, kết quả khảo sát hay hồ sơ của sinh viên.</string>
     <string name="verify_contact_otp_label">Mã lời mời (6 số, sinh viên đọc cho bạn)</string>
     <string name="verify_contact_btn_confirm">Đồng ý làm người liên hệ</string>
-    <string name="verify_contact_error_otp">Vui lòng nhập đủ 6 chữ số mã OTP.</string>
+    <string name="verify_contact_error_otp">Vui lòng nhập đủ 6 chữ số của mã lời mời.</string>
     <string name="verify_contact_success">Xác minh người liên hệ an toàn thành công!</string>
 
     <!-- Module 5.4: Alerts Screen Strings -->
@@ -403,7 +403,7 @@
     <!-- 7.1: Personal Info Screen -->
     <string name="personal_info_title">Thông tin cá nhân</string>
     <string name="personal_info_section_id">Định danh sinh viên</string>
-    <string name="personal_info_sso_badge">SSO Đồng bộ</string>
+    <string name="personal_info_sso_badge">Dữ liệu nhà trường</string>
     <string name="personal_info_mssv_label">Mã số sinh viên</string>
     <string name="personal_info_email_label">Email trường cấp</string>
     <string name="personal_info_name_label">Họ và tên khai sinh</string>

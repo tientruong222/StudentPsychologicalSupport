@@ -29,6 +29,24 @@ class AddContactViewModelTest {
     }
 
     @Test
+    fun noPrimaryContactYet_defaultsToPrimary() {
+        val viewModel = AddContactViewModel(
+            repository = FakeSafeContactRepository(returnEmptyContacts = true),
+            userRole = UserRole.STUDENT,
+            dispatcher = Dispatchers.Unconfined
+        )
+        assertTrue(viewModel.uiState.value.isPrimary)
+    }
+
+    @Test
+    fun existingPrimaryContact_defaultsToBackup() {
+        val repo = FakeSafeContactRepository()
+        val hasPrimary = runBlocking { repo.getSafeContacts(UserRole.STUDENT).getOrThrow().any { it.isPrimary } }
+        val viewModel = AddContactViewModel(repository = repo, userRole = UserRole.STUDENT, dispatcher = Dispatchers.Unconfined)
+        assertEquals(!hasPrimary, viewModel.uiState.value.isPrimary)
+    }
+
+    @Test
     fun inputValidDetails_enablesForm() {
         val repo = FakeSafeContactRepository()
         val viewModel = AddContactViewModel(

@@ -2,6 +2,7 @@ package com.example.studentpsychologicalsupport.ui.screens.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.data.repository.RemoteSosRepository
 import com.example.studentpsychologicalsupport.domain.model.SosEvent
 import com.example.studentpsychologicalsupport.domain.model.StudentNotification
@@ -34,7 +35,8 @@ class HomeViewModel(
 
     private val _uiState = MutableStateFlow(
         HomeUiState(
-            studentName = "bạn",
+            studentName = SessionManager.getInstanceOrNull()?.getSession()?.fullName
+                ?.takeIf { it.isNotBlank() } ?: "bạn",
             upcomingAppointment = null,
             selectedTab = NavTab.HOME,
             hasUnreadNotifications = false

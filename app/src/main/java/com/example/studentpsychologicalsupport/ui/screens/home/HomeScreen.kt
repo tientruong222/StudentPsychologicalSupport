@@ -232,7 +232,7 @@ fun HomeContent(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     Text(
-                        text = stringResource(R.string.home_greeting_title),
+                        text = stringResource(R.string.home_greeting_title, uiState.studentName),
                         style = MaterialTheme.typography.headlineLarge,
                         color = MaterialTheme.colorScheme.onBackground
                     )

@@ -27,6 +27,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -68,12 +69,15 @@ fun LoginScreen(
     onEmergencyCallClick: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val focusManager = LocalFocusManager.current
 
     LoginContent(
         uiState = uiState,
         onStudentIdChange = viewModel::onStudentIdChange,
         onPasswordChange = viewModel::onPasswordChange,
         onLoginClick = {
+            // Ẩn bàn phím để thông báo lỗi đăng nhập không bị che
+            focusManager.clearFocus()
             viewModel.onLoginClick(onSuccess = onLoginSuccess)
         },
         onForgotPasswordClick = onForgotPasswordClick,
