@@ -51,7 +51,11 @@ data class CreateContactInvitationRequestDto(
     val relationship: String? = null,
 
     @SerializedName("priority")
-    val priority: Int
+    val priority: Int,
+
+    /** Bật nhận SOS ngay khi người liên hệ xác minh mã mời (backend cấp quyền lúc xác minh) */
+    @SerializedName("allowSosAlert")
+    val allowSosAlert: Boolean = false
 )
 
 /**

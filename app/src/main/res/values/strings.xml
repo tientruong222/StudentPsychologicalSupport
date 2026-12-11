@@ -283,7 +283,7 @@
     <string name="add_contact_priority_backup">Dự phòng</string>
     <string name="add_contact_priority_backup_desc">Được gọi nếu không liên lạc được người chính</string>
     <string name="add_contact_sos_checkbox">Cho phép người này nhận cảnh báo SOS</string>
-    <string name="add_contact_callout_info">Người này nhận lời mời, cài ứng dụng và xác minh số điện thoại bằng mã OTP. Chưa xác minh thì chưa nhận được cảnh báo.</string>
+    <string name="add_contact_callout_info">Người này nhận lời mời, cài ứng dụng và xác minh số điện thoại bằng mã OTP. Chưa xác minh thì chưa nhận được cảnh báo; nếu bạn chọn ô trên, SOS sẽ tự bật ngay khi người này xác minh.</string>
     <string name="add_contact_btn_submit">Gửi lời mời</string>
     <string name="add_contact_error_name">Vui lòng nhập họ tên người liên hệ.</string>
     <string name="add_contact_error_phone">Vui lòng nhập số điện thoại hợp lệ.</string>

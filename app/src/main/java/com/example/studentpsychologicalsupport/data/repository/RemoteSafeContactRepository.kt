@@ -155,7 +155,8 @@ class RemoteSafeContactRepository(
                     fullName = request.name,
                     phoneNumber = request.phoneNumber,
                     relationship = request.relationship,
-                    priority = if (request.isPrimary) 1 else 2
+                    priority = if (request.isPrimary) 1 else 2,
+                    allowSosAlert = request.allowSosAlert
                 )
             )
 
@@ -163,15 +164,7 @@ class RemoteSafeContactRepository(
                 val inviteData = response.body()!!.data!!
                 val contact = mapToSafeContact(inviteData.invitation)
 
-                // Nếu người dùng chọn không cho phép nhận cảnh báo ngay từ đầu, cập nhật quyền
-                if (!request.allowSosAlert && inviteData.invitation.contactId > 0) {
-                    apiService.updateAlertPermission(
-                        getAuthHeader(),
-                        inviteData.invitation.contactId,
-                        UpdateAlertPermissionRequestDto(enabled = false)
-                    )
-                }
-
+                // Lựa chọn SOS đã gửi kèm lời mời: backend tự bật khi người liên hệ xác minh (FR-06).
                 // Lời mời chưa được chấp nhận thì backend chưa cho bật SOS: hiện đúng trạng thái server trả về.
                 // Mã 6 số chỉ có ngay lúc này, trả kèm để màn hình hiện cho sinh viên đọc cho người liên hệ.
                 Result.success(

@@ -44,6 +44,8 @@ class RemoteSafeContactRepositoryTest {
         var errorMessage: String = "Lỗi máy chủ"
     ) : ContactApiService {
 
+        var lastInviteRequest: CreateContactInvitationRequestDto? = null
+
         val contactsList = mutableListOf(
             ContactInvitationResponseDto(
                 contactId = 1,
@@ -85,6 +87,7 @@ class RemoteSafeContactRepositoryTest {
             authorization: String,
             request: CreateContactInvitationRequestDto
         ): Response<ApiResponseDto<InvitationCodeResponseDto>> {
+            lastInviteRequest = request
             if (shouldFail) {
                 return Response.error(
                     400,
@@ -307,6 +310,8 @@ class RemoteSafeContactRepositoryTest {
         assertFalse(contact.isPrimary)
         // Hiện đúng trạng thái server: lời mời chưa chấp nhận thì chưa nhận cảnh báo
         assertFalse(contact.allowSosAlert)
+        // Lựa chọn SOS gửi kèm lời mời để backend tự bật khi người liên hệ xác minh (lỗi #1)
+        assertTrue(fakeApi.lastInviteRequest!!.allowSosAlert)
         // Mã 6 số được trả kèm để màn hình hiện cho sinh viên (SE1-21)
         assertEquals("123456", contact.invitationCode?.code)
         assertEquals("Nguyen Van Anh", contact.invitationCode?.contactName)
