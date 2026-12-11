@@ -33,6 +33,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,6 +55,7 @@ import com.example.studentpsychologicalsupport.R
 import com.example.studentpsychologicalsupport.domain.model.StudentAlert
 import com.example.studentpsychologicalsupport.ui.components.AppBadge
 import com.example.studentpsychologicalsupport.ui.components.AppBadgeStyle
+import com.example.studentpsychologicalsupport.ui.components.AppConfirmDialog
 import com.example.studentpsychologicalsupport.ui.components.NoticeCallout
 import com.example.studentpsychologicalsupport.ui.components.SecondaryButton
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
@@ -133,6 +135,8 @@ fun AlertsContent(
     onLogoutClick: () -> Unit = {},
     onBackToLoginClick: () -> Unit = {}
 ) {
+    var showLogoutDialog by remember { mutableStateOf(false) }
+
     Scaffold(
         modifier = modifier.fillMaxSize(),
         containerColor = MaterialTheme.colorScheme.background
@@ -180,7 +184,7 @@ fun AlertsContent(
                         )
 
                         IconButton(
-                            onClick = onLogoutClick,
+                            onClick = { showLogoutDialog = true },
                             modifier = Modifier
                                 .size(48.dp)
                                 .border(1.dp, Color(0xFFE2E8F0), CircleShape)
@@ -337,6 +341,21 @@ fun AlertsContent(
                 }
             }
         }
+    }
+
+    if (showLogoutDialog) {
+        AppConfirmDialog(
+            title = stringResource(R.string.alerts_logout_dialog_title),
+            message = stringResource(R.string.alerts_logout_dialog_message),
+            confirmText = stringResource(R.string.alerts_logout_dialog_confirm),
+            dismissText = stringResource(R.string.alerts_logout_dialog_cancel),
+            isDestructive = true,
+            onConfirm = {
+                showLogoutDialog = false
+                onLogoutClick()
+            },
+            onDismiss = { showLogoutDialog = false }
+        )
     }
 }
 
