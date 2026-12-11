@@ -411,7 +411,7 @@ private fun DayChoiceButton(
             Text(
                 text = day.dayOfWeek,
                 style = MaterialTheme.typography.labelSmall.copy(
-                    fontSize = 11.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
                     color = subColor
                 )
@@ -441,7 +441,7 @@ private fun TimeSlotButton(
     if (!slot.isAvailable) {
         // Suất đã có người đặt (disabled, gạch ngang)
         Surface(
-            modifier = modifier.height(44.dp),
+            modifier = modifier.height(48.dp),
             shape = RoundedCornerShape(12.dp),
             color = Color(0xFFF0F4F3)
         ) {
@@ -469,7 +469,7 @@ private fun TimeSlotButton(
 
         Surface(
             modifier = modifier
-                .height(44.dp)
+                .height(48.dp)
                 .clickable(onClick = onClick),
             shape = RoundedCornerShape(12.dp),
             color = bgColor,

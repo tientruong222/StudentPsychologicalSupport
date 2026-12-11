@@ -402,12 +402,12 @@ private fun ProgressDiagnosisCard(
             ) {
                 Text(
                     text = stringResource(R.string.network_error_latency_format, latencyMs),
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Text(
                     text = stringResource(R.string.network_error_retry_counter_format, countdownSeconds),
-                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
@@ -458,7 +458,7 @@ private fun ServiceStatusListCard(services: List<SystemServiceItem>) {
                 ) {
                     Text(
                         text = stringResource(R.string.network_error_auto_badge),
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }

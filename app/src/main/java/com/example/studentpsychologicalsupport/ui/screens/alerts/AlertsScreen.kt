@@ -182,7 +182,7 @@ fun AlertsContent(
                         IconButton(
                             onClick = onLogoutClick,
                             modifier = Modifier
-                                .size(40.dp)
+                                .size(48.dp)
                                 .border(1.dp, Color(0xFFE2E8F0), CircleShape)
                                 .clip(CircleShape)
                                 .background(Color.White)

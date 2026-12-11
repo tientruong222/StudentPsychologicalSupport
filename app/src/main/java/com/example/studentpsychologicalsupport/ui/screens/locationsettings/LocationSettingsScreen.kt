@@ -478,7 +478,7 @@ private fun PrivacyOptionItem(
                         ) {
                             Text(
                                 text = it,
-                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, fontWeight = FontWeight.Bold),
                                 color = TealPrimary
                             )
                         }

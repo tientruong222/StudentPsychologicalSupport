@@ -708,7 +708,7 @@ private fun ContactInfoCard(
                         ) {
                             Text(
                                 text = stringResource(R.string.personal_info_status_active),
-                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                                 color = StatusConfirmedText
                             )
                         }

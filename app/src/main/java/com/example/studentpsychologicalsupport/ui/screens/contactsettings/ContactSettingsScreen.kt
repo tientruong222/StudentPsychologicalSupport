@@ -269,7 +269,7 @@ fun ContactSettingsScreen(
 
                     Text(
                         text = "Mã hóa bảo mật • Trung tâm Tham vấn Tâm lý Học đường",
-                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth()
@@ -318,7 +318,7 @@ private fun ContactOverviewCard(
                     ) {
                         Text(
                             text = "Đã xác minh",
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium),
+                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, fontWeight = FontWeight.Medium),
                             color = StatusConfirmedText
                         )
                     }
