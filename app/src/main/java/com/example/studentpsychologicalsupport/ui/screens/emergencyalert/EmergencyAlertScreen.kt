@@ -320,7 +320,7 @@ fun EmergencyAlertContent(
                                 Spacer(modifier = Modifier.weight(1f))
                                 TextButton(onClick = onRefreshClick) {
                                     Text(
-                                        text = "Làm mới",
+                                        text = stringResource(R.string.emergency_alert_refresh),
                                         style = MaterialTheme.typography.labelMedium.copy(
                                             fontWeight = FontWeight.SemiBold,
                                             fontSize = 12.5.sp

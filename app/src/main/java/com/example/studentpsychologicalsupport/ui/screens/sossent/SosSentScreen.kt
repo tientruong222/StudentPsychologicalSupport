@@ -250,7 +250,7 @@ fun SosSentContent(
                                 modifier = Modifier.size(28.dp)
                             )
                             Text(
-                                text = "Tín hiệu khẩn cấp đã được ghi nhận",
+                                text = stringResource(R.string.sos_sent_recorded_title),
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onSurface

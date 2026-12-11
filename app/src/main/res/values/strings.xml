@@ -82,6 +82,14 @@
     <string name="home_sos_description">Nhấn giữ 3 giây. Chuyên viên trực sẽ tiếp nhận và gọi lại cho bạn.</string>
     <string name="home_sos_holding">Đang kích hoạt SOS…</string>
     <string name="home_sos_hotline_label">Đường dây khẩn cấp</string>
+    <string name="home_sos_active_title">Tín hiệu SOS đang hoạt động</string>
+    <string name="home_sos_active_code_format">Mã sự kiện: %1$s</string>
+    <string name="home_sos_active_desc">Phòng tham vấn đang tiếp nhận tín hiệu và sẽ liên hệ hỗ trợ bạn.</string>
+    <string name="home_sos_active_cta">Nhấn để xem chi tiết &amp; thêm ghi chú →</string>
+    <string name="home_sos_sending">Đang gửi…</string>
+    <string name="home_sos_connecting">Đang kết nối tới tổng đài hỗ trợ…</string>
+    <string name="home_sos_countdown_format">Giữ thêm %1$ds…</string>
+    <string name="home_sos_release_early_hint">Hãy giữ liên tục đủ 3 giây để kích hoạt SOS.</string>
     <string name="home_upcoming_title">Lịch hẹn sắp tới</string>
     <string name="home_upcoming_action_book">Đặt lịch</string>
     <string name="home_upcoming_empty_title">Chưa có lịch hẹn sắp tới</string>
@@ -348,14 +356,20 @@
     <string name="emergency_alert_btn_confirm_received">Xác nhận đã nhận</string>
     <string name="emergency_alert_footer_disclaimer">Bạn chỉ thấy thông tin tối thiểu theo phạm vi sinh viên đã cho phép. Nội dung tham vấn không được chia sẻ.</string>
     <string name="emergency_alert_response_recorded">Đã ghi nhận phản hồi của bạn.</string>
+    <string name="emergency_alert_refresh">Làm mới</string>
     <string name="alerts_back_to_login">Về trang đăng nhập thông thường</string>
     <string name="alerts_logout_cd">Đăng xuất hoặc về trang đăng nhập</string>
+    <string name="alerts_logout_dialog_title">Đăng xuất tài khoản</string>
+    <string name="alerts_logout_dialog_message">Nếu đăng xuất, thiết bị này sẽ tạm ngừng nhận thông báo khẩn cấp SOS từ sinh viên. Bạn có chắc chắn muốn đăng xuất không?</string>
+    <string name="alerts_logout_dialog_confirm">Đăng xuất</string>
+    <string name="alerts_logout_dialog_cancel">Hủy</string>
     <string name="module5_access_denied">Bạn không có quyền truy cập chức năng này theo vai trò hiện tại.</string>
 
     <!-- Module 6: SOS Emergency Screens -->
     <!-- 6.1: SOS Sent Screen Strings -->
     <string name="sos_sent_title">Yêu cầu khẩn cấp</string>
     <string name="sos_sent_badge">ĐÃ GỬI YÊU CẦU SOS</string>
+    <string name="sos_sent_recorded_title">Tín hiệu khẩn cấp đã được ghi nhận</string>
     <string name="sos_sent_code_label">Mã sự kiện</string>
     <string name="sos_sent_time_label">Thời điểm</string>
     <string name="sos_sent_contact_label">Người liên hệ</string>

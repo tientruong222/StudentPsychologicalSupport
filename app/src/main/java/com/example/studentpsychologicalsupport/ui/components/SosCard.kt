@@ -113,26 +113,26 @@ fun SosCard(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
-                            text = "Tín hiệu SOS đang hoạt động",
+                            text = stringResource(R.string.home_sos_active_title),
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.error
                         )
                         if (!activeSosCode.isNullOrBlank()) {
                             Text(
-                                text = "Mã sự kiện: $activeSosCode",
+                                text = stringResource(R.string.home_sos_active_code_format, activeSosCode),
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
                         Text(
-                            text = "Phòng tham vấn đang tiếp nhận tín hiệu và sẽ liên hệ hỗ trợ bạn.",
+                            text = stringResource(R.string.home_sos_active_desc),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         if (onActiveSosClick != null) {
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Nhấn để xem chi tiết & thêm ghi chú →",
+                                text = stringResource(R.string.home_sos_active_cta),
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.primary
                             )
@@ -217,7 +217,7 @@ fun SosCard(
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
-                                text = "Đang gửi...",
+                                text = stringResource(R.string.home_sos_sending),
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onTertiary
                             )
@@ -262,7 +262,11 @@ fun SosCard(
 
             // Mô tả hành vi nhấn giữ 3 giây
             Text(
-                text = if (isSending) "Đang kết nối tới tổng đài hỗ trợ..." else stringResource(R.string.home_sos_description),
+                text = if (isSending) {
+                    stringResource(R.string.home_sos_connecting)
+                } else {
+                    stringResource(R.string.home_sos_description)
+                },
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
