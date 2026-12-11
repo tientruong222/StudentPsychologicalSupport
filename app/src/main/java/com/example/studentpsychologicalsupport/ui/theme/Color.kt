@@ -17,7 +17,7 @@ val AppBackground = Color(0xFFF8FAF9)
 val SurfaceWhite = Color(0xFFFFFFFF)
 val SurfaceVariantBg = Color(0xFFF4F6F5)
 val CardBorder = Color(0xFFE4EAE7)
-val CardBorderMuted = Color(0xFFCFD8D6)
+val CardBorderMuted = Color(0xFF82918E)
 val TextPrimary = Color(0xFF111918)
 val TextMuted = Color(0xFF556360)
 

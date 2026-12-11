@@ -36,7 +36,7 @@ import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupp
  * Ô nhập liệu chuẩn hóa theo thiết kế Stitch:
  * - Nhãn nằm ngoài phía trên ô nhập.
  * - Bo góc 12dp (MaterialTheme.shapes.medium).
- * - Nền trắng, viền outlineVariant (#CFD8D6), khi focus chuyển màu primary (#1E564F).
+ * - Nền trắng, viền outlineVariant (#82918E), khi focus chuyển màu primary (#1E564F).
  * - Hỗ trợ chế độ mật khẩu với nút bật/tắt hiển thị.
  */
 @Composable
@@ -78,7 +78,7 @@ fun AppTextField(
                     Text(
                         text = placeholder,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             },
