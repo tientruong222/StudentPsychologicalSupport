@@ -300,7 +300,7 @@ fun EmergencyAlertContent(
                             ) {
                                 IconButton(
                                     onClick = onBackClick,
-                                    modifier = Modifier.size(36.dp)
+                                    modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(
                                         imageVector = ArrowBackWhiteIcon,
@@ -320,7 +320,7 @@ fun EmergencyAlertContent(
                                 Spacer(modifier = Modifier.weight(1f))
                                 TextButton(onClick = onRefreshClick) {
                                     Text(
-                                        text = "Làm mới",
+                                        text = stringResource(R.string.emergency_alert_refresh),
                                         style = MaterialTheme.typography.labelMedium.copy(
                                             fontWeight = FontWeight.SemiBold,
                                             fontSize = 12.5.sp
@@ -691,7 +691,7 @@ private fun StudentLocationCard(
                         text = stringResource(R.string.emergency_alert_location_gps_badge),
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.SemiBold,
-                            fontSize = 11.sp
+                            fontSize = 12.sp
                         ),
                         color = Color(0xFF205750)
                     )
@@ -791,7 +791,7 @@ private fun StudentLocationCard(
                         text = stringResource(R.string.emergency_alert_location_default_campus),
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.Medium,
-                            fontSize = 10.sp
+                            fontSize = 12.sp
                         ),
                         color = Color(0xFF475569)
                     )
@@ -862,8 +862,8 @@ private fun StudentLocationCard(
                 Text(
                     text = stringResource(R.string.emergency_alert_location_privacy_note),
                     style = MaterialTheme.typography.bodySmall.copy(
-                        fontSize = 11.sp,
-                        lineHeight = 15.sp
+                        fontSize = 12.sp,
+                        lineHeight = 16.sp
                     ),
                     color = Color(0xFF64748B)
                 )

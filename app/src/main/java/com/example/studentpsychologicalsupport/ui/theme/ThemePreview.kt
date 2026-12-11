@@ -143,8 +143,8 @@ fun ThemePreview() {
                         TextStyleRow("bodyMedium (13sp)", "Chuyên viên trực sẽ tiếp nhận và gọi lại cho bạn.", MaterialTheme.typography.bodyMedium)
                         TextStyleRow("bodySmall (12sp)", "Thông tin của bạn được bảo mật tuyệt đối.", MaterialTheme.typography.bodySmall)
                         TextStyleRow("labelLarge (14sp)", "XÁC NHẬN YÊU CẦU", MaterialTheme.typography.labelLarge)
-                        TextStyleRow("labelMedium (11sp)", "ĐÃ XÁC NHẬN · THỨ NĂM", MaterialTheme.typography.labelMedium)
-                        TextStyleRow("labelSmall (10sp)", "TRANG CHỦ · LỊCH HẸN", MaterialTheme.typography.labelSmall)
+                        TextStyleRow("labelMedium (12sp)", "ĐÃ XÁC NHẬN · THỨ NĂM", MaterialTheme.typography.labelMedium)
+                        TextStyleRow("labelSmall (12sp)", "TRANG CHỦ · LỊCH HẸN", MaterialTheme.typography.labelSmall)
                     }
                 }
 

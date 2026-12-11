@@ -176,7 +176,7 @@ fun SurveyResultContent(
                                                 result.dateString.uppercase()
                                             ),
                                             style = MaterialTheme.typography.labelMedium.copy(
-                                                fontSize = 11.sp,
+                                                fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 letterSpacing = 0.5.sp,
                                                 color = Color(0xFF596574)

@@ -527,7 +527,7 @@ private fun HomeNotificationsBottomSheet(
                                         Text(
                                             text = item.createdAtText,
                                             style = MaterialTheme.typography.labelSmall.copy(
-                                                fontSize = 11.sp,
+                                                fontSize = 12.sp,
                                                 color = Color(0xFF6B7E7A)
                                             )
                                         )

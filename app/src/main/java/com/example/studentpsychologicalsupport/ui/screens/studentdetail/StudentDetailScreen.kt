@@ -405,7 +405,7 @@ fun StudentDetailContent(
                                     Text(
                                         text = stringResource(R.string.student_detail_history_confidential_notice),
                                         style = MaterialTheme.typography.bodySmall.copy(
-                                            fontSize = 11.sp,
+                                            fontSize = 12.sp,
                                             lineHeight = 16.sp,
                                             color = Color(0xFF627A76)
                                         )
