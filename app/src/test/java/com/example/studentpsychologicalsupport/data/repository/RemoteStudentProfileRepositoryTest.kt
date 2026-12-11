@@ -1,5 +1,12 @@
 package com.example.studentpsychologicalsupport.data.repository
 
+import org.junit.Assert.assertEquals
+import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
+import com.example.studentpsychologicalsupport.data.remote.api.ContactApiService
+import com.example.studentpsychologicalsupport.data.remote.dto.AcceptInvitationRequestDto
+import com.example.studentpsychologicalsupport.data.remote.dto.ContactInvitationResponseDto
+import com.example.studentpsychologicalsupport.data.remote.dto.CreateContactInvitationRequestDto
+import com.example.studentpsychologicalsupport.data.remote.dto.UpdateAlertPermissionRequestDto
 import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.domain.model.AuthTokens
 import com.example.studentpsychologicalsupport.domain.model.UserSession
@@ -114,7 +121,8 @@ class RemoteStudentProfileRepositoryTest {
         val repo = RemoteStudentProfileRepository(
             apiService = apiService,
             sessionManager = testSessionManager,
-            ioDispatcher = Dispatchers.Unconfined
+            ioDispatcher = Dispatchers.Unconfined,
+            contactApiService = null
         )
 
         val result = repo.getStudentProfile()
@@ -133,7 +141,8 @@ class RemoteStudentProfileRepositoryTest {
         val repo = RemoteStudentProfileRepository(
             apiService = apiService,
             sessionManager = testSessionManager,
-            ioDispatcher = Dispatchers.Unconfined
+            ioDispatcher = Dispatchers.Unconfined,
+            contactApiService = null
         )
 
         val result = repo.getCounselorGuidances()
@@ -151,7 +160,8 @@ class RemoteStudentProfileRepositoryTest {
         val repo = RemoteStudentProfileRepository(
             apiService = apiService,
             sessionManager = testSessionManager,
-            ioDispatcher = Dispatchers.Unconfined
+            ioDispatcher = Dispatchers.Unconfined,
+            contactApiService = null
         )
 
         val result = repo.logout()
@@ -169,7 +179,8 @@ class RemoteStudentProfileRepositoryTest {
         val completedRepo = RemoteStudentProfileRepository(
             apiService = completedApi,
             sessionManager = testSessionManager,
-            ioDispatcher = Dispatchers.Unconfined
+            ioDispatcher = Dispatchers.Unconfined,
+            contactApiService = null
         )
         assertEquals("Đã hoàn thành", completedRepo.getStudentProfile().getOrNull()?.status)
         assertEquals(1, completedRepo.getCounselorGuidances().getOrNull()?.size)
@@ -182,7 +193,8 @@ class RemoteStudentProfileRepositoryTest {
         val closedEnumRepo = RemoteStudentProfileRepository(
             apiService = closedEnumApi,
             sessionManager = testSessionManager,
-            ioDispatcher = Dispatchers.Unconfined
+            ioDispatcher = Dispatchers.Unconfined,
+            contactApiService = null
         )
         assertEquals("Đã hoàn thành", closedEnumRepo.getStudentProfile().getOrNull()?.status)
 
@@ -190,7 +202,8 @@ class RemoteStudentProfileRepositoryTest {
         val activeVnRepo = RemoteStudentProfileRepository(
             apiService = activeVnApi,
             sessionManager = testSessionManager,
-            ioDispatcher = Dispatchers.Unconfined
+            ioDispatcher = Dispatchers.Unconfined,
+            contactApiService = null
         )
         assertEquals("Đang hỗ trợ", activeVnRepo.getStudentProfile().getOrNull()?.status)
 
@@ -198,8 +211,64 @@ class RemoteStudentProfileRepositoryTest {
         val noProfileRepo = RemoteStudentProfileRepository(
             apiService = noProfileApi,
             sessionManager = testSessionManager,
-            ioDispatcher = Dispatchers.Unconfined
+            ioDispatcher = Dispatchers.Unconfined,
+            contactApiService = null
         )
         assertEquals("Chưa có hồ sơ", noProfileRepo.getStudentProfile().getOrNull()?.status)
+    }
+
+    // ---------- Đếm người liên hệ trên màn Cá nhân (lỗi "0 đã xác minh · 0 chờ xác minh") ----------
+
+    private class FakeContactCountApi(
+        private val contacts: List<ContactInvitationResponseDto>,
+        private val fail: Boolean = false
+    ) : ContactApiService {
+        override suspend fun getContacts(authorization: String): Response<ApiResponseDto<List<ContactInvitationResponseDto>>> {
+            if (fail) throw java.io.IOException("offline")
+            return Response.success(ApiResponseDto(200, "OK", contacts))
+        }
+        override suspend fun createInvitation(authorization: String, request: CreateContactInvitationRequestDto) = error("không dùng")
+        override suspend fun regenerateInvitationCode(authorization: String, contactId: Int) = error("không dùng")
+        override suspend fun removeContact(authorization: String, contactId: Int) = error("không dùng")
+        override suspend fun getConsentHistory(authorization: String, contactId: Int) = error("không dùng")
+        override suspend fun revokeInvitation(authorization: String, contactId: Int) = error("không dùng")
+        override suspend fun updateAlertPermission(authorization: String, contactId: Int, request: UpdateAlertPermissionRequestDto) = error("không dùng")
+        override suspend fun getLinkedStudents(authorization: String) = error("không dùng")
+        override suspend fun acceptInvitation(authorization: String, request: AcceptInvitationRequestDto) = error("không dùng")
+    }
+
+    private fun contact(id: Int, status: String) = ContactInvitationResponseDto(
+        contactId = id, fullName = "Người $id", phoneNumber = "091234567$id", priority = id, status = status
+    )
+
+    @Test
+    fun getStudentProfile_countsVerifiedAndPendingContacts() = runBlocking {
+        val repo = RemoteStudentProfileRepository(
+            apiService = FakeApiService(),
+            sessionManager = testSessionManager,
+            ioDispatcher = Dispatchers.Unconfined,
+            contactApiService = FakeContactCountApi(listOf(contact(1, "ACCEPTED"), contact(2, "PENDING"), contact(3, "EXPIRED")))
+        )
+
+        val profile = repo.getStudentProfile().getOrThrow()
+
+        assertEquals(1, profile.verifiedContactsCount)
+        assertEquals(1, profile.pendingContactsCount)
+    }
+
+    @Test
+    fun getStudentProfile_contactsApiFails_stillLoadsProfileWithZeroCounts() = runBlocking {
+        val repo = RemoteStudentProfileRepository(
+            apiService = FakeApiService(),
+            sessionManager = testSessionManager,
+            ioDispatcher = Dispatchers.Unconfined,
+            contactApiService = FakeContactCountApi(emptyList(), fail = true)
+        )
+
+        val profile = repo.getStudentProfile().getOrThrow()
+
+        assertEquals("Nguyen Huu Tinh", profile.fullName)
+        assertEquals(0, profile.verifiedContactsCount)
+        assertEquals(0, profile.pendingContactsCount)
     }
 }

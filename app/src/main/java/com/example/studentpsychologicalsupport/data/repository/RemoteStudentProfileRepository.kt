@@ -2,6 +2,7 @@ package com.example.studentpsychologicalsupport.data.repository
 
 import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.data.remote.NetworkModule
+import com.example.studentpsychologicalsupport.data.remote.api.ContactApiService
 import com.example.studentpsychologicalsupport.data.remote.api.StudentProfileApiService
 import com.example.studentpsychologicalsupport.domain.model.CounselorGuidance
 import com.example.studentpsychologicalsupport.domain.model.StudentProfile
@@ -18,7 +19,9 @@ import org.json.JSONObject
 class RemoteStudentProfileRepository(
     private val apiService: StudentProfileApiService = NetworkModule.studentProfileApiService,
     sessionManager: SessionManager? = null,
-    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
+    /** Dùng để đếm người liên hệ đã xác minh / chờ xác minh; null thì bỏ qua (giữ 0) */
+    private val contactApiService: ContactApiService? = NetworkModule.contactApiService
 ) : StudentProfileRepository {
 
     private val explicitSessionManager: SessionManager? = sessionManager
@@ -41,6 +44,8 @@ class RemoteStudentProfileRepository(
                 supportProfileResponse.body()?.data
             } else null
 
+            val contactCounts = countContacts(authHeader)
+
             val fullName = studentDto?.fullName ?: currentSessionManager?.getSession()?.fullName ?: "Sinh viên"
             val studentCode = studentDto?.studentCode ?: currentSessionManager?.getSession()?.studentCode ?: ""
             val faculty = studentDto?.faculty ?: "Chưa cập nhật khoa"
@@ -58,14 +63,34 @@ class RemoteStudentProfileRepository(
                 counselorName = supportDto?.counselorName,
                 assignedDate = supportDto?.assignedDate,
                 status = mapSupportStatusLabel(supportDto?.status),
-                verifiedContactsCount = if (studentDto?.isPhoneVerified == true) 1 else 0,
-                pendingContactsCount = 0,
+                // Trước đây lấy nhầm "SĐT sinh viên đã xác minh" nên luôn 0/1; giờ đếm từ danh sách người liên hệ thật
+                verifiedContactsCount = contactCounts.first,
+                pendingContactsCount = contactCounts.second,
                 psychologicalHistoryNotes = supportDto?.summary
             )
 
             Result.success(profile)
         } catch (e: Exception) {
             Result.failure(e)
+        }
+    }
+
+    /**
+     * Đếm người liên hệ của sinh viên: (đã xác minh, chờ xác minh). Lời mời hết hạn không tính.
+     * Lỗi mạng / API không chặn màn Cá nhân: trả (0, 0).
+     */
+    private suspend fun countContacts(authHeader: String): Pair<Int, Int> {
+        val api = contactApiService ?: return 0 to 0
+        return try {
+            val response = api.getContacts(authHeader)
+            val contacts = if (response.isSuccessful) response.body()?.data.orEmpty() else emptyList()
+            val verified = contacts.count { it.status == "ACCEPTED" }
+            val pending = contacts.count { it.status == "PENDING" }
+            verified to pending
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            0 to 0
         }
     }
 
