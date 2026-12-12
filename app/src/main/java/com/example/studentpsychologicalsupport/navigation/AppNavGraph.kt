@@ -23,6 +23,7 @@ import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.data.repository.RemoteAuthRepository
 import com.example.studentpsychologicalsupport.push.AppFirebaseMessagingService
 import com.example.studentpsychologicalsupport.push.FcmTokenSyncManager
+import com.example.studentpsychologicalsupport.push.RequestStudentPermissions
 import com.example.studentpsychologicalsupport.push.rememberNotificationPermissionState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -312,7 +313,7 @@ fun NavGraphBuilder.studentGraph(navController: NavHostController) {
         route = Routes.Student.ROOT
     ) {
         composable(Routes.Student.HOME) {
-            rememberNotificationPermissionState()
+            RequestStudentPermissions()
             val tokenSyncManager = remember { FcmTokenSyncManager() }
             LaunchedEffect(Unit) {
                 tokenSyncManager.syncCurrentToken(SessionManager.getInstanceOrNull())
