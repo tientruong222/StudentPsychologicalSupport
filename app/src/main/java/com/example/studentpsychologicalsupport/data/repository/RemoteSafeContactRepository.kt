@@ -336,7 +336,8 @@ class RemoteSafeContactRepository(
             phoneSource = dto.phoneSource,
             isCounselorAssigned = dto.counselorAssigned,
             isFalseSos = dto.falseSos,
-            location = locationText
+            location = locationText,
+            canHelp = dto.canHelp
         )
     }
 
