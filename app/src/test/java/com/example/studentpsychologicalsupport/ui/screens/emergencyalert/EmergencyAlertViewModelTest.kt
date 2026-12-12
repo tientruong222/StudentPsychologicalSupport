@@ -34,26 +34,6 @@ class EmergencyAlertViewModelTest {
     }
 
     @Test
-    fun loadAlert_preselectsSavedServerResponse() = runBlocking {
-        val repo = object : com.example.studentpsychologicalsupport.domain.repository.SafeContactRepository by FakeSafeContactRepository() {
-            override suspend fun getEmergencyAlert(alertId: String, role: UserRole) = Result.success(
-                com.example.studentpsychologicalsupport.domain.model.StudentAlert(
-                    id = "9", eventCode = "CB-1", studentName = "SV", timestamp = "—",
-                    isClosed = false, statusText = "Có thể hỗ trợ", canHelp = false
-                )
-            )
-        }
-        val viewModel = EmergencyAlertViewModel(
-            alertId = "9",
-            repository = repo,
-            userRole = UserRole.CONTACT,
-            dispatcher = Dispatchers.Unconfined
-        )
-
-        assertEquals(AlertResponseChoice.CANNOT_SUPPORT, viewModel.uiState.value.selectedChoice)
-    }
-
-    @Test
     fun loadAlert_asStudent_accessDenied() = runBlocking {
         val repo = FakeSafeContactRepository()
         val viewModel = EmergencyAlertViewModel(

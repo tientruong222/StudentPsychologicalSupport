@@ -5,7 +5,7 @@ package com.example.studentpsychologicalsupport.domain.model
  * Có đủ 3 trạng thái theo thiết kế Stitch:
  * 1. [PENDING]: Chờ tiếp nhận (Warning - Vàng hổ phách)
  * 2. [ACCEPTED]: Đã tiếp nhận (Success - Xanh ngọc)
- * 3. [CONVERTED_TO_APPOINTMENT]: BE trả CLOSED; hiển thị "Đã kết thúc" vì yêu cầu/SOS đóng không nhất thiết có lịch hẹn
+ * 3. [CONVERTED_TO_APPOINTMENT]: Đã chuyển lịch hẹn (Info - Xanh dương nhạt)
  */
 enum class SupportRequestStatus {
     PENDING,

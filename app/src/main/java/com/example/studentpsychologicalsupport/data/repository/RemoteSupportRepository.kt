@@ -358,11 +358,10 @@ class RemoteSupportRepository(
         }
 
         val createdAt = dto.createdAt.orEmpty()
-        // "2026-12-10T20:38:12" -> "Gửi 20:38 10/12/2026", cùng kiểu hiển thị với màn SOS
-        val isoMatch = Regex("""^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})""").find(createdAt)
-        val formattedTime = if (isoMatch != null) {
-            val (y, mo, d, h, mi) = isoMatch.destructured
-            "Gửi $h:$mi $d/$mo/$y"
+        val formattedTime = if (createdAt.contains("T")) {
+            val parts = createdAt.split("T")
+            val time = if (parts.size > 1) parts[1].take(5) else ""
+            "Gửi ${parts[0]} $time".trim()
         } else if (createdAt.isNotBlank()) {
             "Gửi $createdAt"
         } else {

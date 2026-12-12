@@ -31,8 +31,6 @@ data class SosEvent(
     val nextShiftTime: String? = null,
     val primaryContactName: String? = null,
     val primaryContactPhone: String? = null,
-    /** Nhãn trạng thái báo liên hệ chính đã sẵn để hiển thị; null thì chỉ hiện tên. */
-    val primaryContactStatus: String? = null,
     val timelineSteps: List<SosTimelineStep> = emptyList(),
     val supplementaryNote: String? = null,
     val isCancelled: Boolean = false

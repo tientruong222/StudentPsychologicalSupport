@@ -44,9 +44,5 @@ data class SosResponseDto(
 
     /** Đã có chuyên viên phụ trách. Null khi BE cũ chưa trả trường này. */
     @SerializedName("acknowledged")
-    val acknowledged: Boolean? = null,
-
-    /** Trạng thái giao cảnh báo tới liên hệ chính: PENDING/DELIVERED/FAILED/CANCELLED; null nếu chưa gửi hoặc BE cũ. */
-    @SerializedName("primaryContactDelivery")
-    val primaryContactDelivery: String? = null
+    val acknowledged: Boolean? = null
 )

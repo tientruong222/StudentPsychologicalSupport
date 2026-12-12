@@ -229,7 +229,7 @@
     <string name="request_sent_btn_new">Gửi yêu cầu mới</string>
     <string name="request_sent_status_pending">Chờ tiếp nhận</string>
     <string name="request_sent_status_accepted">Đã tiếp nhận</string>
-    <string name="request_sent_status_converted">Đã kết thúc</string>
+    <string name="request_sent_status_converted">Đã chuyển lịch hẹn</string>
     <string name="request_sent_empty">Chưa có yêu cầu hỗ trợ nào được gửi.</string>
 
     <!-- Module 4.1: Survey Screen Strings -->

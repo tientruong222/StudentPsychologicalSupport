@@ -312,7 +312,6 @@ class RemoteSosRepository(
             status = if (isOffHours) SosStatus.OFF_HOURS else SosStatus.SENT,
             primaryContactName = dto.primaryContactName,
             primaryContactPhone = dto.primaryContactPhone,
-            primaryContactStatus = contactDeliveryLabel(dto.primaryContactDelivery),
             nextShiftTime = if (isOffHours) EmergencyHotlineStore.serviceHoursFlow.value else null,
             timelineSteps = steps,
             isCancelled = false
@@ -323,14 +322,6 @@ class RemoteSosRepository(
      * NEED_RECONTACT / OVERDUE có thể là chưa ai nhận (báo người liên hệ lỗi, quá hạn) nên không suy từ
      * "khác PENDING". BE cũ chưa có trường acknowledged thì chỉ tin các trạng thái chắc chắn đã có người nhận.
      */
-    /** Chỉ ghi "đã báo" khi cảnh báo thật sự giao thành công. */
-    internal fun contactDeliveryLabel(status: String?): String? = when (status) {
-        "DELIVERED" -> "Đã báo qua ứng dụng"
-        "PENDING" -> "Đang gửi thông báo"
-        "FAILED", "CANCELLED", "BLOCKED" -> "Chưa báo được, chuyên viên sẽ liên hệ"
-        else -> null
-    }
-
     internal fun isClaimedByCounselor(dto: SosResponseDto): Boolean =
         dto.acknowledged ?: (dto.status in setOf("ACKNOWLEDGED", "IN_PROGRESS", "CLOSED"))
 
