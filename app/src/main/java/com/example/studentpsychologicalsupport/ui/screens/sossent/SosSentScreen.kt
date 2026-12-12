@@ -272,7 +272,7 @@ fun SosSentContent(
                             event.primaryContactName?.takeIf { it.isNotBlank() }?.let { contact ->
                                 DetailRow(
                                     label = stringResource(R.string.sos_sent_contact_label),
-                                    value = "$contact · Đã báo qua ứng dụng"
+                                    value = event.primaryContactStatus?.let { "$contact · $it" } ?: contact
                                 )
                             }
                         }

@@ -62,7 +62,8 @@ data class StudentAlert(
     val phoneSource: String? = null,
     val isCounselorAssigned: Boolean = false,
     val isFalseSos: Boolean = false,
-    val location: String? = null // Vị trí chỉ hiển thị nếu sinh viên đã cho phép
+    val location: String? = null, // Vị trí chỉ hiển thị nếu sinh viên đã cho phép
+    val canHelp: Boolean? = null // Câu trả lời đã lưu trên server; null = chưa trả lời
 )
 
 /**

@@ -283,6 +283,27 @@ class RemoteSosRepositoryTest {
     }
 
     @Test
+    fun getSosEvent_contactStatusFollowsActualDelivery() = runBlocking {
+        fun body(extra: String) = """{"code":200,"data":{"requestId":779,"requestCode":"SOS-DL","status":"PENDING","primaryContactName":"Me"$extra}}"""
+        listOf(""","primaryContactDelivery":"DELIVERED"""", ""","primaryContactDelivery":"FAILED"""", "").forEach {
+            mockWebServer.enqueue(MockResponse().setResponseCode(200).setHeader("Content-Type", "application/json").setBody(body(it)))
+        }
+        val repository = RemoteSosRepository(
+            sosApiService = sosApiService,
+            explicitSessionManager = sessionManager,
+            explicitPendingStorage = pendingStorage,
+            ioDispatcher = Dispatchers.Unconfined
+        )
+        suspend fun status() = repository.getSosEvent("CURRENT_SOS", UserRole.STUDENT).getOrThrow().primaryContactStatus
+
+        assertEquals("Đã báo qua ứng dụng", status())
+        // Gửi lỗi: không được ghi "đã báo"
+        assertEquals("Chưa báo được, chuyên viên sẽ liên hệ", status())
+        // BE cũ không có trường: chỉ hiện tên, không khẳng định gì
+        assertNull(status())
+    }
+
+    @Test
     fun getSosEvent_withoutActiveSos_failsInsteadOfReturningFakeData() = runBlocking {
         mockWebServer.enqueue(MockResponse().setResponseCode(200).setHeader("Content-Type", "application/json")
             .setBody("""{"code":200,"data":null}"""))

@@ -54,10 +54,15 @@ class EmergencyAlertViewModel(
         viewModelScope.launch(dispatcher) {
             val result = repository.getEmergencyAlert(alertId, userRole)
             if (result.isSuccess) {
+                val loaded = result.getOrNull()
                 _uiState.update {
                     it.copy(
                         isLoading = false,
-                        alert = result.getOrNull(),
+                        alert = loaded,
+                        // Tô sẵn câu trả lời đã lưu để người liên hệ biết mình đã chọn gì
+                        selectedChoice = it.selectedChoice ?: loaded?.canHelp?.let { help ->
+                            if (help) AlertResponseChoice.CAN_SUPPORT else AlertResponseChoice.CANNOT_SUPPORT
+                        },
                         errorMessage = null
                     )
                 }
