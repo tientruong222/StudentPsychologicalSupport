@@ -1,7 +1,9 @@
 package com.example.studentpsychologicalsupport.ui.screens.safecontacts
 
 import com.example.studentpsychologicalsupport.data.fake.FakeSafeContactRepository
+import com.example.studentpsychologicalsupport.domain.model.SafeContact
 import com.example.studentpsychologicalsupport.domain.model.UserRole
+import com.example.studentpsychologicalsupport.domain.repository.SafeContactRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -90,5 +92,53 @@ class SafeContactsViewModelTest {
         val state = viewModel.uiState.value
         assertFalse(state.isLoading)
         assertNotNull(state.errorMessage)
+    }
+
+    @Test
+    fun onScreenResumed_skipsInitialResumeThenReloadsFreshContacts() = runBlocking {
+        val backing = mutableListOf<SafeContact>()
+        var fetchCount = 0
+        val delegate = FakeSafeContactRepository()
+        val repo = object : SafeContactRepository by delegate {
+            override suspend fun getSafeContacts(role: UserRole): Result<List<SafeContact>> {
+                fetchCount++
+                return Result.success(backing.toList())
+            }
+        }
+
+        val viewModel = SafeContactsViewModel(
+            repository = repo,
+            userRole = UserRole.STUDENT,
+            dispatcher = Dispatchers.Unconfined
+        )
+
+        assertEquals(1, fetchCount)
+        assertTrue(viewModel.uiState.value.contacts.isEmpty())
+
+        // Lần ON_RESUME đầu tiên ngay sau khi vào màn hình không gọi lặp API
+        viewModel.onScreenResumed()
+        assertEquals(1, fetchCount)
+
+        // Sau khi quay lại từ AddContactScreen, onScreenResumed() phải tải lại danh sách mới
+        backing.add(
+            SafeContact(
+                id = "sc-new",
+                name = "Nguyen Thi Lan",
+                relationship = "Mẹ",
+                maskedPhone = "09••••• 160",
+                isPrimary = true,
+                isVerified = true,
+                allowSosAlert = true
+            )
+        )
+        viewModel.onScreenResumed()
+
+        assertEquals(2, fetchCount)
+        val updated = viewModel.uiState.value
+        assertFalse(updated.isLoading)
+        assertNull(updated.errorMessage)
+        assertEquals(1, updated.contacts.size)
+        assertEquals("sc-new", updated.contacts.first().id)
+        assertTrue(updated.contacts.first().isVerified)
     }
 }

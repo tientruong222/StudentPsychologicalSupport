@@ -26,11 +26,22 @@ class SafeContactsViewModel(
     private val _uiState = MutableStateFlow(SafeContactsUiState(isLoading = true))
     val uiState: StateFlow<SafeContactsUiState> = _uiState.asStateFlow()
 
+    // Bỏ qua lần ON_RESUME đầu tiên ngay sau init{}; mọi lần quay lại sau đó đều tải lại danh sách.
+    private var skipNextResumeRefresh: Boolean = true
+
     init {
-        loadContacts()
+        loadContacts(showLoading = true)
     }
 
-    fun loadContacts() {
+    fun onScreenResumed() {
+        if (skipNextResumeRefresh) {
+            skipNextResumeRefresh = false
+            return
+        }
+        loadContacts(showLoading = false)
+    }
+
+    fun loadContacts(showLoading: Boolean = true) {
         if (userRole != UserRole.STUDENT) {
             _uiState.update {
                 it.copy(
@@ -42,7 +53,12 @@ class SafeContactsViewModel(
             return
         }
 
-        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+        _uiState.update {
+            it.copy(
+                isLoading = if (showLoading) true else it.isLoading,
+                errorMessage = null
+            )
+        }
         viewModelScope.launch(dispatcher) {
             val result = repository.getSafeContacts(userRole)
             if (result.isSuccess) {
