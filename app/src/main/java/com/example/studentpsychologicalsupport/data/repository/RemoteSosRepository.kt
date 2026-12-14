@@ -21,12 +21,21 @@ import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.*
 
+
+/** Chờ GPS tối đa bao lâu để gửi bổ sung vị trí khi lần bấm SOS chưa kịp có tọa độ */
+internal const val LATE_LOCATION_TIMEOUT_MS = 20_000L
+
+/** Sống ngoài ViewModel: sinh viên rời màn hình SOS thì việc gửi bổ sung vị trí vẫn tiếp tục */
+private val sosLateLocationScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
 internal const val NO_ACTIVE_SOS_MESSAGE = "Không có tín hiệu SOS nào đang hoạt động. Sự kiện có thể đã kết thúc."
 
@@ -37,6 +46,8 @@ internal const val NO_ACTIVE_SOS_MESSAGE = "Không có tín hiệu SOS nào đan
  * - Ngoại lệ 401: Trả về [UnauthorizedSosException] để UI không điều hướng về màn hình đăng nhập.
  * - Ngoại lệ mạng: Xếp hàng tự gửi lại qua [SosAlertWorker] với ExistingWorkPolicy.KEEP.
  * - Tọa độ: Nhận từ LocationHelper (tối đa 2s, không chặn) và xóa sạch khi hoàn tất.
+ *   Nếu 2s chưa có GPS, sau khi SOS gửi thành công sẽ tiếp tục chờ vị trí (tối đa 20s) rồi gửi bổ sung:
+ *   backend chỉ cập nhật tọa độ cho SOS đang mở, không tạo sự kiện mới.
  * - Hỗ trợ kiểm tra active SOS và hủy SOS trực tiếp lên backend.
  */
 class RemoteSosRepository(
@@ -48,7 +59,10 @@ class RemoteSosRepository(
     private val onEnqueueWorker: (() -> Unit)? = null,
     private val fallbackRepository: SosRepository = FakeSosRepository(),
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    private val gson: Gson = Gson()
+    private val gson: Gson = Gson(),
+    private val backgroundScope: CoroutineScope = sosLateLocationScope,
+    /** Thay LocationHelper trong test; null thì dùng [locationHelper] */
+    private val lateLocationProvider: (suspend (Long) -> LocationCoordinates?)? = null
 ) : SosRepository {
 
     private val sessionManager: SessionManager?
@@ -114,6 +128,9 @@ class RemoteSosRepository(
                 // Gửi thành công: xóa dữ liệu chờ và tọa độ
                 pendingStorage?.clearPendingSos()
                 val dto = response.body()!!.data!!
+                if (pending.latitude == null || pending.longitude == null) {
+                    sendLateLocation(authHeader, triggeredAtStr)
+                }
                 Result.success(mapDtoToDomain(dto))
             } else {
                 val code = response.code()
@@ -141,6 +158,35 @@ class RemoteSosRepository(
             Result.failure(NetworkSosException())
         } catch (e: Exception) {
             Result.failure(e)
+        }
+    }
+
+    /**
+     * Lần bấm SOS chưa kịp có GPS (máy vừa bật vị trí, trong nhà...): chờ thêm rồi gửi bổ sung để
+     * chuyên viên và người liên hệ thấy vị trí. Không có vị trí hoặc lỗi thì bỏ qua, SOS đã gửi xong.
+     */
+    private fun sendLateLocation(authHeader: String, triggeredAtStr: String) {
+        if (lateLocationProvider == null && locationHelper == null) return
+        if (!LocationPrivacyStore.shouldAttachLocationOnSos()) return
+        backgroundScope.launch {
+            try {
+                val coords = (lateLocationProvider?.invoke(LATE_LOCATION_TIMEOUT_MS)
+                    ?: locationHelper?.getCurrentLocation(LATE_LOCATION_TIMEOUT_MS)) ?: return@launch
+                // Khóa mới: khóa cũ đã gắn với lần gửi không có tọa độ. SOS đang mở nên backend chỉ cập nhật vị trí
+                sosApiService.triggerSos(
+                    authHeader,
+                    TriggerSosRequestDto(
+                        idempotencyKey = UUID.randomUUID().toString(),
+                        latitude = coords.latitude,
+                        longitude = coords.longitude,
+                        triggeredAt = triggeredAtStr
+                    )
+                )
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Gửi bổ sung vị trí là phụ, không làm ảnh hưởng luồng SOS
+            }
         }
     }
 
