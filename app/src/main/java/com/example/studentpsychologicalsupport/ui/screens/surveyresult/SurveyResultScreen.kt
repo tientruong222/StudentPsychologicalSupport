@@ -334,7 +334,7 @@ fun SurveyResultScreenPreview() {
                     dateString = "22/10/2026",
                     score = 5,
                     maxScore = 15,
-                    levelDescription = "Mức độ ghi nhận: Căng thẳng nhẹ (Dữ liệu mẫu tham khảo)",
+                    levelDescription = "Mức độ ghi nhận: Căng thẳng nhẹ",
                     status = "Hoàn tất"
                 )
             ),

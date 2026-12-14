@@ -171,7 +171,7 @@ private fun AppTextFieldPreview() {
                 value = "",
                 onValueChange = {},
                 label = "Mã sinh viên hoặc email trường",
-                placeholder = "VD: [MSSV]@[trường].edu.vn"
+                placeholder = "VD: 23520001@gm.uit.edu.vn"
             )
             Spacer(modifier = Modifier.height(12.dp))
             AppTextField(

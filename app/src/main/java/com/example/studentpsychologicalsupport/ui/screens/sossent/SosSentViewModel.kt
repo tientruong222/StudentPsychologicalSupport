@@ -35,6 +35,32 @@ class SosSentViewModel(
         }
     }
 
+    fun refreshSilently() {
+        val remoteRepo = repository as? RemoteSosRepository ?: return
+        viewModelScope.launch(dispatcher) {
+            val result = remoteRepo.checkActiveSos()
+            result.onSuccess { activeEvent ->
+                if (activeEvent == null) {
+                    _uiState.update { state ->
+                        if (state.isClosedByCounselor) state
+                        else state.copy(
+                            isClosedByCounselor = true,
+                            userMessage = "Sự kiện SOS đã được chuyên viên kết thúc."
+                        )
+                    }
+                } else {
+                    _uiState.update { state ->
+                        state.copy(
+                            event = activeEvent,
+                            isCancelled = state.isCancelled || activeEvent.isCancelled,
+                            isClosedByCounselor = false
+                        )
+                    }
+                }
+            }
+        }
+    }
+
     private fun startPollingActiveSos() {
         val remoteRepo = repository as? RemoteSosRepository ?: return
         viewModelScope.launch(dispatcher) {
@@ -58,7 +84,7 @@ class SosSentViewModel(
                         _uiState.update { state ->
                             state.copy(
                                 event = activeEvent,
-                                isCancelled = activeEvent.isCancelled,
+                                isCancelled = state.isCancelled || activeEvent.isCancelled,
                                 isClosedByCounselor = false
                             )
                         }

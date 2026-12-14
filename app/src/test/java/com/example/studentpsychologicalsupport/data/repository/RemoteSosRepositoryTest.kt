@@ -422,4 +422,36 @@ class RemoteSosRepositoryTest {
 
         assertEquals(1, mockWebServer.requestCount)
     }
+
+    @Test
+    fun triggerSos_mapsNextServiceWindowAndMisclickReported() = runBlocking {
+        val jsonResponse = """
+            {
+                "code": 201,
+                "message": "OK",
+                "data": {
+                    "requestId": 890,
+                    "requestCode": "SOS-20261215-OOH2",
+                    "status": "PENDING",
+                    "source": "STUDENT_SOS",
+                    "outOfHours": true,
+                    "nextServiceWindow": "08:00 ngày mai (Thứ 4)",
+                    "serviceHoursDisplay": "Thứ 2: 08:00–17:00 · Thứ 4 – Thứ 6: 08:00–17:00",
+                    "misclickReported": true,
+                    "createdAt": "2026-12-15T06:00:00"
+                }
+            }
+        """.trimIndent()
+        mockWebServer.enqueue(MockResponse().setResponseCode(201).setHeader("Content-Type", "application/json").setBody(jsonResponse))
+
+        val event = RemoteSosRepository(
+            sosApiService = sosApiService,
+            explicitSessionManager = sessionManager,
+            explicitPendingStorage = pendingStorage,
+            ioDispatcher = Dispatchers.Unconfined
+        ).triggerSos(UserRole.STUDENT).getOrThrow()
+
+        assertEquals("08:00 ngày mai (Thứ 4)", event.nextShiftTime)
+        assertTrue(event.isCancelled)
+    }
 }

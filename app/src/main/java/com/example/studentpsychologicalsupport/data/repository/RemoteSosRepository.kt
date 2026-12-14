@@ -351,6 +351,13 @@ class RemoteSosRepository(
         )
 
         val isOffHours = dto.outOfHours == true
+        if (context != null && !dto.serviceHoursDisplay.isNullOrBlank()) {
+            EmergencyHotlineStore.update(
+                phone = EmergencyHotlineStore.getCachedPhone(),
+                unitName = EmergencyHotlineStore.getCachedUnitName(),
+                serviceHoursDisplay = dto.serviceHoursDisplay
+            )
+        }
         return SosEvent(
             id = (dto.requestId ?: 0).toString(),
             eventCode = dto.requestCode ?: "SOS-UNKNOWN",
@@ -359,9 +366,15 @@ class RemoteSosRepository(
             primaryContactName = dto.primaryContactName,
             primaryContactPhone = dto.primaryContactPhone,
             primaryContactStatus = contactDeliveryLabel(dto.primaryContactDelivery),
-            nextShiftTime = if (isOffHours) EmergencyHotlineStore.serviceHoursFlow.value else null,
+            nextShiftTime = if (isOffHours) {
+                dto.nextServiceWindow?.takeIf { it.isNotBlank() }
+                    ?: dto.serviceHoursDisplay?.takeIf { it.isNotBlank() }
+                    ?: EmergencyHotlineStore.serviceHoursFlow.value
+            } else {
+                null
+            },
             timelineSteps = steps,
-            isCancelled = false
+            isCancelled = dto.misclickReported == true
         )
     }
 

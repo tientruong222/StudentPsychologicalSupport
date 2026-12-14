@@ -59,10 +59,11 @@ class EmergencyAlertViewModel(
                     it.copy(
                         isLoading = false,
                         alert = loaded,
-                        // Tô sẵn câu trả lời đã lưu để người liên hệ biết mình đã chọn gì
+                        // Tô sẵn câu trả lời và trạng thái xác nhận từ server
                         selectedChoice = it.selectedChoice ?: loaded?.canHelp?.let { help ->
                             if (help) AlertResponseChoice.CAN_SUPPORT else AlertResponseChoice.CANNOT_SUPPORT
                         },
+                        isConfirmedReceived = it.isConfirmedReceived || loaded?.isAcknowledged == true || loaded?.canHelp != null,
                         errorMessage = null
                     )
                 }
@@ -92,6 +93,7 @@ class EmergencyAlertViewModel(
                         userMessage = "Đã ghi nhận phản hồi của bạn."
                     )
                 }
+                refreshAlert(silent = true)
             } else {
                 _uiState.update {
                     it.copy(
@@ -113,6 +115,7 @@ class EmergencyAlertViewModel(
                         userMessage = "Đã xác nhận tiếp nhận thông tin cảnh báo."
                     )
                 }
+                refreshAlert(silent = true)
             } else {
                 _uiState.update {
                     it.copy(

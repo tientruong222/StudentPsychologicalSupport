@@ -98,4 +98,20 @@ class SosSentViewModelTest {
         assertFalse(state.isLoading)
         assertNotNull(state.errorMessage)
     }
+
+    @Test
+    fun confirmCancelMisclick_preservesCancelledStateAfterReload() = runBlocking {
+        val repo = FakeSosRepository(targetStatus = SosStatus.SENT)
+        val viewModel = SosSentViewModel(
+            repository = repo,
+            currentUserRole = UserRole.STUDENT,
+            dispatcher = Dispatchers.Unconfined,
+            enablePolling = false
+        )
+
+        viewModel.confirmCancelMisclick()
+        assertTrue(viewModel.uiState.value.isCancelled)
+        viewModel.refreshSilently()
+        assertTrue(viewModel.uiState.value.isCancelled)
+    }
 }

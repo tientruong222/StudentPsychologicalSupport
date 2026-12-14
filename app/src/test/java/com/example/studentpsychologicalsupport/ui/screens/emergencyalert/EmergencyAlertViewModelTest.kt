@@ -51,6 +51,28 @@ class EmergencyAlertViewModelTest {
         )
 
         assertEquals(AlertResponseChoice.CANNOT_SUPPORT, viewModel.uiState.value.selectedChoice)
+        assertTrue(viewModel.uiState.value.isConfirmedReceived)
+    }
+
+    @Test
+    fun loadAlert_unacknowledgedAlert_keepsConfirmButtonEnabled() = runBlocking {
+        val repo = object : com.example.studentpsychologicalsupport.domain.repository.SafeContactRepository by FakeSafeContactRepository() {
+            override suspend fun getEmergencyAlert(alertId: String, role: UserRole) = Result.success(
+                com.example.studentpsychologicalsupport.domain.model.StudentAlert(
+                    id = "10", eventCode = "CB-2", studentName = "SV", timestamp = "—",
+                    isClosed = false, statusText = "Đang chờ phản hồi", canHelp = null, isAcknowledged = false
+                )
+            )
+        }
+        val viewModel = EmergencyAlertViewModel(
+            alertId = "10",
+            repository = repo,
+            userRole = UserRole.CONTACT,
+            dispatcher = Dispatchers.Unconfined
+        )
+
+        assertFalse(viewModel.uiState.value.isConfirmedReceived)
+        assertNull(viewModel.uiState.value.selectedChoice)
     }
 
     @Test

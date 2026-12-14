@@ -113,9 +113,19 @@ fun AppNavGraph(
                 launchSingleTop = true
             }
             onConsumePendingAlertId()
-        } else if (alertId != null && session.role.equals("CONTACT", ignoreCase = true)) {
-            navController.navigate(Routes.Contact.emergencyAlert(alertId)) {
-                launchSingleTop = true
+        } else if (session.role.equals("CONTACT", ignoreCase = true) &&
+            (alertId != null ||
+                type == AppFirebaseMessagingService.TYPE_SOS_ALERT ||
+                type == AppFirebaseMessagingService.TYPE_CONTACT_ALERT_UPDATE)
+        ) {
+            if (alertId != null) {
+                navController.navigate(Routes.Contact.emergencyAlert(alertId)) {
+                    launchSingleTop = true
+                }
+            } else {
+                navController.navigate(Routes.Contact.ALERTS) {
+                    launchSingleTop = true
+                }
             }
             onConsumePendingAlertId()
         }

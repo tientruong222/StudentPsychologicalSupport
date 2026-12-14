@@ -133,7 +133,7 @@ class RemoteSurveyRepository(
         val formattedDate = formatDateString(dto.createdAt)
         val score = dto.score?.toInt() ?: 0
         val maxScore = dto.maxScore ?: 15
-        val levelDesc = dto.levelDescription ?: "Mức độ ghi nhận: ${dto.level ?: "Bình thường"} (Dữ liệu mẫu tham khảo)"
+        val levelDesc = dto.levelDescription ?: "Mức độ ghi nhận: ${dto.level ?: "Bình thường"}"
 
         return SurveyResult(
             id = dto.resultId.toString(),
