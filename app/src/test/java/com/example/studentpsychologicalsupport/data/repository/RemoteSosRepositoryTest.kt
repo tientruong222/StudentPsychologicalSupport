@@ -1,5 +1,6 @@
 package com.example.studentpsychologicalsupport.data.repository
 
+import com.example.studentpsychologicalsupport.data.local.LocationCoordinates
 import com.example.studentpsychologicalsupport.data.local.PendingSos
 import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.data.local.SosPendingStorage
@@ -10,6 +11,7 @@ import com.example.studentpsychologicalsupport.domain.model.UnauthorizedSosExcep
 import com.example.studentpsychologicalsupport.domain.model.UserRole
 import com.example.studentpsychologicalsupport.domain.model.UserSession
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
@@ -366,5 +368,58 @@ class RemoteSosRepositoryTest {
         assertEquals(SosStatus.OFF_HOURS, event?.status)
         assertNotNull(event?.nextShiftTime)
         assertEquals("22:15 08/12/2026", event?.timestamp)
+    }
+
+    // ---------- Gửi bổ sung vị trí khi lần bấm SOS chưa kịp có GPS ----------
+
+    private fun sosOk() = MockResponse()
+        .setResponseCode(201)
+        .setHeader("Content-Type", "application/json")
+        .setBody("""{"code":201,"message":"OK","data":{"requestId":999,"requestCode":"SOS-1","status":"PENDING","source":"STUDENT_SOS","createdAt":"2026-12-14T15:48:00"}}""")
+
+    @Test
+    fun triggerSos_withoutGps_sendsLateLocationWithNewKey() = runBlocking {
+        mockWebServer.enqueue(sosOk())
+        mockWebServer.enqueue(sosOk())
+
+        val result = coroutineScope {
+            RemoteSosRepository(
+                sosApiService = sosApiService,
+                explicitSessionManager = sessionManager,
+                explicitPendingStorage = pendingStorage,
+                onEnqueueWorker = { workerEnqueuedCount++ },
+                ioDispatcher = Dispatchers.Unconfined,
+                backgroundScope = this,
+                lateLocationProvider = { LocationCoordinates(10.87, 106.80) }
+            ).triggerSos(UserRole.STUDENT)
+        } // coroutineScope chờ cả lần gửi bổ sung chạy xong
+
+        assertTrue(result.isSuccess)
+        assertEquals(2, mockWebServer.requestCount)
+        val first = mockWebServer.takeRequest().body.readUtf8()
+        val late = mockWebServer.takeRequest().body.readUtf8()
+        assertFalse(first.contains("\"latitude\":10.87"))
+        assertTrue(late.contains("\"latitude\":10.87"))
+        assertTrue(late.contains("\"longitude\":106.8"))
+        val key = Regex("\"idempotencyKey\":\"([^\"]+)\"")
+        assertNotEquals(key.find(first)?.groupValues?.get(1), key.find(late)?.groupValues?.get(1))
+    }
+
+    @Test
+    fun triggerSos_lateGpsUnavailable_sendsOnlyOnce() = runBlocking {
+        mockWebServer.enqueue(sosOk())
+
+        coroutineScope {
+            RemoteSosRepository(
+                sosApiService = sosApiService,
+                explicitSessionManager = sessionManager,
+                explicitPendingStorage = pendingStorage,
+                ioDispatcher = Dispatchers.Unconfined,
+                backgroundScope = this,
+                lateLocationProvider = { null }
+            ).triggerSos(UserRole.STUDENT)
+        }
+
+        assertEquals(1, mockWebServer.requestCount)
     }
 }
