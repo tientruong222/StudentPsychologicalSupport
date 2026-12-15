@@ -43,10 +43,12 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
 
         val type = message.data[KEY_TYPE] ?: TYPE_SOS_ALERT
         if (type == TYPE_APPOINTMENT_UPDATE) {
+            FcmRefreshBus.emit(type = type, targetId = message.data[KEY_APPOINTMENT_ID])
             showAppointmentNotification(message)
             return
         }
-        val alertId = message.data[KEY_ALERT_ID]?.takeIf { it.isNotBlank() } ?: DEFAULT_ALERT_ID
+        val alertId = message.data[KEY_ALERT_ID]?.takeIf { it.isNotBlank() }
+        FcmRefreshBus.emit(type = type, targetId = alertId ?: message.data["requestId"])
         showEmergencyNotification(type, alertId, message)
     }
 
@@ -87,7 +89,8 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
         )
 
         val notification = NotificationCompat.Builder(applicationContext, NotificationChannels.APPOINTMENT_CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notification_support)
+            .setColor(0xFF0D9488.toInt())
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -101,7 +104,7 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
         NotificationManagerCompat.from(applicationContext).notify(notifId, notification)
     }
 
-    private fun showEmergencyNotification(type: String, alertId: String, message: RemoteMessage) {
+    private fun showEmergencyNotification(type: String, alertId: String?, message: RemoteMessage) {
         NotificationChannels.createEmergencyChannel(applicationContext)
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -117,15 +120,15 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
         val intent = Intent(applicationContext, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra(EXTRA_NOTIFICATION_TYPE, type)
-            if (!isStudentUpdate) {
+            if (!isStudentUpdate && !alertId.isNullOrBlank()) {
                 putExtra(EXTRA_ALERT_ID, alertId)
             }
         }
 
         val notifId = when {
             isStudentUpdate -> TYPE_SOS_STATUS_UPDATE.hashCode()
-            isContactUpdate -> (TYPE_CONTACT_ALERT_UPDATE + alertId).hashCode()
-            else -> alertId.hashCode()
+            isContactUpdate -> (TYPE_CONTACT_ALERT_UPDATE + (alertId ?: "")).hashCode()
+            else -> (alertId ?: type).hashCode()
         }
         val pendingIntent = PendingIntent.getActivity(
             applicationContext,
@@ -150,7 +153,8 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
         }
 
         val notification = NotificationCompat.Builder(applicationContext, NotificationChannels.SOS_CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_notification_support)
+            .setColor(0xFFA73310.toInt())
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
@@ -183,6 +187,5 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
         const val EXTRA_NOTIFICATION_TYPE = "extra_notification_type"
         const val EXTRA_ALERT_ID = "extra_sos_alert_id"
         const val EXTRA_APPOINTMENT_ID = "extra_appointment_id"
-        private const val DEFAULT_ALERT_ID = "al-01"
     }
 }

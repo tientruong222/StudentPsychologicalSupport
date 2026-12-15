@@ -94,7 +94,7 @@ class FakeSurveyRepository(
         dateString = "22/10/2026",
         score = 5,
         maxScore = 15,
-        levelDescription = "Mức độ ghi nhận: Căng thẳng nhẹ (Dữ liệu mẫu tham khảo)",
+        levelDescription = "Mức độ ghi nhận: Căng thẳng nhẹ",
         status = "Hoàn tất"
     )
 
@@ -112,9 +112,9 @@ class FakeSurveyRepository(
         } else {
             val totalScore = answers.values.sum()
             val level = when {
-                totalScore <= 4 -> "Mức độ ghi nhận: Bình thường (Dữ liệu mẫu tham khảo)"
-                totalScore <= 9 -> "Mức độ ghi nhận: Căng thẳng nhẹ (Dữ liệu mẫu tham khảo)"
-                else -> "Mức độ ghi nhận: Cần chú ý theo dõi (Dữ liệu mẫu tham khảo)"
+                totalScore <= 4 -> "Mức độ ghi nhận: Bình thường"
+                totalScore <= 9 -> "Mức độ ghi nhận: Căng thẳng nhẹ"
+                else -> "Mức độ ghi nhận: Cần chú ý theo dõi"
             }
             val result = SurveyResult(
                 id = "res-${System.currentTimeMillis()}",

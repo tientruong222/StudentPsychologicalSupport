@@ -94,12 +94,11 @@ fun SafeContactsScreen(
     val uiState by viewModel.uiState.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    // Quay lại từ màn thêm / cài đặt người liên hệ thì tải lại danh sách (lần mở đầu tiên ViewModel đã tự tải)
+    // Quay lại từ màn thêm / cài đặt người liên hệ thì tải lại danh sách (bỏ qua lần ON_RESUME đầu tiên trong ViewModel)
     DisposableEffect(lifecycleOwner) {
-        var firstResume = true
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                if (firstResume) firstResume = false else viewModel.loadContacts()
+                viewModel.onScreenResumed()
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)

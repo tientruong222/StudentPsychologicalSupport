@@ -23,6 +23,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import java.util.Locale
 
 /**
  * Triển khai Remote kết nối API thật cho [SafeContactRepository] (Epic 3).
@@ -314,13 +315,14 @@ class RemoteSafeContactRepository(
             studentName = dto.studentName,
             timestamp = formatTimestamp(dto.triggeredAt ?: dto.sentAt),
             isClosed = dto.isClosed,
-            statusText = dto.statusText ?: if (dto.isNoResponse) "Chưa phản hồi" else "Đang chờ phản hồi"
+            statusText = dto.statusText ?: if (dto.isNoResponse) "Chưa phản hồi" else "Đang chờ phản hồi",
+            isAcknowledged = !dto.recipientAck.isNullOrBlank()
         )
     }
 
     private fun mapDetailToStudentAlert(dto: ContactAlertDetailDto): StudentAlert {
         val locationText = if (dto.latitude != null && dto.longitude != null) {
-            "${dto.latitude}, ${dto.longitude}"
+            String.format(Locale.US, "%.5f, %.5f", dto.latitude, dto.longitude)
         } else {
             null
         }
@@ -337,7 +339,8 @@ class RemoteSafeContactRepository(
             isCounselorAssigned = dto.counselorAssigned,
             isFalseSos = dto.falseSos,
             location = locationText,
-            canHelp = dto.canHelp
+            canHelp = dto.canHelp,
+            isAcknowledged = !dto.recipientAck.isNullOrBlank()
         )
     }
 

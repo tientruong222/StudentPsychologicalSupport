@@ -5,7 +5,7 @@
     <string name="login_title">Hỗ trợ tâm lý sinh viên</string>
     <string name="login_subtitle">Đăng nhập để đặt lịch tham vấn, theo dõi hỗ trợ và gửi SOS khi cần.</string>
     <string name="login_student_id_label">Mã sinh viên, email trường hoặc số điện thoại</string>
-    <string name="login_student_id_placeholder">VD: [MSSV]@[trường].edu.vn</string>
+    <string name="login_student_id_placeholder">VD: 23520001@gm.uit.edu.vn</string>
     <string name="login_password_label">Mật khẩu</string>
     <string name="login_password_placeholder">Nhập mật khẩu</string>
     <string name="login_forgot_password">Quên mật khẩu?</string>
@@ -22,9 +22,9 @@
     <string name="register_title">Đăng ký tài khoản</string>
     <string name="register_description">Dùng mã sinh viên và email do trường cấp. Hệ thống đối chiếu với danh sách sinh viên trước khi kích hoạt.</string>
     <string name="register_student_id_label">Mã sinh viên</string>
-    <string name="register_student_id_placeholder">[MSSV]</string>
+    <string name="register_student_id_placeholder">VD: 23520001</string>
     <string name="register_school_email_label">Email trường</string>
-    <string name="register_school_email_placeholder">[MSSV]@[trường].edu.vn</string>
+    <string name="register_school_email_placeholder">VD: 23520001@gm.uit.edu.vn</string>
     <string name="register_password_label">Mật khẩu</string>
     <string name="register_password_placeholder">Tối thiểu 8 ký tự</string>
     <string name="register_confirm_password_label">Nhập lại mật khẩu</string>
@@ -36,9 +36,9 @@
     <string name="forgot_password_title">Quên mật khẩu</string>
     <string name="forgot_password_subtitle">Nhập mã số sinh viên hoặc email trường cấp để nhận mã xác thực.</string>
     <string name="forgot_password_student_id_label">Mã sinh viên</string>
-    <string name="forgot_password_student_id_placeholder">[MSSV]</string>
+    <string name="forgot_password_student_id_placeholder">VD: 23520001</string>
     <string name="forgot_password_email_label">Email trường</string>
-    <string name="forgot_password_email_placeholder">[MSSV]@[trường].edu.vn</string>
+    <string name="forgot_password_email_placeholder">VD: 23520001@gm.uit.edu.vn</string>
     <string name="forgot_password_callout">Mã xác thực sẽ được gửi đến email trường cấp. Vui lòng kiểm tra hộp thư.</string>
     <string name="forgot_password_submit_btn">Gửi mã xác thực</string>
     <string name="forgot_password_submitting_btn">Đang gửi mã...</string>
@@ -345,7 +345,7 @@
     <string name="emergency_alert_location_not_shared">Không chia sẻ</string>
     <string name="emergency_alert_location_card_title">Vị trí ghi nhận của sinh viên</string>
     <string name="emergency_alert_location_gps_badge">GPS khẩn cấp</string>
-    <string name="emergency_alert_location_default_campus">ĐHQG-HCM</string>
+    <string name="emergency_alert_location_default_campus">Vị trí GPS</string>
     <string name="emergency_alert_location_time_prefix">Định vị lúc: %s</string>
     <string name="emergency_alert_location_view_map">Xem trên bản đồ</string>
     <string name="emergency_alert_location_privacy_note">Vị trí chỉ được chia sẻ một lần khi sinh viên kích hoạt SOS theo quyền đã cấp trong Cài đặt.</string>

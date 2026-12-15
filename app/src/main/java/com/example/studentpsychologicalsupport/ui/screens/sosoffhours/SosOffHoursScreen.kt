@@ -220,9 +220,9 @@ fun SosOffHoursContent(
                         modifier = Modifier.padding(spacing.medium),
                         verticalArrangement = Arrangement.spacedBy(spacing.small)
                     ) {
-                        Row(
+                        Column(
                             modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             Text(
                                 text = stringResource(R.string.sos_off_hours_next_shift_label),

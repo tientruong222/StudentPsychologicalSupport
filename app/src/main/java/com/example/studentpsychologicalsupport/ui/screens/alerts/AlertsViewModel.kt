@@ -30,7 +30,7 @@ class AlertsViewModel(
         loadAlerts()
     }
 
-    fun loadAlerts() {
+    fun loadAlerts(silent: Boolean = false) {
         if (userRole != UserRole.CONTACT) {
             _uiState.update {
                 it.copy(
@@ -42,7 +42,9 @@ class AlertsViewModel(
             return
         }
 
-        _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+        if (!silent) {
+            _uiState.update { it.copy(isLoading = true, errorMessage = null) }
+        }
         viewModelScope.launch(dispatcher) {
             val result = repository.getAlerts(userRole)
             if (result.isSuccess) {

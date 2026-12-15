@@ -38,6 +38,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
@@ -64,6 +65,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studentpsychologicalsupport.R
 import com.example.studentpsychologicalsupport.core.EmergencyContacts
 import com.example.studentpsychologicalsupport.core.PhoneDialerHelper
+import com.example.studentpsychologicalsupport.push.AppFirebaseMessagingService
+import com.example.studentpsychologicalsupport.push.FcmRefreshBus
 import kotlinx.coroutines.delay
 import com.example.studentpsychologicalsupport.domain.model.AlertResponseChoice
 import com.example.studentpsychologicalsupport.domain.model.StudentAlert
@@ -183,6 +186,16 @@ fun EmergencyAlertScreen(
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    LaunchedEffect(alertId) {
+        FcmRefreshBus.events.collect { event ->
+            if (event.type == AppFirebaseMessagingService.TYPE_SOS_ALERT ||
+                event.type == AppFirebaseMessagingService.TYPE_CONTACT_ALERT_UPDATE
+            ) {
+                viewModel.refreshAlert(silent = true)
+            }
         }
     }
 
@@ -512,6 +525,7 @@ fun EmergencyAlertContent(
 
                         Spacer(modifier = Modifier.height(10.dp))
 
+                        val canRespond = alert?.isClosed != true
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -523,6 +537,7 @@ fun EmergencyAlertContent(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(46.dp)
+                                    .alpha(if (canRespond) 1f else 0.5f)
                                     .clip(RoundedCornerShape(12.dp))
                                     .background(if (isCanSupportSelected) Color(0xFFE6F4F1) else Color.White)
                                     .border(
@@ -530,7 +545,7 @@ fun EmergencyAlertContent(
                                         color = if (isCanSupportSelected) Color(0xFF205750) else Color(0xFFCBD5E1),
                                         shape = RoundedCornerShape(12.dp)
                                     )
-                                    .clickable { onChoiceSelect(AlertResponseChoice.CAN_SUPPORT) },
+                                    .clickable(enabled = canRespond) { onChoiceSelect(AlertResponseChoice.CAN_SUPPORT) },
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
@@ -547,6 +562,7 @@ fun EmergencyAlertContent(
                                 modifier = Modifier
                                     .weight(1f)
                                     .height(46.dp)
+                                    .alpha(if (canRespond) 1f else 0.5f)
                                     .clip(RoundedCornerShape(12.dp))
                                     .background(if (isCannotSupportSelected) Color(0xFFFDEEE8) else Color.White)
                                     .border(
@@ -554,7 +570,7 @@ fun EmergencyAlertContent(
                                         color = if (isCannotSupportSelected) Color(0xFFB83A14) else Color(0xFFCBD5E1),
                                         shape = RoundedCornerShape(12.dp)
                                     )
-                                    .clickable { onChoiceSelect(AlertResponseChoice.CANNOT_SUPPORT) },
+                                    .clickable(enabled = canRespond) { onChoiceSelect(AlertResponseChoice.CANNOT_SUPPORT) },
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
@@ -573,13 +589,16 @@ fun EmergencyAlertContent(
                         // Confirmation Action Button
                         Button(
                             onClick = onConfirmReceived,
+                            enabled = canRespond && !uiState.isConfirmedReceived,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .height(48.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
                                 containerColor = if (uiState.isConfirmedReceived) Color(0xFF475569) else Color(0xFF18232B),
-                                contentColor = Color.White
+                                contentColor = Color.White,
+                                disabledContainerColor = if (uiState.isConfirmedReceived) Color(0xFF475569) else Color(0xFFCBD5E1),
+                                disabledContentColor = if (uiState.isConfirmedReceived) Color.White else Color(0xFF64748B)
                             )
                         ) {
                             Text(

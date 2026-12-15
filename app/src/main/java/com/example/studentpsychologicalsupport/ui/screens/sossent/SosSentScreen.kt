@@ -59,6 +59,8 @@ import androidx.compose.ui.unit.dp
 import com.example.studentpsychologicalsupport.R
 import com.example.studentpsychologicalsupport.core.EmergencyContacts
 import com.example.studentpsychologicalsupport.core.PhoneDialerHelper
+import com.example.studentpsychologicalsupport.push.AppFirebaseMessagingService
+import com.example.studentpsychologicalsupport.push.FcmRefreshBus
 import com.example.studentpsychologicalsupport.data.fake.FakeSosRepository
 import com.example.studentpsychologicalsupport.domain.model.SosStatus
 import com.example.studentpsychologicalsupport.domain.model.SosTimelineStep
@@ -88,6 +90,14 @@ fun SosSentScreen(
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+
+    LaunchedEffect(Unit) {
+        FcmRefreshBus.events.collect { event ->
+            if (event.type == AppFirebaseMessagingService.TYPE_SOS_STATUS_UPDATE) {
+                viewModel.refreshSilently()
+            }
+        }
+    }
 
     LaunchedEffect(uiState.userMessage) {
         uiState.userMessage?.let {
@@ -359,18 +369,31 @@ fun SosSentContent(
 
                 // Nút bấm nhầm / Hủy yêu cầu
                 if (!uiState.isClosedByCounselor) {
-                    Text(
-                        text = stringResource(R.string.sos_sent_cancel_link),
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textDecoration = TextDecoration.Underline
-                        ),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onRequestCancel() }
-                            .padding(vertical = spacing.small)
-                    )
+                    if (uiState.isCancelled) {
+                        Text(
+                            text = "Đã gửi thông báo bấm nhầm / an toàn tới chuyên viên.",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
+                            color = TealPrimary,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = spacing.small)
+                        )
+                    } else {
+                        Text(
+                            text = stringResource(R.string.sos_sent_cancel_link),
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                textDecoration = TextDecoration.Underline
+                            ),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { onRequestCancel() }
+                                .padding(vertical = spacing.small)
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(spacing.medium))

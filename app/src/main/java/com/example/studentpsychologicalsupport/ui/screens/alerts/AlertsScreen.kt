@@ -28,7 +28,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,9 +52,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.studentpsychologicalsupport.R
 import com.example.studentpsychologicalsupport.domain.model.StudentAlert
+import com.example.studentpsychologicalsupport.push.AppFirebaseMessagingService
+import com.example.studentpsychologicalsupport.push.FcmRefreshBus
 import com.example.studentpsychologicalsupport.ui.components.AppBadge
 import com.example.studentpsychologicalsupport.ui.components.AppBadgeStyle
 import com.example.studentpsychologicalsupport.ui.components.AppConfirmDialog
@@ -109,17 +116,39 @@ fun AlertsScreen(
     onBackToLoginClick: () -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
+    val lifecycleOwner = LocalLifecycleOwner.current
 
-    // Quay lại từ màn nhập mã lời mời: tải lại để thấy sinh viên vừa liên kết (lần đầu init đã tải)
+    // Quay lại từ màn nhập mã lời mời hoặc chuyển tab về app: làm mới âm thầm danh sách cảnh báo
     var returned by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        if (returned) viewModel.loadAlerts() else returned = true
+        if (returned) viewModel.loadAlerts(silent = true) else returned = true
+    }
+
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                viewModel.loadAlerts(silent = true)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    LaunchedEffect(Unit) {
+        FcmRefreshBus.events.collect { event ->
+            if (event.type == AppFirebaseMessagingService.TYPE_SOS_ALERT ||
+                event.type == AppFirebaseMessagingService.TYPE_CONTACT_ALERT_UPDATE
+            ) {
+                viewModel.loadAlerts(silent = true)
+            }
+        }
     }
 
     AlertsContent(
         modifier = modifier,
         uiState = uiState,
         onAlertClick = onAlertClick,
+        onRefreshClick = { viewModel.loadAlerts(silent = true) },
         onAcceptInvitationClick = onAcceptInvitationClick,
         onLogoutClick = onLogoutClick,
         onBackToLoginClick = onBackToLoginClick
@@ -131,6 +160,7 @@ fun AlertsContent(
     uiState: AlertsUiState,
     modifier: Modifier = Modifier,
     onAlertClick: (String) -> Unit = {},
+    onRefreshClick: () -> Unit = {},
     onAcceptInvitationClick: () -> Unit = {},
     onLogoutClick: () -> Unit = {},
     onBackToLoginClick: () -> Unit = {}
@@ -183,20 +213,32 @@ fun AlertsContent(
                             color = Color(0xFF111827)
                         )
 
-                        IconButton(
-                            onClick = { showLogoutDialog = true },
-                            modifier = Modifier
-                                .size(48.dp)
-                                .border(1.dp, Color(0xFFE2E8F0), CircleShape)
-                                .clip(CircleShape)
-                                .background(Color.White)
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Icon(
-                                imageVector = LogoutAlertsIcon,
-                                contentDescription = stringResource(R.string.alerts_logout_cd),
-                                tint = Color(0xFF526071),
-                                modifier = Modifier.size(20.dp)
-                            )
+                            TextButton(onClick = onRefreshClick) {
+                                Text(
+                                    text = stringResource(R.string.emergency_alert_refresh),
+                                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                                    color = Color(0xFF1E564F)
+                                )
+                            }
+                            IconButton(
+                                onClick = { showLogoutDialog = true },
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .border(1.dp, Color(0xFFE2E8F0), CircleShape)
+                                    .clip(CircleShape)
+                                    .background(Color.White)
+                            ) {
+                                Icon(
+                                    imageVector = LogoutAlertsIcon,
+                                    contentDescription = stringResource(R.string.alerts_logout_cd),
+                                    tint = Color(0xFF526071),
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
                         }
                     }
 

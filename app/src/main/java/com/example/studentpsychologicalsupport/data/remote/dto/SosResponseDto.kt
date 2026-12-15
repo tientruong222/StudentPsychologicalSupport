@@ -48,5 +48,14 @@ data class SosResponseDto(
 
     /** Trạng thái giao cảnh báo tới liên hệ chính: PENDING/DELIVERED/FAILED/CANCELLED; null nếu chưa gửi hoặc BE cũ. */
     @SerializedName("primaryContactDelivery")
-    val primaryContactDelivery: String? = null
+    val primaryContactDelivery: String? = null,
+
+    @SerializedName("nextServiceWindow")
+    val nextServiceWindow: String? = null,
+
+    @SerializedName("serviceHoursDisplay")
+    val serviceHoursDisplay: String? = null,
+
+    @SerializedName("misclickReported")
+    val misclickReported: Boolean? = null
 )

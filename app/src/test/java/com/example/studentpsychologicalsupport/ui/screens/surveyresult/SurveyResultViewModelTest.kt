@@ -25,7 +25,7 @@ class SurveyResultViewModelTest {
         assertNotNull(state.result)
         assertEquals(15, state.result?.maxScore)
         assertEquals(5, state.result?.score)
-        assertEquals("Mức độ ghi nhận: Căng thẳng nhẹ (Dữ liệu mẫu tham khảo)", state.result?.levelDescription)
+        assertEquals("Mức độ ghi nhận: Căng thẳng nhẹ", state.result?.levelDescription)
     }
 
     @Test
