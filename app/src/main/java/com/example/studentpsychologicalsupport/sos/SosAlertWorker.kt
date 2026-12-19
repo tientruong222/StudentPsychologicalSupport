@@ -6,10 +6,7 @@ import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.data.local.SosPendingStorage
 import com.example.studentpsychologicalsupport.data.remote.NetworkModule
 import com.example.studentpsychologicalsupport.data.remote.dto.TriggerSosRequestDto
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
-import java.util.TimeZone
+import com.example.studentpsychologicalsupport.util.VietnamTime
 import java.util.concurrent.TimeUnit
 
 /**
@@ -43,11 +40,8 @@ class SosAlertWorker(
             return Result.failure()
         }
 
-        // 3. Chuẩn bị DTO gửi lại với đúng idempotencyKey và tọa độ ban đầu
-        val isoFormatter = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply {
-            timeZone = TimeZone.getDefault()
-        }
-        val triggeredAtStr = isoFormatter.format(Date(pending.triggeredAt))
+        // 3. Chuẩn bị DTO gửi lại với đúng idempotencyKey và tọa độ ban đầu (giờ Việt Nam GMT+7)
+        val triggeredAtStr = VietnamTime.formatEpochAsIsoLocal(pending.triggeredAt)
 
         val requestDto = TriggerSosRequestDto(
             idempotencyKey = pending.idempotencyKey,
