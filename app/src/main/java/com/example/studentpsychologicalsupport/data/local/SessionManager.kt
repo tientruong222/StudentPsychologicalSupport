@@ -37,6 +37,7 @@ open class SessionManager {
         private const val KEY_FULL_NAME = "key_full_name"
         private const val KEY_STUDENT_CODE = "key_student_code"
         private const val KEY_ROLE = "key_role"
+        private const val KEY_AVATAR_URL = "key_avatar_url"
 
         @Volatile
         private var instance: SessionManager? = null
@@ -67,6 +68,7 @@ open class SessionManager {
             putString(KEY_FULL_NAME, session.fullName)
             putString(KEY_STUDENT_CODE, session.studentCode)
             putString(KEY_ROLE, session.role)
+            putString(KEY_AVATAR_URL, session.avatarUrl)
             apply()
         }
         inMemoryMap?.apply {
@@ -78,6 +80,17 @@ open class SessionManager {
             put(KEY_FULL_NAME, session.fullName)
             put(KEY_STUDENT_CODE, session.studentCode)
             put(KEY_ROLE, session.role)
+            put(KEY_AVATAR_URL, session.avatarUrl)
+        }
+    }
+
+    open fun updateAvatarUrl(avatarUrl: String?) {
+        prefs?.edit()?.apply {
+            if (avatarUrl.isNullOrBlank()) remove(KEY_AVATAR_URL) else putString(KEY_AVATAR_URL, avatarUrl)
+            apply()
+        }
+        inMemoryMap?.apply {
+            if (avatarUrl.isNullOrBlank()) remove(KEY_AVATAR_URL) else put(KEY_AVATAR_URL, avatarUrl)
         }
     }
 
@@ -116,6 +129,8 @@ open class SessionManager {
         val role = prefs?.getString(KEY_ROLE, "STUDENT")
             ?: (inMemoryMap?.get(KEY_ROLE) as? String)
             ?: "STUDENT"
+        val avatarUrl = prefs?.getString(KEY_AVATAR_URL, null)
+            ?: (inMemoryMap?.get(KEY_AVATAR_URL) as? String)
 
         return UserSession(
             userId = userId,
@@ -127,7 +142,8 @@ open class SessionManager {
                 accessToken = accessToken,
                 refreshToken = refreshToken,
                 tokenType = tokenType
-            )
+            ),
+            avatarUrl = avatarUrl
         )
     }
 

@@ -14,7 +14,8 @@ data class StudentPersonalDetails(
     val className: String,
     val personalEmail: String = "nguyen.van.an2003@gmail.com",
     val address: String = "Phòng 402, Nhà B3, Ký túc xá Khu B, ĐHQG-HCM, TP. Dĩ An, Bình Dương",
-    val isSsoSynced: Boolean = true
+    val isSsoSynced: Boolean = true,
+    val avatarUrl: String? = null
 )
 
 /**

@@ -108,6 +108,14 @@ fun AppNavGraph(
                 launchSingleTop = true
             }
             onConsumePendingAlertId()
+        } else if (type == AppFirebaseMessagingService.TYPE_SUPPORT_REQUEST_UPDATE &&
+            session.role.equals("STUDENT", ignoreCase = true)
+        ) {
+            navController.navigate(Routes.Student.REQUEST_SENT) {
+                popUpTo(Routes.Student.HOME) { inclusive = false }
+                launchSingleTop = true
+            }
+            onConsumePendingAlertId()
         } else if (type == "SOS_STATUS_UPDATE" && session.role.equals("STUDENT", ignoreCase = true)) {
             navController.navigate(Routes.Student.SOS_SENT) {
                 launchSingleTop = true
@@ -333,6 +341,7 @@ fun NavGraphBuilder.studentGraph(navController: NavHostController) {
                 onSurveyClick = { navController.navigate(Routes.Student.SURVEY) },
                 onContactsClick = { navController.navigate(Routes.Student.SAFE_CONTACTS) },
                 onSupportRequestClick = { navController.navigate(Routes.Student.SUPPORT_REQUEST) },
+                onRequestSentClick = { navController.navigate(Routes.Student.REQUEST_SENT) },
                 onAppointmentClick = { navController.navigate(Routes.Student.APPOINTMENTS) },
                 onSosSuccess = { navController.navigate(Routes.Student.SOS_SENT) },
                 onSosOffHours = { navController.navigate(Routes.Student.SOS_OFF_HOURS) },

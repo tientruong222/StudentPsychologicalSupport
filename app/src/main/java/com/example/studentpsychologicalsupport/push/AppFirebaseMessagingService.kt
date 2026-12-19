@@ -47,9 +47,65 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
             showAppointmentNotification(message)
             return
         }
+        if (type == TYPE_SUPPORT_REQUEST_UPDATE) {
+            FcmRefreshBus.emit(type = type, targetId = message.data[KEY_REQUEST_ID])
+            showSupportRequestNotification(message)
+            return
+        }
         val alertId = message.data[KEY_ALERT_ID]?.takeIf { it.isNotBlank() }
-        FcmRefreshBus.emit(type = type, targetId = alertId ?: message.data["requestId"])
+        FcmRefreshBus.emit(type = type, targetId = alertId ?: message.data[KEY_REQUEST_ID])
         showEmergencyNotification(type, alertId, message)
+    }
+
+    private fun showSupportRequestNotification(message: RemoteMessage) {
+        NotificationChannels.createAppointmentChannel(applicationContext)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val granted = ContextCompat.checkSelfPermission(
+                applicationContext,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+            if (!granted) return
+        }
+
+        val requestId = message.data[KEY_REQUEST_ID]?.takeIf { it.isNotBlank() }
+        val title = message.notification?.title?.takeIf { it.isNotBlank() }
+            ?: message.data[KEY_TITLE]?.takeIf { it.isNotBlank() }
+            ?: "Cập nhật yêu cầu hỗ trợ"
+        val body = message.notification?.body?.takeIf { it.isNotBlank() }
+            ?: message.data[KEY_BODY]?.takeIf { it.isNotBlank() }
+            ?: "Yêu cầu hỗ trợ của bạn vừa được chuyên viên cập nhật."
+
+        val intent = Intent(applicationContext, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP
+            putExtra(EXTRA_NOTIFICATION_TYPE, TYPE_SUPPORT_REQUEST_UPDATE)
+            if (requestId != null) {
+                putExtra(EXTRA_REQUEST_ID, requestId)
+            }
+        }
+
+        val notifId = (TYPE_SUPPORT_REQUEST_UPDATE + (requestId ?: "")).hashCode()
+        val pendingIntent = PendingIntent.getActivity(
+            applicationContext,
+            notifId,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
+        val notification = NotificationCompat.Builder(applicationContext, NotificationChannels.APPOINTMENT_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_notification_support)
+            .setColor(0xFF0D9488.toInt())
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setCategory(NotificationCompat.CATEGORY_MESSAGE)
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setAutoCancel(true)
+            .setContentIntent(pendingIntent)
+            .build()
+
+        NotificationManagerCompat.from(applicationContext).notify(notifId, notification)
     }
 
     private fun showAppointmentNotification(message: RemoteMessage) {
@@ -177,6 +233,7 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
         const val KEY_TYPE = "type"
         const val KEY_ALERT_ID = "alertId"
         const val KEY_APPOINTMENT_ID = "appointmentId"
+        const val KEY_REQUEST_ID = "requestId"
         const val KEY_STATUS = "status"
         const val KEY_TITLE = "title"
         const val KEY_BODY = "body"
@@ -184,8 +241,10 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
         const val TYPE_CONTACT_ALERT_UPDATE = "CONTACT_ALERT_UPDATE"
         const val TYPE_SOS_STATUS_UPDATE = "SOS_STATUS_UPDATE"
         const val TYPE_APPOINTMENT_UPDATE = "APPOINTMENT_STATUS_UPDATE"
+        const val TYPE_SUPPORT_REQUEST_UPDATE = "SUPPORT_REQUEST_UPDATE"
         const val EXTRA_NOTIFICATION_TYPE = "extra_notification_type"
         const val EXTRA_ALERT_ID = "extra_sos_alert_id"
         const val EXTRA_APPOINTMENT_ID = "extra_appointment_id"
+        const val EXTRA_REQUEST_ID = "extra_request_id"
     }
 }

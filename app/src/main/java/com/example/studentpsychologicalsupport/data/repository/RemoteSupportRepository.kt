@@ -175,9 +175,14 @@ class RemoteSupportRepository(
                         id = dto.counselorId.toString(),
                         name = name,
                         avatarInitials = initialsOf(name),
-                        specialty = dto.specialization.orEmpty()
+                        specialty = dto.specialization.orEmpty(),
+                        avatarUrl = dto.counselorAvatarUrl,
+                        assignedToCurrentStudent = dto.assignedToCurrentStudent == true,
+                        averageRating = dto.averageRating,
+                        ratingCount = dto.ratingCount ?: 0L
                     )
                 }
+                .sortedByDescending { it.assignedToCurrentStudent }
         }
 
     /** Các ngày (trong 14 ngày tới, mặc định của backend) còn ít nhất một suất trống (lọc theo chuyên viên nếu truyền [counselorId]). */
@@ -286,7 +291,12 @@ class RemoteSupportRepository(
             status = status,
             hasGuidanceNote = status == AppointmentStatus.COMPLETED,
             rescheduleNote = dto.rescheduleNote?.trim()?.takeIf { it.isNotBlank() },
-            cancelledReason = dto.cancelledReason?.trim()?.takeIf { it.isNotBlank() }
+            cancelledReason = dto.cancelledReason?.trim()?.takeIf { it.isNotBlank() },
+            counselorName = dto.counselorName?.trim()?.takeIf { it.isNotBlank() },
+            counselorAvatarUrl = dto.counselorAvatarUrl,
+            canRate = dto.canRate == true,
+            myRatingStars = dto.myRatingStars,
+            myRatingComment = dto.myRatingComment?.trim()?.takeIf { it.isNotBlank() }
         )
     }
 
@@ -347,7 +357,8 @@ class RemoteSupportRepository(
             else -> SupportRequestStatus.PENDING
         }
 
-        val isSos = dto.issueGroup.isNullOrBlank() ||
+        val isSos = dto.source.equals("STUDENT_SOS", ignoreCase = true) ||
+                dto.issueGroup.isNullOrBlank() ||
                 dto.requestCode?.startsWith("SOS", ignoreCase = true) == true ||
                 dto.description?.contains("SOS", ignoreCase = true) == true
 
@@ -369,6 +380,12 @@ class RemoteSupportRepository(
             "Vừa gửi"
         }
 
+        val resolvedSource = when {
+            !dto.source.isNullOrBlank() -> dto.source.trim().uppercase()
+            isSos -> "STUDENT_SOS"
+            else -> "NORMAL"
+        }
+
         return SupportRequest(
             id = (dto.requestId ?: 0).toString(),
             code = dto.requestCode ?: "YC-CHUA-RO",
@@ -376,7 +393,15 @@ class RemoteSupportRepository(
             description = dto.description ?: "",
             status = domainStatus,
             submittedAt = formattedTime,
-            statusNote = dto.statusNote ?: if (isSos) "Đang trong quy trình trợ giúp khẩn cấp" else "Chưa có chuyên viên tiếp nhận"
+            statusNote = dto.statusNote ?: if (isSos) "Đang trong quy trình trợ giúp khẩn cấp" else "Chưa có chuyên viên tiếp nhận",
+            source = resolvedSource,
+            assignedCounselorName = dto.assignedCounselorName?.trim()?.takeIf { it.isNotBlank() },
+            resolutionNote = dto.resolutionNote?.trim()?.takeIf { it.isNotBlank() },
+            closedAt = dto.closedAt,
+            isFalseSos = dto.isFalseSos == true,
+            canRate = dto.canRate == true,
+            myRatingStars = dto.myRatingStars,
+            myRatingComment = dto.myRatingComment?.trim()?.takeIf { it.isNotBlank() }
         )
     }
 

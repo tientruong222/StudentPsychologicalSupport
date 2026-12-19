@@ -24,6 +24,9 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 
 /**
  * Triển khai Remote của [AuthRepository] kết nối trực tiếp với Backend Spring Boot.
@@ -313,10 +316,59 @@ class RemoteAuthRepository(
                 refreshToken = data.refreshToken,
                 tokenType = data.tokenType ?: "Bearer",
                 expiresIn = data.expiresIn
-            )
+            ),
+            avatarUrl = data.avatarUrl
         )
         sessionManager?.saveSession(session)
         return session
+    }
+
+    override suspend fun uploadAvatar(
+        bytes: ByteArray,
+        mimeType: String,
+        fileName: String
+    ): Result<String?> = withContext(ioDispatcher) {
+        try {
+            val token = sessionManager?.getAccessToken()
+            if (token.isNullOrBlank()) {
+                return@withContext Result.failure(Exception("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."))
+            }
+            val safeMime = mimeType.ifBlank { "image/jpeg" }.toMediaTypeOrNull()
+            val body = bytes.toRequestBody(safeMime)
+            val part = MultipartBody.Part.createFormData("file", fileName, body)
+            val response = apiService.uploadAvatar("Bearer $token", part)
+            if (response.isSuccessful) {
+                val newUrl = response.body()?.data?.avatarUrl
+                sessionManager?.updateAvatarUrl(newUrl)
+                Result.success(newUrl)
+            } else {
+                Result.failure(Exception(parseErrorMessage(response.errorBody()?.string(), response.code())))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(Exception(networkErrorMessage(e, "Không thể tải lên ảnh đại diện."), e))
+        }
+    }
+
+    override suspend fun deleteAvatar(): Result<Unit> = withContext(ioDispatcher) {
+        try {
+            val token = sessionManager?.getAccessToken()
+            if (token.isNullOrBlank()) {
+                return@withContext Result.failure(Exception("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại."))
+            }
+            val response = apiService.deleteAvatar("Bearer $token")
+            if (response.isSuccessful) {
+                sessionManager?.updateAvatarUrl(null)
+                Result.success(Unit)
+            } else {
+                Result.failure(Exception(parseErrorMessage(response.errorBody()?.string(), response.code())))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(Exception(networkErrorMessage(e, "Không thể xóa ảnh đại diện."), e))
+        }
     }
 
     private fun networkErrorMessage(e: Exception, fallback: String): String = when (e) {

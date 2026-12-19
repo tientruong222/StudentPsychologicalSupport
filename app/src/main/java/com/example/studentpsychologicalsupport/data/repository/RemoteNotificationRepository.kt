@@ -84,13 +84,18 @@ class RemoteNotificationRepository(
 
     private fun mapItem(dto: StudentNotificationItemResponseDto): StudentNotification? {
         val id = dto.notificationId ?: return null
+        val isSupportRequest = dto.type.equals("SUPPORT_REQUEST", ignoreCase = true) || dto.requestId != null
         return StudentNotification(
             id = id,
             appointmentId = dto.appointmentId,
-            title = dto.title?.takeIf { it.isNotBlank() } ?: "Cập nhật lịch hẹn tham vấn",
-            body = dto.body?.takeIf { it.isNotBlank() } ?: "Lịch hẹn tham vấn của bạn vừa được cập nhật.",
+            title = dto.title?.takeIf { it.isNotBlank() }
+                ?: if (isSupportRequest) "Cập nhật yêu cầu hỗ trợ" else "Cập nhật lịch hẹn tham vấn",
+            body = dto.body?.takeIf { it.isNotBlank() }
+                ?: if (isSupportRequest) "Yêu cầu hỗ trợ của bạn vừa được cập nhật." else "Lịch hẹn tham vấn của bạn vừa được cập nhật.",
             isRead = dto.isRead == true || !dto.readAt.isNullOrBlank(),
-            createdAtText = formatDateTime(dto.createdAt)
+            createdAtText = formatDateTime(dto.createdAt),
+            type = dto.type,
+            requestId = dto.requestId
         )
     }
 

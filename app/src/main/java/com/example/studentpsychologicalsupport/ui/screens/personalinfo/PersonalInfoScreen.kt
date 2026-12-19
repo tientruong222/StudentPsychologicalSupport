@@ -1,7 +1,12 @@
 package com.example.studentpsychologicalsupport.ui.screens.personalinfo
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.ui.platform.LocalContext
+import com.example.studentpsychologicalsupport.ui.components.UserAvatarCircle
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -188,6 +193,20 @@ fun PersonalInfoScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    val avatarPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            val mimeType = context.contentResolver.getType(uri) ?: "image/jpeg"
+            val bytes = runCatching {
+                context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            }.getOrNull()
+            if (bytes != null) {
+                viewModel.uploadAvatar(bytes, mimeType)
+            }
+        }
+    }
 
     LaunchedEffect(uiState.errorMessage) {
         uiState.errorMessage?.let {
@@ -253,7 +272,15 @@ fun PersonalInfoScreen(
                     fullName = details?.fullName.orEmpty(),
                     studentId = details?.studentId.orEmpty(),
                     department = details?.department.orEmpty(),
-                    className = details?.className.orEmpty()
+                    className = details?.className.orEmpty(),
+                    avatarUrl = uiState.avatarUrl ?: details?.avatarUrl,
+                    isUploadingAvatar = uiState.isUploadingAvatar,
+                    onPickAvatar = {
+                        avatarPicker.launch(
+                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                        )
+                    },
+                    onDeleteAvatar = { viewModel.deleteAvatar() }
                 )
 
                 // Card 1: Định danh sinh viên
@@ -327,7 +354,11 @@ private fun ProfileHeaderSection(
     fullName: String,
     studentId: String,
     department: String,
-    className: String
+    className: String,
+    avatarUrl: String? = null,
+    isUploadingAvatar: Boolean = false,
+    onPickAvatar: () -> Unit = {},
+    onDeleteAvatar: () -> Unit = {}
 ) {
     Column(
         modifier = Modifier
@@ -339,21 +370,13 @@ private fun ProfileHeaderSection(
             modifier = Modifier.size(80.dp),
             contentAlignment = Alignment.BottomEnd
         ) {
-            Box(
-                modifier = Modifier
-                    .size(80.dp)
-                    .clip(CircleShape)
-                    .background(TealLight),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = "SV",
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontWeight = FontWeight.Bold,
-                        color = TealPrimary
-                    )
-                )
-            }
+            UserAvatarCircle(
+                avatarUrl = avatarUrl,
+                fullName = fullName,
+                size = 80.dp,
+                containerColor = TealLight,
+                contentColor = TealPrimary
+            )
 
             Box(
                 modifier = Modifier
@@ -371,7 +394,37 @@ private fun ProfileHeaderSection(
             }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(6.dp))
+
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            TextButton(
+                onClick = onPickAvatar,
+                enabled = !isUploadingAvatar
+            ) {
+                Text(
+                    text = if (isUploadingAvatar) "Đang tải ảnh..." else "Đổi ảnh đại diện",
+                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                    color = TealPrimary
+                )
+            }
+            if (!avatarUrl.isNullOrBlank()) {
+                TextButton(
+                    onClick = onDeleteAvatar,
+                    enabled = !isUploadingAvatar
+                ) {
+                    Text(
+                        text = "Xóa ảnh",
+                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(4.dp))
 
         Text(
             text = fullName,

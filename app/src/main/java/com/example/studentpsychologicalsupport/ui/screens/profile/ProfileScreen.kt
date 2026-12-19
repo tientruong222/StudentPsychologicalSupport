@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -44,6 +45,7 @@ import com.example.studentpsychologicalsupport.ui.components.BottomNavBar
 import com.example.studentpsychologicalsupport.ui.components.NavTab
 import com.example.studentpsychologicalsupport.ui.components.NoticeCallout
 import com.example.studentpsychologicalsupport.ui.components.SecondaryButton
+import com.example.studentpsychologicalsupport.ui.components.UserAvatarCircle
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
 import com.example.studentpsychologicalsupport.ui.theme.spacing
 
@@ -177,6 +179,7 @@ fun ProfileContent(
                         ProfileStatusCard(
                             status = uiState.status,
                             counselorName = uiState.counselorName ?: "—",
+                            counselorAvatarUrl = uiState.counselorAvatarUrl,
                             assignedDate = uiState.assignedDate ?: "—"
                         )
 
@@ -241,7 +244,8 @@ private fun ProfileStatusCard(
     status: String,
     counselorName: String,
     assignedDate: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    counselorAvatarUrl: String? = null
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -289,13 +293,23 @@ private fun ProfileStatusCard(
                     style = MaterialTheme.typography.bodyMedium,
                     color = Color(0xFF526360)
                 )
-                Text(
-                    text = counselorName,
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        fontWeight = FontWeight.Medium,
-                        color = Color(0xFF16231E)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (counselorName != "—") {
+                        UserAvatarCircle(
+                            avatarUrl = counselorAvatarUrl,
+                            fullName = counselorName,
+                            size = 32.dp
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                    }
+                    Text(
+                        text = counselorName,
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            fontWeight = FontWeight.Medium,
+                            color = Color(0xFF16231E)
+                        )
                     )
-                )
+                }
             }
 
             HorizontalDivider(

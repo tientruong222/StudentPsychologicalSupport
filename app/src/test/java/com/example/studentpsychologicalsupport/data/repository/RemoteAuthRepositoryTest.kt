@@ -4,6 +4,7 @@ import com.example.studentpsychologicalsupport.data.local.PasswordRecoveryDraft
 import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.data.remote.api.AuthApiService
 import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
+import com.example.studentpsychologicalsupport.data.remote.dto.AvatarUploadResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ChangePasswordRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ContactLoginRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ContactRegisterRequestDto
@@ -87,6 +88,8 @@ class RemoteAuthRepositoryTest {
             override suspend fun contactRegister(request: ContactRegisterRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw error
             override suspend fun logout(request: LogoutRequestDto): Response<ApiResponseDto<Void?>> = throw error
             override suspend fun changePassword(authorization: String, request: ChangePasswordRequestDto): Response<ApiResponseDto<Void?>> = throw error
+            override suspend fun uploadAvatar(authorization: String, file: okhttp3.MultipartBody.Part): Response<ApiResponseDto<AvatarUploadResponseDto>> = throw error
+            override suspend fun deleteAvatar(authorization: String): Response<ApiResponseDto<Void?>> = throw error
         },
         ioDispatcher = Dispatchers.Unconfined
     )
@@ -248,6 +251,8 @@ class RemoteAuthRepositoryTest {
                 override suspend fun contactRegister(request: ContactRegisterRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
                 override suspend fun logout(request: LogoutRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
                 override suspend fun changePassword(authorization: String, request: ChangePasswordRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
+                override suspend fun uploadAvatar(authorization: String, file: okhttp3.MultipartBody.Part): Response<ApiResponseDto<AvatarUploadResponseDto>> = throw NotImplementedError()
+                override suspend fun deleteAvatar(authorization: String): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
             },
             sessionManager = testSessionManager,
             ioDispatcher = Dispatchers.Unconfined
@@ -295,6 +300,8 @@ class RemoteAuthRepositoryTest {
                     override suspend fun contactRegister(request: ContactRegisterRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
                     override suspend fun logout(request: LogoutRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
                     override suspend fun changePassword(authorization: String, request: ChangePasswordRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
+                    override suspend fun uploadAvatar(authorization: String, file: okhttp3.MultipartBody.Part): Response<ApiResponseDto<AvatarUploadResponseDto>> = throw NotImplementedError()
+                    override suspend fun deleteAvatar(authorization: String): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
                 },
                 ioDispatcher = Dispatchers.Unconfined
             )

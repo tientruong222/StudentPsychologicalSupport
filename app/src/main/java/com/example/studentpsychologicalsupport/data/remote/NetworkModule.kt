@@ -30,6 +30,18 @@ object NetworkModule {
         sosRetrofitInstance = null
     }
 
+    /**
+     * Chuyển đường dẫn ảnh tương đối (ví dụ `/api/v1/users/1/avatar?v=...`) thành URL đầy đủ theo [baseUrl].
+     */
+    fun resolveMediaUrl(path: String?): String? {
+        val trimmed = path?.trim().orEmpty()
+        if (trimmed.isEmpty()) return null
+        if (trimmed.startsWith("http://", ignoreCase = true) || trimmed.startsWith("https://", ignoreCase = true)) {
+            return trimmed
+        }
+        return "${baseUrl.trimEnd('/')}/${trimmed.trimStart('/')}"
+    }
+
     private val loggingInterceptor by lazy {
         HttpLoggingInterceptor().apply {
             // Không dùng BODY: request chứa dữ liệu nhạy cảm
@@ -132,5 +144,9 @@ object NetworkModule {
 
     val studentConsentApiService: com.example.studentpsychologicalsupport.data.remote.api.StudentConsentApiService by lazy {
         getRetrofit().create(com.example.studentpsychologicalsupport.data.remote.api.StudentConsentApiService::class.java)
+    }
+
+    val ratingApiService: com.example.studentpsychologicalsupport.data.remote.api.RatingApiService by lazy {
+        getRetrofit().create(com.example.studentpsychologicalsupport.data.remote.api.RatingApiService::class.java)
     }
 }

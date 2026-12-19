@@ -2,9 +2,12 @@ package com.example.studentpsychologicalsupport.ui.screens.sossent
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.studentpsychologicalsupport.data.repository.RemoteRatingRepository
 import com.example.studentpsychologicalsupport.data.repository.RemoteSosRepository
+import com.example.studentpsychologicalsupport.data.repository.RemoteSupportRepository
 import com.example.studentpsychologicalsupport.domain.model.UserRole
 import com.example.studentpsychologicalsupport.domain.repository.SosRepository
+import com.example.studentpsychologicalsupport.domain.repository.SupportRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -22,7 +25,9 @@ class SosSentViewModel(
     private val repository: SosRepository,
     private val currentUserRole: UserRole = UserRole.STUDENT,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Main,
-    private val enablePolling: Boolean = repository is RemoteSosRepository
+    private val enablePolling: Boolean = repository is RemoteSosRepository,
+    private val supportRepository: SupportRepository = RemoteSupportRepository(),
+    private val ratingRepository: RemoteRatingRepository = RemoteRatingRepository()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(SosSentUiState())
@@ -41,6 +46,7 @@ class SosSentViewModel(
             val result = remoteRepo.checkActiveSos()
             result.onSuccess { activeEvent ->
                 if (activeEvent == null) {
+                    val becameClosed = !_uiState.value.isClosedByCounselor
                     _uiState.update { state ->
                         if (state.isClosedByCounselor) state
                         else state.copy(
@@ -48,6 +54,7 @@ class SosSentViewModel(
                             userMessage = "Sự kiện SOS đã được chuyên viên kết thúc."
                         )
                     }
+                    if (becameClosed) loadClosedSosRatingState()
                 } else {
                     _uiState.update { state ->
                         state.copy(
@@ -69,6 +76,7 @@ class SosSentViewModel(
                 val result = remoteRepo.checkActiveSos()
                 result.onSuccess { activeEvent ->
                     if (activeEvent == null) {
+                        val becameClosed = !_uiState.value.isClosedByCounselor
                         _uiState.update { state ->
                             if (state.isClosedByCounselor) {
                                 state
@@ -79,6 +87,7 @@ class SosSentViewModel(
                                 )
                             }
                         }
+                        if (becameClosed) loadClosedSosRatingState()
                         return@launch
                     } else {
                         _uiState.update { state ->
@@ -184,6 +193,67 @@ class SosSentViewModel(
                     )
                 }
             }
+        }
+    }
+
+    private fun loadClosedSosRatingState() {
+        val targetEventId = _uiState.value.event?.id
+        viewModelScope.launch(dispatcher) {
+            val matched = if (!targetEventId.isNullOrBlank()) {
+                supportRepository.getSupportRequests().getOrNull()?.firstOrNull { it.id == targetEventId }
+            } else null
+            _uiState.update { state ->
+                if (matched != null) {
+                    state.copy(
+                        canRate = matched.canRate,
+                        myRatingStars = matched.myRatingStars,
+                        isFalseSos = matched.isFalseSos || state.isCancelled
+                    )
+                } else {
+                    state.copy(
+                        canRate = !state.isCancelled,
+                        isFalseSos = state.isCancelled
+                    )
+                }
+            }
+        }
+    }
+
+    fun onShowRatingDialog() {
+        _uiState.update { it.copy(showRatingDialog = true, ratingError = null) }
+    }
+
+    fun onDismissRatingDialog() {
+        if (_uiState.value.isSubmittingRating) return
+        _uiState.update { it.copy(showRatingDialog = false, ratingError = null) }
+    }
+
+    fun submitSosRating(stars: Int, comment: String?) {
+        val targetId = _uiState.value.event?.id?.toIntOrNull() ?: return
+        if (_uiState.value.isSubmittingRating) return
+        _uiState.update { it.copy(isSubmittingRating = true, ratingError = null) }
+        viewModelScope.launch(dispatcher) {
+            ratingRepository.submitRating("SOS", targetId, stars, comment)
+                .onSuccess {
+                    _uiState.update {
+                        it.copy(
+                            isSubmittingRating = false,
+                            showRatingDialog = false,
+                            ratingError = null,
+                            canRate = false,
+                            myRatingStars = stars,
+                            userMessage = "Cảm ơn bạn đã đánh giá chuyên viên hỗ trợ ($stars/5 sao)."
+                        )
+                    }
+                }
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(
+                            isSubmittingRating = false,
+                            ratingError = err.message ?: "Không thể gửi đánh giá."
+                        )
+                    }
+                }
         }
     }
 

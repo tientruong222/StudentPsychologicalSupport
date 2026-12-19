@@ -55,9 +55,11 @@ import com.example.studentpsychologicalsupport.ui.components.AppBadgeStyle
 import com.example.studentpsychologicalsupport.ui.components.BottomNavBar
 import com.example.studentpsychologicalsupport.ui.components.NavTab
 import com.example.studentpsychologicalsupport.ui.components.NoticeCallout
+import com.example.studentpsychologicalsupport.ui.components.RatingDialog
 import com.example.studentpsychologicalsupport.ui.components.SecondaryButton
 import com.example.studentpsychologicalsupport.ui.components.SecondaryButtonStyle
 import com.example.studentpsychologicalsupport.ui.components.SegmentedTabControl
+import com.example.studentpsychologicalsupport.ui.components.UserAvatarCircle
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
 import com.example.studentpsychologicalsupport.ui.theme.appColors
 
@@ -106,6 +108,9 @@ fun AppointmentsScreen(
         onDismissReschedule = { viewModel.dismissRescheduleDialog() },
         onDismissActionMessage = { viewModel.clearActionMessage() },
         onDismissErrorMessage = { viewModel.clearErrorMessage() },
+        onRateClick = { apt -> viewModel.onRateClicked(apt) },
+        onDismissRating = { viewModel.dismissRatingDialog() },
+        onSubmitRating = { stars, comment -> viewModel.submitRating(stars, comment) },
         onRefresh = { viewModel.loadAppointments() },
         onRetry = { viewModel.retry() },
         modifier = modifier
@@ -131,7 +136,10 @@ fun AppointmentsContent(
     onDismissErrorMessage: () -> Unit,
     onRefresh: () -> Unit,
     onRetry: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRateClick: (Appointment) -> Unit = {},
+    onDismissRating: () -> Unit = {},
+    onSubmitRating: (stars: Int, comment: String?) -> Unit = { _, _ -> }
 ) {
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -308,7 +316,8 @@ fun AppointmentsContent(
                                 uiState.pastAppointments.forEach { appointment ->
                                     PastAppointmentItemCard(
                                         appointment = appointment,
-                                        onViewGuidanceClick = onViewGuidanceClick
+                                        onViewGuidanceClick = onViewGuidanceClick,
+                                        onRateClick = { onRateClick(appointment) }
                                     )
                                     Spacer(modifier = Modifier.height(14.dp))
                                 }
@@ -365,6 +374,18 @@ fun AppointmentsContent(
             isSubmitting = uiState.isSubmittingAction,
             onConfirm = onConfirmReschedule,
             onDismiss = onDismissReschedule
+        )
+    }
+
+    // Dialog đánh giá chuyên viên sau buổi tham vấn
+    uiState.appointmentToRate?.let { apt ->
+        RatingDialog(
+            title = "Đánh giá buổi tham vấn",
+            subtitle = listOfNotNull(apt.counselorName, apt.title.takeIf { it.isNotBlank() }).joinToString(" · ").ifBlank { null },
+            isSubmitting = uiState.isSubmittingRating,
+            errorMessage = uiState.ratingError,
+            onDismiss = onDismissRating,
+            onSubmit = onSubmitRating
         )
     }
 }
@@ -611,13 +632,21 @@ private fun UpcomingAppointmentItemCard(
 
                     Spacer(modifier = Modifier.height(4.dp))
 
-                    Text(
-                        text = appointment.locationOrCounselor,
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontSize = 12.sp,
-                            color = Color(0xFF526360)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        UserAvatarCircle(
+                            avatarUrl = appointment.counselorAvatarUrl,
+                            fullName = appointment.counselorName ?: appointment.locationOrCounselor,
+                            size = 24.dp
                         )
-                    )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = appointment.locationOrCounselor,
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontSize = 12.sp,
+                                color = Color(0xFF526360)
+                            )
+                        )
+                    }
 
                     if (!appointment.rescheduleNote.isNullOrBlank()) {
                         Spacer(modifier = Modifier.height(8.dp))
@@ -684,7 +713,8 @@ private fun UpcomingAppointmentItemCard(
 private fun PastAppointmentItemCard(
     appointment: Appointment,
     onViewGuidanceClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onRateClick: () -> Unit = {}
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
@@ -730,13 +760,21 @@ private fun PastAppointmentItemCard(
 
                     Spacer(modifier = Modifier.height(4.dp))
 
-                    Text(
-                        text = appointment.guidanceNoteText ?: appointment.locationOrCounselor,
-                        style = MaterialTheme.typography.bodySmall.copy(
-                            fontSize = 12.sp,
-                            color = Color(0xFF526360)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        UserAvatarCircle(
+                            avatarUrl = appointment.counselorAvatarUrl,
+                            fullName = appointment.counselorName ?: appointment.locationOrCounselor,
+                            size = 24.dp
                         )
-                    )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = appointment.guidanceNoteText ?: appointment.locationOrCounselor,
+                            style = MaterialTheme.typography.bodySmall.copy(
+                                fontSize = 12.sp,
+                                color = Color(0xFF526360)
+                            )
+                        )
+                    }
 
                     if (!appointment.cancelledReason.isNullOrBlank()) {
                         Spacer(modifier = Modifier.height(4.dp))
@@ -754,21 +792,48 @@ private fun PastAppointmentItemCard(
                 }
             }
 
-            if (appointment.hasGuidanceNote) {
+            if (appointment.hasGuidanceNote || (appointment.status == AppointmentStatus.COMPLETED && (appointment.canRate || appointment.myRatingStars != null))) {
                 HorizontalDivider(
                     color = Color(0xFFEEF2F0),
                     thickness = 1.dp,
                     modifier = Modifier.padding(vertical = 12.dp)
                 )
-                Text(
-                    text = stringResource(R.string.appointments_action_view_guidance),
-                    style = MaterialTheme.typography.labelMedium.copy(
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold,
-                        textDecoration = TextDecoration.Underline
-                    ),
-                    modifier = Modifier.clickable(onClick = onViewGuidanceClick)
-                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    if (appointment.hasGuidanceNote) {
+                        Text(
+                            text = stringResource(R.string.appointments_action_view_guidance),
+                            style = MaterialTheme.typography.labelMedium.copy(
+                                color = MaterialTheme.colorScheme.primary,
+                                fontWeight = FontWeight.Bold,
+                                textDecoration = TextDecoration.Underline
+                            ),
+                            modifier = Modifier.clickable(onClick = onViewGuidanceClick)
+                        )
+                    } else {
+                        Spacer(modifier = Modifier.width(1.dp))
+                    }
+
+                    if (appointment.myRatingStars != null) {
+                        AppBadge(
+                            text = "★ ${appointment.myRatingStars}/5 · Đã đánh giá",
+                            style = AppBadgeStyle.Warning
+                        )
+                    } else if (appointment.status == AppointmentStatus.COMPLETED && appointment.canRate) {
+                        TextButton(onClick = onRateClick) {
+                            Text(
+                                text = "Đánh giá chuyên viên",
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    color = Color(0xFFB45309),
+                                    fontWeight = FontWeight.Bold
+                                )
+                            )
+                        }
+                    }
+                }
             }
         }
     }

@@ -15,5 +15,11 @@ data class SosSentUiState(
     val isClosedByCounselor: Boolean = false,
     val showCancelDialog: Boolean = false,
     val errorMessage: String? = null,
-    val userMessage: String? = null
+    val userMessage: String? = null,
+    val canRate: Boolean = false,
+    val myRatingStars: Int? = null,
+    val isFalseSos: Boolean = false,
+    val showRatingDialog: Boolean = false,
+    val isSubmittingRating: Boolean = false,
+    val ratingError: String? = null
 )

@@ -357,7 +357,8 @@ class RemoteSettingsRepository(
             className = dto.major ?: "",
             personalEmail = dto.personalEmail ?: dto.email,
             address = dto.currentAddress.orEmpty(),
-            isSsoSynced = true
+            isSsoSynced = true,
+            avatarUrl = dto.avatarUrl
         )
     }
 

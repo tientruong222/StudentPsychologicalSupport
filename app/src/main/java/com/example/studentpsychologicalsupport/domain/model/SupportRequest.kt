@@ -23,5 +23,13 @@ data class SupportRequest(
     val description: String,
     val status: SupportRequestStatus,
     val submittedAt: String, // "Gửi 18/10/2026 09:30"
-    val statusNote: String // "Chưa có chuyên viên phân loại", "Chuyên viên sẽ liên hệ sớm", "Xem tại mục Lịch hẹn"
+    val statusNote: String, // "Chưa có chuyên viên phân loại", "Chuyên viên sẽ liên hệ sớm", "Xem tại mục Lịch hẹn"
+    val source: String = "NORMAL",
+    val assignedCounselorName: String? = null,
+    val resolutionNote: String? = null,
+    val closedAt: String? = null,
+    val isFalseSos: Boolean = false,
+    val canRate: Boolean = false,
+    val myRatingStars: Int? = null,
+    val myRatingComment: String? = null
 )

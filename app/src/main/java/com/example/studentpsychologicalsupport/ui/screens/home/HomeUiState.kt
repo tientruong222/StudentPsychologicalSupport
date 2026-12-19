@@ -10,6 +10,7 @@ import com.example.studentpsychologicalsupport.ui.components.NavTab
  */
 data class HomeUiState(
     val studentName: String = "bạn",
+    val avatarUrl: String? = null,
     val upcomingAppointment: Appointment? = null,
     val selectedTab: NavTab = NavTab.HOME,
     val isSosActive: Boolean = false,

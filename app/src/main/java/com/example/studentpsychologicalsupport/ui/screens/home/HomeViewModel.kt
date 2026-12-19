@@ -37,6 +37,7 @@ class HomeViewModel(
         HomeUiState(
             studentName = SessionManager.getInstanceOrNull()?.getSession()?.fullName
                 ?.takeIf { it.isNotBlank() } ?: "bạn",
+            avatarUrl = SessionManager.getInstanceOrNull()?.getSession()?.avatarUrl,
             upcomingAppointment = null,
             selectedTab = NavTab.HOME,
             hasUnreadNotifications = false
@@ -55,6 +56,15 @@ class HomeViewModel(
     }
 
     fun onScreenResumed() {
+        val session = SessionManager.getInstanceOrNull()?.getSession()
+        if (session != null) {
+            _uiState.update {
+                it.copy(
+                    studentName = session.fullName?.takeIf { n -> n.isNotBlank() } ?: it.studentName,
+                    avatarUrl = session.avatarUrl
+                )
+            }
+        }
         if (skipNextResumeRefresh) {
             skipNextResumeRefresh = false
             return

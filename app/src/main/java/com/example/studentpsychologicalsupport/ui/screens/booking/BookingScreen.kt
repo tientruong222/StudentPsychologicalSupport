@@ -43,11 +43,14 @@ import com.example.studentpsychologicalsupport.R
 import com.example.studentpsychologicalsupport.domain.model.BookingDateOption
 import com.example.studentpsychologicalsupport.domain.model.Counselor
 import com.example.studentpsychologicalsupport.domain.model.TimeSlot
+import com.example.studentpsychologicalsupport.ui.components.AppBadge
+import com.example.studentpsychologicalsupport.ui.components.AppBadgeStyle
 import com.example.studentpsychologicalsupport.ui.components.AppTextArea
 import com.example.studentpsychologicalsupport.ui.components.NoticeCallout
 import com.example.studentpsychologicalsupport.ui.components.PrimaryButton
 import com.example.studentpsychologicalsupport.ui.components.SecondaryButton
 import com.example.studentpsychologicalsupport.ui.components.TopBackBar
+import com.example.studentpsychologicalsupport.ui.components.UserAvatarCircle
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
 
 /**
@@ -338,22 +341,13 @@ private fun CounselorChoiceCard(
             modifier = Modifier.padding(14.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Box(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .background(Color(0xFFD8ECE9)),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = counselor.avatarInitials,
-                    style = MaterialTheme.typography.titleSmall.copy(
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Color(0xFF28635C)
-                    )
-                )
-            }
+            UserAvatarCircle(
+                avatarUrl = counselor.avatarUrl,
+                fullName = counselor.name,
+                size = 44.dp,
+                containerColor = Color(0xFFD8ECE9),
+                contentColor = Color(0xFF28635C)
+            )
 
             Spacer(modifier = Modifier.width(14.dp))
 
@@ -366,6 +360,30 @@ private fun CounselorChoiceCard(
                         color = Color(0xFF1B2D29)
                     )
                 )
+                if (counselor.assignedToCurrentStudent || (counselor.ratingCount > 0 && counselor.averageRating != null)) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (counselor.assignedToCurrentStudent) {
+                            AppBadge(
+                                text = "Chuyên viên phụ trách của bạn",
+                                style = AppBadgeStyle.Success
+                            )
+                        }
+                        if (counselor.ratingCount > 0 && counselor.averageRating != null) {
+                            Text(
+                                text = "★ ${"%.1f".format(counselor.averageRating)} (${counselor.ratingCount} đánh giá)",
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontSize = 12.sp,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = Color(0xFFB45309)
+                                )
+                            )
+                        }
+                    }
+                }
                 Text(
                     text = counselor.specialty,
                     style = MaterialTheme.typography.bodySmall.copy(

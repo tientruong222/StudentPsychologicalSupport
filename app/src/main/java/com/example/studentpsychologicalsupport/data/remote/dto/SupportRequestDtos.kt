@@ -16,6 +16,8 @@ data class SupportRequestResponseDto(
     val requestId: Int? = null,
     @SerializedName("requestCode")
     val requestCode: String? = null,
+    @SerializedName("source")
+    val source: String? = null,
     @SerializedName("issueGroup")
     val issueGroup: String? = null,
     @SerializedName("description")
@@ -26,6 +28,22 @@ data class SupportRequestResponseDto(
     val status: String? = null,
     @SerializedName("statusNote")
     val statusNote: String? = null,
+    @SerializedName("assignedCounselorId")
+    val assignedCounselorId: Int? = null,
+    @SerializedName("assignedCounselorName")
+    val assignedCounselorName: String? = null,
+    @SerializedName("resolutionNote")
+    val resolutionNote: String? = null,
+    @SerializedName("closedAt")
+    val closedAt: String? = null,
+    @SerializedName("isFalseSos")
+    val isFalseSos: Boolean? = null,
+    @SerializedName("canRate")
+    val canRate: Boolean? = null,
+    @SerializedName("myRatingStars")
+    val myRatingStars: Int? = null,
+    @SerializedName("myRatingComment")
+    val myRatingComment: String? = null,
     @SerializedName("createdAt")
     val createdAt: String? = null
 )

@@ -103,5 +103,8 @@ data class LoginResponseDto(
     val role: String?,
 
     @SerializedName("emailVerified")
-    val emailVerified: Boolean? = null
+    val emailVerified: Boolean? = null,
+
+    @SerializedName("avatarUrl")
+    val avatarUrl: String? = null
 )
