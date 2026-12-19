@@ -201,6 +201,7 @@
     <string name="booking_section_reason">Lý do muốn gặp</string>
     <string name="booking_reason_placeholder">Ví dụ: áp lực học tập, khó thích nghi...</string>
     <string name="booking_footer_notice">Tham vấn trực tiếp tại phòng tham vấn của chuyên viên. Lịch ở trạng thái Chờ xác nhận cho đến khi chuyên viên xác nhận.</string>
+    <string name="booking_no_counselors">Hiện chưa có chuyên viên nào mở lịch trong 14 ngày tới. Bạn có thể gửi yêu cầu hỗ trợ để chuyên viên liên hệ, hoặc gọi đường dây khẩn cấp nếu cần giúp ngay.</string>
     <string name="booking_slots_empty">Không có suất trống trong ngày này. Vui lòng chọn ngày hoặc chuyên viên khác.</string>
     <string name="booking_submit_btn_format">Gửi yêu cầu đặt lịch · %s</string>
     <string name="booking_submit_btn_default">Gửi yêu cầu đặt lịch</string>

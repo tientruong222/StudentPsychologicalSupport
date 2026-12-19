@@ -143,6 +143,24 @@ fun BookingContent(
                     }
                 }
 
+                // Không chuyên viên nào mở suất trong 14 ngày tới: báo rõ thay vì vẽ các mục trống
+                uiState.counselors.isEmpty() -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(20.dp),
+                        verticalArrangement = Arrangement.Center,
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        NoticeCallout(text = stringResource(R.string.booking_no_counselors))
+                        Spacer(modifier = Modifier.height(16.dp))
+                        SecondaryButton(
+                            text = stringResource(R.string.profile_retry_button),
+                            onClick = onRetry
+                        )
+                    }
+                }
+
                 else -> {
                     Column(
                         modifier = Modifier
