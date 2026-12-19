@@ -362,10 +362,7 @@ private fun CounselorChoiceCard(
                 )
                 if (counselor.assignedToCurrentStudent || (counselor.ratingCount > 0 && counselor.averageRating != null)) {
                     Spacer(modifier = Modifier.height(4.dp))
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         if (counselor.assignedToCurrentStudent) {
                             AppBadge(
                                 text = "Chuyên viên phụ trách của bạn",
@@ -375,6 +372,7 @@ private fun CounselorChoiceCard(
                         if (counselor.ratingCount > 0 && counselor.averageRating != null) {
                             Text(
                                 text = "★ ${"%.1f".format(counselor.averageRating)} (${counselor.ratingCount} đánh giá)",
+                                maxLines = 1,
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,

@@ -161,6 +161,19 @@ class PostReviewImprovementsTest {
                       "canRate": true,
                       "myRatingStars": null,
                       "createdAt": "2026-12-19T09:00:00"
+                    },
+                    {
+                      "requestId": 43,
+                      "requestCode": "CB-43",
+                      "source": "COUNSELOR_MANUAL",
+                      "description": "Cảnh báo từ chuyên viên",
+                      "status": "CLOSED",
+                      "statusNote": "Yêu cầu đã hoàn tất",
+                      "assignedCounselorName": "ThS. Phạm Quang Thịnh",
+                      "resolutionNote": "Hoàn tất",
+                      "isFalseSos": false,
+                      "canRate": true,
+                      "createdAt": "2026-12-19T10:00:00"
                     }
                   ]
                 }
@@ -175,13 +188,18 @@ class PostReviewImprovementsTest {
         )
 
         val list = repo.getSupportRequests().getOrThrow()
-        assertEquals(1, list.size)
+        assertEquals(2, list.size)
         val item = list[0]
         assertEquals("NORMAL", item.source)
         assertEquals("ThS. Phạm Quang Thịnh", item.assignedCounselorName)
         assertEquals("Đã tư vấn kỹ thuật Pomodoro và hẹn theo dõi lại.", item.resolutionNote)
         assertTrue(item.canRate)
         assertNull(item.myRatingStars)
+
+        val manual = list[1]
+        assertEquals("COUNSELOR_MANUAL", manual.source)
+        assertEquals("Cảnh báo từ chuyên viên", manual.category)
+        assertFalse(manual.canRate)
     }
 
     @Test

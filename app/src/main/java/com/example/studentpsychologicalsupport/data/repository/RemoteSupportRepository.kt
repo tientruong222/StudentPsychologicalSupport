@@ -357,13 +357,16 @@ class RemoteSupportRepository(
             else -> SupportRequestStatus.PENDING
         }
 
-        val isSos = dto.source.equals("STUDENT_SOS", ignoreCase = true) ||
+        val isManualAlert = dto.source.equals("COUNSELOR_MANUAL", ignoreCase = true) ||
+                dto.requestCode?.startsWith("CB-", ignoreCase = true) == true
+        val isSos = !isManualAlert && (dto.source.equals("STUDENT_SOS", ignoreCase = true) ||
                 dto.issueGroup.isNullOrBlank() ||
                 dto.requestCode?.startsWith("SOS", ignoreCase = true) == true ||
-                dto.description?.contains("SOS", ignoreCase = true) == true
+                dto.description?.contains("SOS", ignoreCase = true) == true)
 
         val categoryText = when {
             !originalCategory.isNullOrBlank() -> originalCategory
+            isManualAlert -> "Cảnh báo từ chuyên viên"
             isSos -> "Khẩn cấp (SOS)"
             else -> mapIssueGroupToCategory(dto.issueGroup)
         }
@@ -382,6 +385,7 @@ class RemoteSupportRepository(
 
         val resolvedSource = when {
             !dto.source.isNullOrBlank() -> dto.source.trim().uppercase()
+            isManualAlert -> "COUNSELOR_MANUAL"
             isSos -> "STUDENT_SOS"
             else -> "NORMAL"
         }
@@ -399,7 +403,7 @@ class RemoteSupportRepository(
             resolutionNote = dto.resolutionNote?.trim()?.takeIf { it.isNotBlank() },
             closedAt = dto.closedAt,
             isFalseSos = dto.isFalseSos == true,
-            canRate = dto.canRate == true,
+            canRate = !isManualAlert && dto.canRate == true,
             myRatingStars = dto.myRatingStars,
             myRatingComment = dto.myRatingComment?.trim()?.takeIf { it.isNotBlank() }
         )
