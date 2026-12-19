@@ -165,7 +165,7 @@ class PostReviewImprovementsTest {
                     {
                       "requestId": 43,
                       "requestCode": "CB-43",
-                      "source": "COUNSELOR_MANUAL",
+                      "source": "COUNSELOR_INITIATED",
                       "description": "Cảnh báo từ chuyên viên",
                       "status": "CLOSED",
                       "statusNote": "Yêu cầu đã hoàn tất",
@@ -197,7 +197,7 @@ class PostReviewImprovementsTest {
         assertNull(item.myRatingStars)
 
         val manual = list[1]
-        assertEquals("COUNSELOR_MANUAL", manual.source)
+        assertEquals("COUNSELOR_INITIATED", manual.source)
         assertEquals("Cảnh báo từ chuyên viên", manual.category)
         assertFalse(manual.canRate)
     }

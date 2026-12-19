@@ -357,7 +357,7 @@ class RemoteSupportRepository(
             else -> SupportRequestStatus.PENDING
         }
 
-        val isManualAlert = dto.source.equals("COUNSELOR_MANUAL", ignoreCase = true) ||
+        val isManualAlert = dto.source.equals("COUNSELOR_INITIATED", ignoreCase = true) ||
                 dto.requestCode?.startsWith("CB-", ignoreCase = true) == true
         val isSos = !isManualAlert && (dto.source.equals("STUDENT_SOS", ignoreCase = true) ||
                 dto.issueGroup.isNullOrBlank() ||
@@ -385,7 +385,7 @@ class RemoteSupportRepository(
 
         val resolvedSource = when {
             !dto.source.isNullOrBlank() -> dto.source.trim().uppercase()
-            isManualAlert -> "COUNSELOR_MANUAL"
+            isManualAlert -> "COUNSELOR_INITIATED"
             isSos -> "STUDENT_SOS"
             else -> "NORMAL"
         }
