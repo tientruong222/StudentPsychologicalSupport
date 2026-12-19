@@ -2,6 +2,7 @@ package com.example.studentpsychologicalsupport.ui.screens.appointments
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.studentpsychologicalsupport.data.repository.RemoteRatingRepository
 import com.example.studentpsychologicalsupport.data.repository.RemoteSupportRepository
 import com.example.studentpsychologicalsupport.domain.model.Appointment
 import com.example.studentpsychologicalsupport.domain.repository.SupportRepository
@@ -18,7 +19,8 @@ import kotlinx.coroutines.launch
  */
 class AppointmentsViewModel(
     private val repository: SupportRepository = RemoteSupportRepository(),
-    private val dispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val ratingRepository: RemoteRatingRepository = RemoteRatingRepository()
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AppointmentsUiState(isLoading = true))
@@ -219,6 +221,53 @@ class AppointmentsViewModel(
                 }
                 syncListsSilently()
             }
+        }
+    }
+
+    fun onRateClicked(appointment: Appointment) {
+        _uiState.update {
+            it.copy(
+                appointmentToRate = appointment,
+                ratingError = null,
+                actionSuccessMessage = null
+            )
+        }
+    }
+
+    fun dismissRatingDialog() {
+        if (_uiState.value.isSubmittingRating) return
+        _uiState.update {
+            it.copy(appointmentToRate = null, ratingError = null)
+        }
+    }
+
+    fun submitRating(stars: Int, comment: String?) {
+        val apt = _uiState.value.appointmentToRate ?: return
+        val aptId = apt.id.toIntOrNull() ?: return
+        if (_uiState.value.isSubmittingRating) return
+
+        _uiState.update { it.copy(isSubmittingRating = true, ratingError = null) }
+        viewModelScope.launch(dispatcher) {
+            ratingRepository.submitRating("APPOINTMENT", aptId, stars, comment)
+                .onSuccess {
+                    _uiState.update {
+                        it.copy(
+                            isSubmittingRating = false,
+                            appointmentToRate = null,
+                            ratingError = null,
+                            actionSuccessMessage = "Cảm ơn bạn đã gửi đánh giá ($stars/5 sao)."
+                        )
+                    }
+                    refreshAppointmentsInternal(preserveActionMessage = true)
+                }
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(
+                            isSubmittingRating = false,
+                            ratingError = err.message ?: "Không thể gửi đánh giá."
+                        )
+                    }
+                }
         }
     }
 

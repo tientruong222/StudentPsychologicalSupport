@@ -7,7 +7,11 @@ data class AvailableSlotDto(
     val specialization: String?,
     val startTime: String?,
     val endTime: String?,
-    val location: String?
+    val location: String?,
+    val counselorAvatarUrl: String? = null,
+    val assignedToCurrentStudent: Boolean? = null,
+    val averageRating: Double? = null,
+    val ratingCount: Long? = null
 )
 
 data class BookAppointmentRequestDto(
@@ -36,5 +40,9 @@ data class AppointmentResponseDto(
     val rescheduleNote: String? = null,
     val cancelledReason: String? = null,
     val confirmedAt: String? = null,
-    val cancelledAt: String? = null
+    val cancelledAt: String? = null,
+    val counselorAvatarUrl: String? = null,
+    val canRate: Boolean? = null,
+    val myRatingStars: Int? = null,
+    val myRatingComment: String? = null
 )

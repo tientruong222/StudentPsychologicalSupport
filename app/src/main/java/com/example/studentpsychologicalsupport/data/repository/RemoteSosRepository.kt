@@ -17,6 +17,7 @@ import com.example.studentpsychologicalsupport.data.remote.dto.TriggerSosRequest
 import com.example.studentpsychologicalsupport.domain.model.*
 import com.example.studentpsychologicalsupport.domain.repository.SosRepository
 import com.example.studentpsychologicalsupport.sos.SosAlertWorker
+import com.example.studentpsychologicalsupport.util.VietnamTime
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.CancellationException
@@ -27,7 +28,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
-import java.text.SimpleDateFormat
 import java.util.*
 
 
@@ -108,11 +108,8 @@ class RemoteSosRepository(
                 newPending
             }
 
-            // 3. Chuẩn bị DTO gửi lên server
-            val isoFormatter = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US).apply {
-                timeZone = TimeZone.getDefault()
-            }
-            val triggeredAtStr = isoFormatter.format(Date(pending.triggeredAt))
+            // 3. Chuẩn bị DTO gửi lên server (luôn theo giờ Việt Nam GMT+7)
+            val triggeredAtStr = VietnamTime.formatEpochAsIsoLocal(pending.triggeredAt)
 
             val requestDto = TriggerSosRequestDto(
                 idempotencyKey = pending.idempotencyKey,
@@ -393,13 +390,9 @@ class RemoteSosRepository(
     internal fun isClaimedByCounselor(dto: SosResponseDto): Boolean =
         dto.acknowledged ?: (dto.status in setOf("ACKNOWLEDGED", "IN_PROGRESS", "CLOSED"))
 
-    /** "2026-11-03T18:30:00" -> "18:30 03/11/2026"; fallback giữ nguyên nếu khác định dạng */
-    private fun formatDateTime(iso: String?): String {
-        if (iso.isNullOrBlank()) return ""
-        val match = Regex("""^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})""").find(iso) ?: return iso
-        val (y, mo, d, h, mi) = match.destructured
-        return "$h:$mi $d/$mo/$y"
-    }
+    /** "2026-11-03T18:30:00" (hoặc chuỗi có offset) -> "18:30 03/11/2026" theo giờ Việt Nam */
+    private fun formatDateTime(iso: String?): String =
+        VietnamTime.formatDisplayDateTime(iso).orEmpty()
 
     private fun parseErrorMessage(errorBody: String?, statusCode: Int): String {
         if (errorBody.isNullOrBlank()) {

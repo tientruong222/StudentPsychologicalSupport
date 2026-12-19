@@ -6,7 +6,9 @@ data class StudentNotification(
     val title: String,
     val body: String,
     val isRead: Boolean,
-    val createdAtText: String
+    val createdAtText: String,
+    val type: String? = null,
+    val requestId: Int? = null
 )
 
 data class StudentNotificationsInbox(

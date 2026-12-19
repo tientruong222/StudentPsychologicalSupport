@@ -22,5 +22,8 @@ data class AppointmentsUiState(
     val rescheduleNoteInput: String = "",
     val dialogInputError: String? = null,
     val isSubmittingAction: Boolean = false,
-    val actionSuccessMessage: String? = null
+    val actionSuccessMessage: String? = null,
+    val appointmentToRate: Appointment? = null,
+    val isSubmittingRating: Boolean = false,
+    val ratingError: String? = null
 )

@@ -46,7 +46,8 @@ data class UserSession(
     val fullName: String?,
     val studentCode: String?,
     val role: String,
-    val tokens: AuthTokens
+    val tokens: AuthTokens,
+    val avatarUrl: String? = null
 )
 
 /**

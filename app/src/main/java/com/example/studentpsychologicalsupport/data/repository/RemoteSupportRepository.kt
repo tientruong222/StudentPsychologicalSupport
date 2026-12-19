@@ -14,6 +14,7 @@ import com.example.studentpsychologicalsupport.data.remote.dto.RescheduleAppoint
 import com.example.studentpsychologicalsupport.data.remote.dto.SupportRequestResponseDto
 import com.example.studentpsychologicalsupport.domain.model.*
 import com.example.studentpsychologicalsupport.domain.repository.SupportRepository
+import com.example.studentpsychologicalsupport.util.VietnamTime
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.CancellationException
@@ -175,9 +176,14 @@ class RemoteSupportRepository(
                         id = dto.counselorId.toString(),
                         name = name,
                         avatarInitials = initialsOf(name),
-                        specialty = dto.specialization.orEmpty()
+                        specialty = dto.specialization.orEmpty(),
+                        avatarUrl = dto.counselorAvatarUrl,
+                        assignedToCurrentStudent = dto.assignedToCurrentStudent == true,
+                        averageRating = dto.averageRating,
+                        ratingCount = dto.ratingCount ?: 0L
                     )
                 }
+                .sortedByDescending { it.assignedToCurrentStudent }
         }
 
     /** Các ngày (trong 14 ngày tới, mặc định của backend) còn ít nhất một suất trống (lọc theo chuyên viên nếu truyền [counselorId]). */
@@ -286,12 +292,17 @@ class RemoteSupportRepository(
             status = status,
             hasGuidanceNote = status == AppointmentStatus.COMPLETED,
             rescheduleNote = dto.rescheduleNote?.trim()?.takeIf { it.isNotBlank() },
-            cancelledReason = dto.cancelledReason?.trim()?.takeIf { it.isNotBlank() }
+            cancelledReason = dto.cancelledReason?.trim()?.takeIf { it.isNotBlank() },
+            counselorName = dto.counselorName?.trim()?.takeIf { it.isNotBlank() },
+            counselorAvatarUrl = dto.counselorAvatarUrl,
+            canRate = dto.canRate == true,
+            myRatingStars = dto.myRatingStars,
+            myRatingComment = dto.myRatingComment?.trim()?.takeIf { it.isNotBlank() }
         )
     }
 
     private fun parseDateTime(value: String?): LocalDateTime? =
-        value?.let { runCatching { LocalDateTime.parse(it) }.getOrNull() }
+        VietnamTime.parseToLocalDateTime(value)
 
     private fun shortDayOfWeek(day: DayOfWeek, prefix: String): String =
         if (day == DayOfWeek.SUNDAY) "CN" else "$prefix${day.value + 1}"
@@ -347,26 +358,32 @@ class RemoteSupportRepository(
             else -> SupportRequestStatus.PENDING
         }
 
-        val isSos = dto.issueGroup.isNullOrBlank() ||
+        val isManualAlert = dto.source.equals("COUNSELOR_INITIATED", ignoreCase = true) ||
+                dto.requestCode?.startsWith("CB-", ignoreCase = true) == true
+        val isSos = !isManualAlert && (dto.source.equals("STUDENT_SOS", ignoreCase = true) ||
+                dto.issueGroup.isNullOrBlank() ||
                 dto.requestCode?.startsWith("SOS", ignoreCase = true) == true ||
-                dto.description?.contains("SOS", ignoreCase = true) == true
+                dto.description?.contains("SOS", ignoreCase = true) == true)
 
         val categoryText = when {
             !originalCategory.isNullOrBlank() -> originalCategory
+            isManualAlert -> "Cảnh báo từ chuyên viên"
             isSos -> "Khẩn cấp (SOS)"
             else -> mapIssueGroupToCategory(dto.issueGroup)
         }
 
-        val createdAt = dto.createdAt.orEmpty()
-        // "2026-12-10T20:38:12" -> "Gửi 20:38 10/12/2026", cùng kiểu hiển thị với màn SOS
-        val isoMatch = Regex("""^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})""").find(createdAt)
-        val formattedTime = if (isoMatch != null) {
-            val (y, mo, d, h, mi) = isoMatch.destructured
-            "Gửi $h:$mi $d/$mo/$y"
-        } else if (createdAt.isNotBlank()) {
-            "Gửi $createdAt"
+        val formattedDateTime = VietnamTime.formatDisplayDateTime(dto.createdAt)
+        val formattedTime = if (formattedDateTime != null) {
+            "Gửi $formattedDateTime"
         } else {
             "Vừa gửi"
+        }
+
+        val resolvedSource = when {
+            !dto.source.isNullOrBlank() -> dto.source.trim().uppercase()
+            isManualAlert -> "COUNSELOR_INITIATED"
+            isSos -> "STUDENT_SOS"
+            else -> "NORMAL"
         }
 
         return SupportRequest(
@@ -376,7 +393,15 @@ class RemoteSupportRepository(
             description = dto.description ?: "",
             status = domainStatus,
             submittedAt = formattedTime,
-            statusNote = dto.statusNote ?: if (isSos) "Đang trong quy trình trợ giúp khẩn cấp" else "Chưa có chuyên viên tiếp nhận"
+            statusNote = dto.statusNote ?: if (isSos) "Đang trong quy trình trợ giúp khẩn cấp" else "Chưa có chuyên viên tiếp nhận",
+            source = resolvedSource,
+            assignedCounselorName = dto.assignedCounselorName?.trim()?.takeIf { it.isNotBlank() },
+            resolutionNote = dto.resolutionNote?.trim()?.takeIf { it.isNotBlank() },
+            closedAt = dto.closedAt,
+            isFalseSos = dto.isFalseSos == true,
+            canRate = !isManualAlert && dto.canRate == true,
+            myRatingStars = dto.myRatingStars,
+            myRatingComment = dto.myRatingComment?.trim()?.takeIf { it.isNotBlank() }
         )
     }
 

@@ -58,6 +58,10 @@ class RemoteStudentProfileRepository(
                 supportProfileResponse.body()?.data
             } else null
 
+            if (studentDto != null) {
+                currentSessionManager?.updateAvatarUrl(studentDto.avatarUrl)
+            }
+
             val fullName = studentDto?.fullName ?: currentSessionManager?.getSession()?.fullName ?: "Sinh viên"
             val studentCode = studentDto?.studentCode ?: currentSessionManager?.getSession()?.studentCode ?: ""
             val faculty = studentDto?.faculty ?: "Chưa cập nhật khoa"
@@ -77,7 +81,9 @@ class RemoteStudentProfileRepository(
                 status = mapSupportStatusLabel(supportDto?.status),
                 verifiedContactsCount = contactsList.count { isVerifiedContact(it) },
                 pendingContactsCount = contactsList.count { isPendingContact(it) },
-                psychologicalHistoryNotes = supportDto?.summary
+                psychologicalHistoryNotes = supportDto?.summary,
+                avatarUrl = studentDto?.avatarUrl,
+                counselorAvatarUrl = supportDto?.counselorAvatarUrl
             )
 
             Result.success(profile)

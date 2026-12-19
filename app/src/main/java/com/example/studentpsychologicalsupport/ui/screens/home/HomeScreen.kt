@@ -75,6 +75,7 @@ import com.example.studentpsychologicalsupport.ui.components.QuickActionButton
 import com.example.studentpsychologicalsupport.ui.components.SosCard
 import com.example.studentpsychologicalsupport.ui.components.SurveyClipboardIcon
 import com.example.studentpsychologicalsupport.ui.components.UpcomingAppointmentCard
+import com.example.studentpsychologicalsupport.ui.components.UserAvatarCircle
 import com.example.studentpsychologicalsupport.ui.components.UserGroupContactsIcon
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
 import com.example.studentpsychologicalsupport.ui.theme.spacing
@@ -114,6 +115,7 @@ fun HomeScreen(
     onAppointmentClick: () -> Unit = {},
     onBookingClick: () -> Unit = {},
     onSupportRequestClick: () -> Unit = {},
+    onRequestSentClick: () -> Unit = onSupportRequestClick,
     onSurveyClick: () -> Unit = {},
     onContactsClick: () -> Unit = {},
     onTabSelected: (NavTab) -> Unit = {}
@@ -141,7 +143,10 @@ fun HomeScreen(
         onRetryNotifications = { viewModel.refreshNotifications(showLoading = true) },
         onMarkAllNotificationsRead = { viewModel.onMarkAllNotificationsRead() },
         onNotificationItemClick = { item ->
-            viewModel.onNotificationItemClicked(item) { onAppointmentClick() }
+            val goToRequests = item.type.equals("SUPPORT_REQUEST", ignoreCase = true) || item.requestId != null
+            viewModel.onNotificationItemClicked(item) {
+                if (goToRequests) onRequestSentClick() else onAppointmentClick()
+            }
         },
         onSosTriggered = {
             viewModel.onSosTriggered(
@@ -219,23 +224,34 @@ fun HomeContent(
                 .padding(horizontal = MaterialTheme.spacing.screenPaddingHorizontal)
                 .padding(top = 16.dp, bottom = 20.dp)
         ) {
-            // 1. Header Section: Chào bạn + Nút thông báo
+            // 1. Header Section: Avatar + Chào bạn + Nút thông báo
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Column {
-                    Text(
-                        text = stringResource(R.string.home_greeting_label),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.weight(1f).padding(end = 12.dp)
+                ) {
+                    UserAvatarCircle(
+                        avatarUrl = uiState.avatarUrl,
+                        fullName = uiState.studentName,
+                        size = 40.dp
                     )
-                    Text(
-                        text = stringResource(R.string.home_greeting_title, uiState.studentName),
-                        style = MaterialTheme.typography.headlineLarge,
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    Column {
+                        Text(
+                            text = stringResource(R.string.home_greeting_label),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = stringResource(R.string.home_greeting_title, uiState.studentName),
+                            style = MaterialTheme.typography.headlineLarge,
+                            color = MaterialTheme.colorScheme.onBackground
+                        )
+                    }
                 }
 
                 // Nút thông báo tròn kèm chấm báo chưa đọc

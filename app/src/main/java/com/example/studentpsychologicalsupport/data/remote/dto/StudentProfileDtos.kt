@@ -20,7 +20,8 @@ data class StudentProfileResponseDto(
     @SerializedName("faculty") val faculty: String?,
     @SerializedName("major") val major: String?,
     @SerializedName("admissionYear") val admissionYear: Int?,
-    @SerializedName("currentAddress") val currentAddress: String?
+    @SerializedName("currentAddress") val currentAddress: String?,
+    @SerializedName("avatarUrl") val avatarUrl: String? = null
 )
 
 /**
@@ -41,6 +42,7 @@ data class StudentActiveSupportProfileResponseDto(
     @SerializedName("hasActiveProfile") val hasActiveProfile: Boolean,
     @SerializedName("profileId") val profileId: Int?,
     @SerializedName("counselorName") val counselorName: String?,
+    @SerializedName("counselorAvatarUrl") val counselorAvatarUrl: String? = null,
     @SerializedName("assignedDate") val assignedDate: String?,
     @SerializedName("status") val status: String?,
     @SerializedName("summary") val summary: String?,

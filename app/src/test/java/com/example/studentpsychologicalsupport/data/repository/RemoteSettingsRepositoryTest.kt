@@ -448,6 +448,8 @@ class RemoteSettingsRepositoryTest {
                     Response.success(ApiResponseDto(code = 200, message = "OK", data = null))
                 }
             }
+            override suspend fun uploadAvatar(authorization: String, file: okhttp3.MultipartBody.Part): Response<ApiResponseDto<AvatarUploadResponseDto>> = throw NotImplementedError()
+            override suspend fun deleteAvatar(authorization: String): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
         }
         val repo = RemoteSettingsRepository(
             profileApiService = FakeStudentProfileApiService(),
@@ -510,6 +512,8 @@ class RemoteSettingsRepositoryTest {
             override suspend fun contactRegister(request: ContactRegisterRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
             override suspend fun logout(request: LogoutRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
             override suspend fun changePassword(authorization: String, request: ChangePasswordRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
+            override suspend fun uploadAvatar(authorization: String, file: okhttp3.MultipartBody.Part): Response<ApiResponseDto<AvatarUploadResponseDto>> = throw NotImplementedError()
+            override suspend fun deleteAvatar(authorization: String): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
         }
         val fakePublic = object : PublicConfigApiService {
             override suspend fun getEmergencyHotline(): Response<ApiResponseDto<PublicHotlineDto>> =

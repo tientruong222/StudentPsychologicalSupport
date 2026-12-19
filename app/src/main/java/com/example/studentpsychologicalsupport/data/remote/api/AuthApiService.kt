@@ -1,6 +1,7 @@
 package com.example.studentpsychologicalsupport.data.remote.api
 
 import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
+import com.example.studentpsychologicalsupport.data.remote.dto.AvatarUploadResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ChangePasswordRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ContactLoginRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ContactRegisterRequestDto
@@ -15,12 +16,16 @@ import com.example.studentpsychologicalsupport.data.remote.dto.VerifyPasswordRes
 import com.example.studentpsychologicalsupport.data.remote.dto.VerifyPasswordResetOtpResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.VerifyRegistrationRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.StudentLoginRequestDto
+import okhttp3.MultipartBody
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
+import retrofit2.http.Multipart
 import retrofit2.http.POST
 import retrofit2.http.PUT
+import retrofit2.http.Part
 
 /**
  * Interface Retrofit định nghĩa các API Xác thực với Backend Spring Boot.
@@ -79,6 +84,18 @@ interface AuthApiService {
     suspend fun changePassword(
         @Header("Authorization") authorization: String,
         @Body request: ChangePasswordRequestDto
+    ): Response<ApiResponseDto<Void?>>
+
+    @Multipart
+    @POST("api/v1/auth/me/avatar")
+    suspend fun uploadAvatar(
+        @Header("Authorization") authorization: String,
+        @Part file: MultipartBody.Part
+    ): Response<ApiResponseDto<AvatarUploadResponseDto>>
+
+    @DELETE("api/v1/auth/me/avatar")
+    suspend fun deleteAvatar(
+        @Header("Authorization") authorization: String
     ): Response<ApiResponseDto<Void?>>
 }
 

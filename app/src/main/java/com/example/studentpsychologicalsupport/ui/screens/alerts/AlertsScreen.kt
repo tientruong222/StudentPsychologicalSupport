@@ -1,6 +1,11 @@
 package com.example.studentpsychologicalsupport.ui.screens.alerts
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.ui.platform.LocalContext
+import com.example.studentpsychologicalsupport.ui.components.UserAvatarCircle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -117,6 +122,20 @@ fun AlertsScreen(
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
+    val context = LocalContext.current
+    val avatarPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            val mimeType = context.contentResolver.getType(uri) ?: "image/jpeg"
+            val bytes = runCatching {
+                context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            }.getOrNull()
+            if (bytes != null) {
+                viewModel.uploadAvatar(bytes, mimeType)
+            }
+        }
+    }
 
     // Quay lại từ màn nhập mã lời mời hoặc chuyển tab về app: làm mới âm thầm danh sách cảnh báo
     var returned by rememberSaveable { mutableStateOf(false) }
@@ -151,7 +170,13 @@ fun AlertsScreen(
         onRefreshClick = { viewModel.loadAlerts(silent = true) },
         onAcceptInvitationClick = onAcceptInvitationClick,
         onLogoutClick = onLogoutClick,
-        onBackToLoginClick = onBackToLoginClick
+        onBackToLoginClick = onBackToLoginClick,
+        onPickAvatar = {
+            avatarPicker.launch(
+                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+            )
+        },
+        onDeleteAvatar = { viewModel.deleteAvatar() }
     )
 }
 
@@ -163,7 +188,9 @@ fun AlertsContent(
     onRefreshClick: () -> Unit = {},
     onAcceptInvitationClick: () -> Unit = {},
     onLogoutClick: () -> Unit = {},
-    onBackToLoginClick: () -> Unit = {}
+    onBackToLoginClick: () -> Unit = {},
+    onPickAvatar: () -> Unit = {},
+    onDeleteAvatar: () -> Unit = {}
 ) {
     var showLogoutDialog by remember { mutableStateOf(false) }
 
@@ -248,6 +275,61 @@ fun AlertsContent(
                         NoticeCallout(text = uiState.errorMessage)
                         Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
                     }
+
+                    if (uiState.avatarMessage != null) {
+                        NoticeCallout(text = uiState.avatarMessage)
+                        Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
+                    }
+
+                    // Thẻ hồ sơ & ảnh đại diện của người liên hệ
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(Color.White)
+                            .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(18.dp))
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        UserAvatarCircle(
+                            avatarUrl = uiState.avatarUrl,
+                            fullName = uiState.contactFullName,
+                            size = 48.dp
+                        )
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = uiState.contactFullName,
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                color = Color(0xFF0F172A)
+                            )
+                            Text(
+                                text = "Tài khoản người liên hệ",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Color(0xFF64748B)
+                            )
+                        }
+                        Column(horizontalAlignment = Alignment.End) {
+                            TextButton(onClick = onPickAvatar, enabled = !uiState.isUploadingAvatar) {
+                                Text(
+                                    text = if (uiState.isUploadingAvatar) "Đang tải..." else "Đổi ảnh",
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
+                                    color = Color(0xFF1E564F)
+                                )
+                            }
+                            if (!uiState.avatarUrl.isNullOrBlank()) {
+                                TextButton(onClick = onDeleteAvatar, enabled = !uiState.isUploadingAvatar) {
+                                    Text(
+                                        text = "Xóa ảnh",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.error
+                                    )
+                                }
+                            }
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
 
                     // Đã có tài khoản mà được thêm một sinh viên khác mời: nhập mã sinh viên đó đọc cho
                     SecondaryButton(

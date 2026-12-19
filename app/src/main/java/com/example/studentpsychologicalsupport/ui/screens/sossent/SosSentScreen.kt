@@ -65,6 +65,7 @@ import com.example.studentpsychologicalsupport.data.fake.FakeSosRepository
 import com.example.studentpsychologicalsupport.domain.model.SosStatus
 import com.example.studentpsychologicalsupport.domain.model.SosTimelineStep
 import com.example.studentpsychologicalsupport.ui.components.AppTextArea
+import com.example.studentpsychologicalsupport.ui.components.RatingDialog
 import com.example.studentpsychologicalsupport.ui.components.SecondaryButton
 import com.example.studentpsychologicalsupport.ui.components.SecondaryButtonStyle
 import com.example.studentpsychologicalsupport.ui.components.TopBackBar
@@ -160,7 +161,10 @@ fun SosSentScreen(
             val phone = EmergencyContacts.getEffectiveEmergencyNumber()
             PhoneDialerHelper.openDialer(context, phone)
         },
-        onRequestCancel = viewModel::onShowCancelDialog
+        onRequestCancel = viewModel::onShowCancelDialog,
+        onRateClick = viewModel::onShowRatingDialog,
+        onDismissRating = viewModel::onDismissRatingDialog,
+        onSubmitRating = { stars, comment -> viewModel.submitSosRating(stars, comment) }
     )
 }
 
@@ -172,7 +176,10 @@ fun SosSentContent(
     onNoteChanged: (String) -> Unit = {},
     onSubmitNote: () -> Unit = {},
     onCallEmergencyHotline: () -> Unit = {},
-    onRequestCancel: () -> Unit = {}
+    onRequestCancel: () -> Unit = {},
+    onRateClick: () -> Unit = {},
+    onDismissRating: () -> Unit = {},
+    onSubmitRating: (stars: Int, comment: String?) -> Unit = { _, _ -> }
 ) {
     val spacing = MaterialTheme.spacing
     val checkCircleIcon = remember {
@@ -367,6 +374,44 @@ fun SosSentContent(
                     )
                 }
 
+                // Đánh giá chuyên viên hỗ trợ sau khi sự kiện SOS kết thúc (không phải bấm nhầm)
+                if (uiState.isClosedByCounselor && !uiState.isFalseSos) {
+                    Card(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = MaterialTheme.shapes.large,
+                        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                        border = BorderStroke(1.dp, CardBorder)
+                    ) {
+                        Column(
+                            modifier = Modifier.padding(spacing.medium),
+                            verticalArrangement = Arrangement.spacedBy(spacing.small),
+                            horizontalAlignment = Alignment.CenterHorizontally
+                        ) {
+                            if (uiState.myRatingStars != null) {
+                                Text(
+                                    text = "★ ${uiState.myRatingStars}/5 · Cảm ơn bạn đã đánh giá",
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = Color(0xFFB45309)
+                                )
+                            } else if (uiState.canRate) {
+                                Text(
+                                    text = "Bạn cảm thấy quá trình hỗ trợ thế nào?",
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                SecondaryButton(
+                                    text = "Đánh giá chuyên viên hỗ trợ",
+                                    onClick = onRateClick,
+                                    style = SecondaryButtonStyle.OutlinePrimary,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
+                    }
+                }
+
                 // Nút bấm nhầm / Hủy yêu cầu
                 if (!uiState.isClosedByCounselor) {
                     if (uiState.isCancelled) {
@@ -399,6 +444,17 @@ fun SosSentContent(
                 Spacer(modifier = Modifier.height(spacing.medium))
             }
         }
+    }
+
+    if (uiState.showRatingDialog) {
+        RatingDialog(
+            title = "Đánh giá chuyên viên hỗ trợ SOS",
+            subtitle = uiState.event?.eventCode,
+            isSubmitting = uiState.isSubmittingRating,
+            errorMessage = uiState.ratingError,
+            onDismiss = onDismissRating,
+            onSubmit = onSubmitRating
+        )
     }
 }
 

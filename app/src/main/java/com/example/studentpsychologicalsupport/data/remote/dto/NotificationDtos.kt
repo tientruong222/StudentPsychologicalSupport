@@ -5,6 +5,7 @@ import com.google.gson.annotations.SerializedName
 data class StudentNotificationItemResponseDto(
     @SerializedName("notificationId") val notificationId: Int? = null,
     @SerializedName("appointmentId") val appointmentId: Int? = null,
+    @SerializedName("requestId") val requestId: Int? = null,
     @SerializedName("type") val type: String? = null,
     @SerializedName("title") val title: String? = null,
     @SerializedName("body") val body: String? = null,

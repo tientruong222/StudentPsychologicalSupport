@@ -58,6 +58,7 @@ class ProfileViewModel(
                         isLoading = false,
                         errorMessage = null,
                         counselorName = profile?.counselorName,
+                        counselorAvatarUrl = profile?.counselorAvatarUrl,
                         assignedDate = profile?.assignedDate,
                         status = profile?.status ?: "Chưa có hồ sơ",
                         guidances = guidances

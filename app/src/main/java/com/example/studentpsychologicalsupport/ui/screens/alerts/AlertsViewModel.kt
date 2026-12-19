@@ -2,8 +2,11 @@ package com.example.studentpsychologicalsupport.ui.screens.alerts
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.studentpsychologicalsupport.data.local.SessionManager
+import com.example.studentpsychologicalsupport.data.repository.RemoteAuthRepository
 import com.example.studentpsychologicalsupport.data.repository.RemoteSafeContactRepository
 import com.example.studentpsychologicalsupport.domain.model.UserRole
+import com.example.studentpsychologicalsupport.domain.repository.AuthRepository
 import com.example.studentpsychologicalsupport.domain.repository.SafeContactRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -20,10 +23,18 @@ import kotlinx.coroutines.launch
 class AlertsViewModel(
     private val repository: SafeContactRepository = RemoteSafeContactRepository(),
     private val userRole: UserRole = UserRole.CONTACT,
-    private val dispatcher: CoroutineDispatcher = Dispatchers.IO
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val authRepository: AuthRepository = RemoteAuthRepository()
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(AlertsUiState(isLoading = true))
+    private val initialSession = SessionManager.getInstanceOrNull()?.getSession()
+    private val _uiState = MutableStateFlow(
+        AlertsUiState(
+            isLoading = true,
+            contactFullName = initialSession?.fullName?.takeIf { it.isNotBlank() } ?: "Người liên hệ",
+            avatarUrl = initialSession?.avatarUrl
+        )
+    )
     val uiState: StateFlow<AlertsUiState> = _uiState.asStateFlow()
 
     init {
@@ -31,6 +42,15 @@ class AlertsViewModel(
     }
 
     fun loadAlerts(silent: Boolean = false) {
+        val session = SessionManager.getInstanceOrNull()?.getSession()
+        if (session != null) {
+            _uiState.update {
+                it.copy(
+                    contactFullName = session.fullName?.takeIf { n -> n.isNotBlank() } ?: it.contactFullName,
+                    avatarUrl = session.avatarUrl
+                )
+            }
+        }
         if (userRole != UserRole.CONTACT) {
             _uiState.update {
                 it.copy(
@@ -68,6 +88,61 @@ class AlertsViewModel(
                     )
                 }
             }
+        }
+    }
+
+    fun uploadAvatar(bytes: ByteArray, mimeType: String) {
+        if (bytes.isEmpty() || _uiState.value.isUploadingAvatar) return
+        if (bytes.size > 5 * 1024 * 1024) {
+            _uiState.update { it.copy(errorMessage = "Ảnh đại diện không được vượt quá 5MB.") }
+            return
+        }
+        val ext = if (mimeType.contains("png", ignoreCase = true)) "png" else "jpg"
+        _uiState.update { it.copy(isUploadingAvatar = true, errorMessage = null, avatarMessage = null) }
+        viewModelScope.launch(dispatcher) {
+            authRepository.uploadAvatar(bytes, mimeType, "avatar.$ext")
+                .onSuccess { newUrl ->
+                    _uiState.update {
+                        it.copy(
+                            isUploadingAvatar = false,
+                            avatarUrl = newUrl,
+                            avatarMessage = "Đã cập nhật ảnh đại diện."
+                        )
+                    }
+                }
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(
+                            isUploadingAvatar = false,
+                            errorMessage = err.message ?: "Không thể tải lên ảnh đại diện."
+                        )
+                    }
+                }
+        }
+    }
+
+    fun deleteAvatar() {
+        if (_uiState.value.isUploadingAvatar) return
+        _uiState.update { it.copy(isUploadingAvatar = true, errorMessage = null, avatarMessage = null) }
+        viewModelScope.launch(dispatcher) {
+            authRepository.deleteAvatar()
+                .onSuccess {
+                    _uiState.update {
+                        it.copy(
+                            isUploadingAvatar = false,
+                            avatarUrl = null,
+                            avatarMessage = "Đã xóa ảnh đại diện."
+                        )
+                    }
+                }
+                .onFailure { err ->
+                    _uiState.update {
+                        it.copy(
+                            isUploadingAvatar = false,
+                            errorMessage = err.message ?: "Không thể xóa ảnh đại diện."
+                        )
+                    }
+                }
         }
     }
 

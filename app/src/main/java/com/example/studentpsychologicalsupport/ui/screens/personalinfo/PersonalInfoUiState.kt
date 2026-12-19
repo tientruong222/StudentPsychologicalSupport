@@ -19,5 +19,7 @@ data class PersonalInfoUiState(
     val isSaving: Boolean = false,
     val errorMessage: String? = null,
     val successMessage: String? = null,
-    val isAccessDenied: Boolean = false
+    val isAccessDenied: Boolean = false,
+    val avatarUrl: String? = null,
+    val isUploadingAvatar: Boolean = false
 )

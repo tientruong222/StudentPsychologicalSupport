@@ -8,5 +8,9 @@ import com.example.studentpsychologicalsupport.domain.model.SupportRequest
 data class RequestSentUiState(
     val isLoading: Boolean = false,
     val errorMessage: String? = null,
-    val requests: List<SupportRequest> = emptyList()
+    val requests: List<SupportRequest> = emptyList(),
+    val requestToRate: SupportRequest? = null,
+    val isSubmittingRating: Boolean = false,
+    val ratingError: String? = null,
+    val ratingSuccessMessage: String? = null
 )

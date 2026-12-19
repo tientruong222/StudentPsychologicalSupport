@@ -56,6 +56,7 @@ import com.example.studentpsychologicalsupport.ui.components.BottomNavBar
 import com.example.studentpsychologicalsupport.ui.components.NavTab
 import com.example.studentpsychologicalsupport.ui.components.NoticeCallout
 import com.example.studentpsychologicalsupport.ui.components.SecondaryButton
+import com.example.studentpsychologicalsupport.ui.components.UserAvatarCircle
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
 
 /**
@@ -223,23 +224,14 @@ fun StudentDetailContent(
                                 .fillMaxWidth()
                                 .padding(bottom = 24.dp)
                         ) {
-                            // Avatar tròn chữ viết tắt
-                            Box(
-                                modifier = Modifier
-                                    .size(52.dp)
-                                    .clip(CircleShape)
-                                    .background(Color(0xFFDBEAE6)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = stringResource(R.string.student_detail_avatar_initials),
-                                    style = MaterialTheme.typography.titleMedium.copy(
-                                        fontSize = 18.sp,
-                                        fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF1C554E)
-                                    )
-                                )
-                            }
+                            // Avatar tròn ảnh đại diện hoặc chữ viết tắt động theo họ tên
+                            UserAvatarCircle(
+                                avatarUrl = profile?.avatarUrl,
+                                fullName = profile?.fullName,
+                                size = 52.dp,
+                                containerColor = Color(0xFFDBEAE6),
+                                contentColor = Color(0xFF1C554E)
+                            )
 
                             Column(
                                 modifier = Modifier

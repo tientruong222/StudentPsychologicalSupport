@@ -19,6 +19,7 @@ import com.example.studentpsychologicalsupport.domain.model.SafeContact
 import com.example.studentpsychologicalsupport.domain.model.StudentAlert
 import com.example.studentpsychologicalsupport.domain.model.UserRole
 import com.example.studentpsychologicalsupport.domain.repository.SafeContactRepository
+import com.example.studentpsychologicalsupport.util.VietnamTime
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -345,16 +346,10 @@ class RemoteSafeContactRepository(
     }
 
     private fun formatTimestamp(raw: String?): String {
-        if (raw.isNullOrBlank()) return "Vừa xong"
-        val parts = raw.split("T")
-        if (parts.size != 2) return raw
-        val dateParts = parts[0].split("-")
-        val time = parts[1].take(5)
-        return if (dateParts.size == 3) {
-            "$time, ${dateParts[2]}/${dateParts[1]}/${dateParts[0]}"
-        } else {
-            raw
-        }
+        val value = raw?.trim().orEmpty()
+        if (value.isEmpty()) return "Vừa xong"
+        val dt = VietnamTime.parseToLocalDateTime(value) ?: return value
+        return String.format(Locale.US, "%02d:%02d, %02d/%02d/%04d", dt.hour, dt.minute, dt.dayOfMonth, dt.monthValue, dt.year)
     }
 
     private fun mapToSafeContact(dto: ContactInvitationResponseDto): SafeContact {
@@ -391,11 +386,7 @@ class RemoteSafeContactRepository(
         }
     }
 
-    /** "2026-12-03T08:30:15" -> "08:30 03/12/2026"; sai định dạng thì giữ nguyên */
-    private fun formatDateTime(iso: String?): String? {
-        if (iso.isNullOrBlank()) return null
-        val match = Regex("""^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})""").find(iso) ?: return iso
-        val (y, mo, d, h, mi) = match.destructured
-        return "$h:$mi $d/$mo/$y"
-    }
+    /** "2026-12-03T08:30:15" (hoặc chuỗi có offset) -> "08:30 03/12/2026" theo giờ Việt Nam */
+    private fun formatDateTime(iso: String?): String? =
+        VietnamTime.formatDisplayDateTime(iso)
 }

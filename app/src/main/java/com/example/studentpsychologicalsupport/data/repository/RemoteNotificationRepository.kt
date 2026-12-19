@@ -8,14 +8,13 @@ import com.example.studentpsychologicalsupport.data.remote.dto.StudentNotificati
 import com.example.studentpsychologicalsupport.domain.model.StudentNotification
 import com.example.studentpsychologicalsupport.domain.model.StudentNotificationsInbox
 import com.example.studentpsychologicalsupport.domain.repository.NotificationRepository
+import com.example.studentpsychologicalsupport.util.VietnamTime
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 
 class RemoteNotificationRepository(
     private val notificationApiService: NotificationApiService = NetworkModule.notificationApiService,
@@ -84,21 +83,23 @@ class RemoteNotificationRepository(
 
     private fun mapItem(dto: StudentNotificationItemResponseDto): StudentNotification? {
         val id = dto.notificationId ?: return null
+        val isSupportRequest = dto.type.equals("SUPPORT_REQUEST", ignoreCase = true) || dto.requestId != null
         return StudentNotification(
             id = id,
             appointmentId = dto.appointmentId,
-            title = dto.title?.takeIf { it.isNotBlank() } ?: "Cập nhật lịch hẹn tham vấn",
-            body = dto.body?.takeIf { it.isNotBlank() } ?: "Lịch hẹn tham vấn của bạn vừa được cập nhật.",
+            title = dto.title?.takeIf { it.isNotBlank() }
+                ?: if (isSupportRequest) "Cập nhật yêu cầu hỗ trợ" else "Cập nhật lịch hẹn tham vấn",
+            body = dto.body?.takeIf { it.isNotBlank() }
+                ?: if (isSupportRequest) "Yêu cầu hỗ trợ của bạn vừa được cập nhật." else "Lịch hẹn tham vấn của bạn vừa được cập nhật.",
             isRead = dto.isRead == true || !dto.readAt.isNullOrBlank(),
-            createdAtText = formatDateTime(dto.createdAt)
+            createdAtText = formatDateTime(dto.createdAt),
+            type = dto.type,
+            requestId = dto.requestId
         )
     }
 
-    private fun formatDateTime(raw: String?): String {
-        if (raw.isNullOrBlank()) return ""
-        val parsed = runCatching { LocalDateTime.parse(raw) }.getOrNull()
-        return if (parsed != null) parsed.format(DISPLAY_FMT) else raw
-    }
+    private fun formatDateTime(raw: String?): String =
+        VietnamTime.formatDisplayDateTime(raw).orEmpty()
 
     private fun friendlyNetworkError(e: Exception, defaultMsg: String): String = when (e) {
         is java.net.SocketTimeoutException -> "Quá thời gian kết nối máy chủ. Vui lòng thử lại."
@@ -121,9 +122,5 @@ class RemoteNotificationRepository(
             404 -> "Không tìm thấy thông báo."
             else -> "Không thể xử lý yêu cầu (Mã lỗi: $httpCode)"
         }
-    }
-
-    private companion object {
-        val DISPLAY_FMT: DateTimeFormatter = DateTimeFormatter.ofPattern("HH:mm dd/MM/yyyy")
     }
 }

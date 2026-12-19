@@ -6,12 +6,11 @@ import com.example.studentpsychologicalsupport.data.remote.api.SurveyApiService
 import com.example.studentpsychologicalsupport.data.remote.dto.*
 import com.example.studentpsychologicalsupport.domain.model.*
 import com.example.studentpsychologicalsupport.domain.repository.SurveyRepository
+import com.example.studentpsychologicalsupport.util.VietnamTime
 import com.google.gson.Gson
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.time.LocalDateTime
-import java.time.format.DateTimeFormatter
 
 /**
  * Triển khai Remote của [SurveyRepository] kết nối với Backend Spring Boot (Module 4: SE1-24, SE1-25, SE1-26).
@@ -146,19 +145,8 @@ class RemoteSurveyRepository(
         )
     }
 
-    private fun formatDateString(rawDate: String?): String {
-        if (rawDate.isNullOrBlank()) return "Hôm nay"
-        return try {
-            val ldt = LocalDateTime.parse(rawDate)
-            ldt.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-        } catch (e: Exception) {
-            try {
-                if (rawDate.contains("T")) rawDate.substringBefore("T") else rawDate
-            } catch (e2: Exception) {
-                "Hôm nay"
-            }
-        }
-    }
+    private fun formatDateString(rawDate: String?): String =
+        VietnamTime.formatDisplayDate(rawDate) ?: "Hôm nay"
 
     private fun parseErrorMessage(errorBody: String?, statusCode: Int): String {
         if (errorBody.isNullOrBlank()) {

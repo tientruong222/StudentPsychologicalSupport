@@ -14,5 +14,9 @@ data class AlertsUiState(
     val permissionStatus: String = "",
     val activeAlerts: List<StudentAlert> = emptyList(),
     val pastAlerts: List<StudentAlert> = emptyList(),
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val contactFullName: String = "Người liên hệ",
+    val avatarUrl: String? = null,
+    val isUploadingAvatar: Boolean = false,
+    val avatarMessage: String? = null
 )

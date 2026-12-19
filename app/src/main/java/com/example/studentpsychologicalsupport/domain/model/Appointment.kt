@@ -28,5 +28,10 @@ data class Appointment(
     val hasGuidanceNote: Boolean = false,
     val guidanceNoteText: String? = null,
     val rescheduleNote: String? = null,
-    val cancelledReason: String? = null
+    val cancelledReason: String? = null,
+    val counselorName: String? = null,
+    val counselorAvatarUrl: String? = null,
+    val canRate: Boolean = false,
+    val myRatingStars: Int? = null,
+    val myRatingComment: String? = null
 )

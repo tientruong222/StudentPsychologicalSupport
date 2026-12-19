@@ -19,5 +19,7 @@ data class StudentProfile(
     val status: String = "Đang hỗ trợ",
     val verifiedContactsCount: Int = 0,
     val pendingContactsCount: Int = 0,
-    val psychologicalHistoryNotes: String? = null
+    val psychologicalHistoryNotes: String? = null,
+    val avatarUrl: String? = null,
+    val counselorAvatarUrl: String? = null
 )

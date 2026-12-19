@@ -71,4 +71,13 @@ interface AuthRepository {
      * Đặt lại mật khẩu mới sau khi xác thực OTP thành công.
      */
     suspend fun resetPassword(email: String, newPassword: String, logoutAllDevices: Boolean): Result<Unit>
+
+    suspend fun uploadAvatar(
+        bytes: ByteArray,
+        mimeType: String,
+        fileName: String = "avatar.jpg"
+    ): Result<String?> = Result.failure(UnsupportedOperationException("Chưa hỗ trợ tải lên ảnh đại diện."))
+
+    suspend fun deleteAvatar(): Result<Unit> =
+        Result.failure(UnsupportedOperationException("Chưa hỗ trợ xóa ảnh đại diện."))
 }
