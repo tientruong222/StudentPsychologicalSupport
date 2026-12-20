@@ -96,7 +96,7 @@ fun SurveyResultContent(
             viewportWidth = 24f,
             viewportHeight = 24f
         ).addPath(
-            pathData = PathParser().parsePathString("M12 2a10 10 0 100 20 10 10 0 000-20zm0 14h.01M12 8v4").toNodes(),
+            pathData = PathParser().parsePathString("M12 2 A10 10 0 1 0 12 22 A10 10 0 1 0 12 2 Z M12 8 V12 M12 16 H12.01").toNodes(),
             stroke = SolidColor(SecondaryOceanInk),
             strokeLineWidth = 1.8f,
             strokeLineCap = StrokeCap.Round,

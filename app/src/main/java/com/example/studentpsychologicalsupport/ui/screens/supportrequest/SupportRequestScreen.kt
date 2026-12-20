@@ -263,6 +263,7 @@ fun SupportRequestContent(
                                 fontWeight = FontWeight.Medium
                             )
                         )
+                        Spacer(modifier = Modifier.width(4.dp))
                         Text(
                             text = stringResource(R.string.support_request_danger_banner_sos),
                             style = MaterialTheme.typography.bodySmall.copy(
