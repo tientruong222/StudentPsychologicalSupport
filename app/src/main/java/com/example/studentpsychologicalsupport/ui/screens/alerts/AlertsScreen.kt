@@ -70,7 +70,11 @@ import com.example.studentpsychologicalsupport.ui.components.AppBadgeStyle
 import com.example.studentpsychologicalsupport.ui.components.AppConfirmDialog
 import com.example.studentpsychologicalsupport.ui.components.NoticeCallout
 import com.example.studentpsychologicalsupport.ui.components.SecondaryButton
+import com.example.studentpsychologicalsupport.ui.theme.CardBorder
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
+import com.example.studentpsychologicalsupport.ui.theme.TealPrimary
+import com.example.studentpsychologicalsupport.ui.theme.TextMuted
+import com.example.studentpsychologicalsupport.ui.theme.appColors
 import com.example.studentpsychologicalsupport.ui.theme.spacing
 
 private val LogoutAlertsIcon: ImageVector by lazy {
@@ -83,7 +87,7 @@ private val LogoutAlertsIcon: ImageVector by lazy {
         viewportHeight = 24f
     ).addPath(
         pathData = PathParser().parsePathString(pathStr).toNodes(),
-        stroke = SolidColor(Color(0xFF526071)),
+        stroke = SolidColor(TextMuted),
         strokeLineWidth = 2.2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round
@@ -100,7 +104,7 @@ private val ArrowBackGreenIcon: ImageVector by lazy {
         viewportHeight = 24f
     ).addPath(
         pathData = PathParser().parsePathString(pathStr).toNodes(),
-        stroke = SolidColor(Color(0xFF1E564F)),
+        stroke = SolidColor(TealPrimary),
         strokeLineWidth = 2.2f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round
@@ -237,7 +241,7 @@ fun AlertsContent(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 26.sp
                             ),
-                            color = Color(0xFF111827)
+                            color = MaterialTheme.appColors.textPrimary
                         )
 
                         Row(
@@ -248,21 +252,21 @@ fun AlertsContent(
                                 Text(
                                     text = stringResource(R.string.emergency_alert_refresh),
                                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
-                                    color = Color(0xFF1E564F)
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             }
                             IconButton(
                                 onClick = { showLogoutDialog = true },
                                 modifier = Modifier
                                     .size(48.dp)
-                                    .border(1.dp, Color(0xFFE2E8F0), CircleShape)
+                                    .border(1.dp, CardBorder, CircleShape)
                                     .clip(CircleShape)
                                     .background(Color.White)
                             ) {
                                 Icon(
                                     imageVector = LogoutAlertsIcon,
                                     contentDescription = stringResource(R.string.alerts_logout_cd),
-                                    tint = Color(0xFF526071),
+                                    tint = MaterialTheme.appColors.textMuted,
                                     modifier = Modifier.size(20.dp)
                                 )
                             }
@@ -287,7 +291,7 @@ fun AlertsContent(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(18.dp))
                             .background(Color.White)
-                            .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(18.dp))
+                            .border(1.dp, CardBorder, RoundedCornerShape(18.dp))
                             .padding(horizontal = 16.dp, vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -301,12 +305,12 @@ fun AlertsContent(
                             Text(
                                 text = uiState.contactFullName,
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                color = Color(0xFF0F172A)
+                                color = MaterialTheme.appColors.textPrimary
                             )
                             Text(
                                 text = "Tài khoản người liên hệ",
                                 style = MaterialTheme.typography.bodySmall,
-                                color = Color(0xFF64748B)
+                                color = MaterialTheme.appColors.textMuted
                             )
                         }
                         Column(horizontalAlignment = Alignment.End) {
@@ -314,7 +318,7 @@ fun AlertsContent(
                                 Text(
                                     text = if (uiState.isUploadingAvatar) "Đang tải..." else "Đổi ảnh",
                                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
-                                    color = Color(0xFF1E564F)
+                                    color = MaterialTheme.colorScheme.primary
                                 )
                             }
                             if (!uiState.avatarUrl.isNullOrBlank()) {
@@ -346,7 +350,7 @@ fun AlertsContent(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(18.dp))
                             .background(Color.White)
-                            .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(18.dp))
+                            .border(1.dp, CardBorder, RoundedCornerShape(18.dp))
                             .padding(horizontal = 16.dp, vertical = 6.dp)
                     ) {
                         Column {
@@ -354,12 +358,12 @@ fun AlertsContent(
                                 label = stringResource(R.string.alerts_label_student),
                                 value = uiState.studentName
                             )
-                            HorizontalDivider(color = Color(0xFFEEF2F6))
+                            HorizontalDivider(color = MaterialTheme.appColors.surfaceLow)
                             InfoRow(
                                 label = stringResource(R.string.alerts_label_role),
                                 value = uiState.roleTitle
                             )
-                            HorizontalDivider(color = Color(0xFFEEF2F6))
+                            HorizontalDivider(color = MaterialTheme.appColors.surfaceLow)
                             InfoRow(
                                 label = stringResource(R.string.alerts_label_permission),
                                 value = uiState.permissionStatus
@@ -373,7 +377,7 @@ fun AlertsContent(
                     Text(
                         text = stringResource(R.string.alerts_section_active),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = Color(0xFF111827)
+                        color = MaterialTheme.appColors.textPrimary
                     )
 
                     Spacer(modifier = Modifier.height(10.dp))
@@ -400,7 +404,7 @@ fun AlertsContent(
                     Text(
                         text = stringResource(R.string.alerts_section_past),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = Color(0xFF111827)
+                        color = MaterialTheme.appColors.textPrimary
                     )
 
                     Spacer(modifier = Modifier.height(10.dp))
@@ -427,17 +431,17 @@ fun AlertsContent(
                             .fillMaxWidth()
                             .height(48.dp),
                         shape = RoundedCornerShape(12.dp),
-                        border = BorderStroke(1.dp, Color(0xFFCFD8D6)),
+                        border = BorderStroke(1.dp, MaterialTheme.appColors.cardBorderMuted),
                         colors = ButtonDefaults.outlinedButtonColors(
                             containerColor = Color.White,
-                            contentColor = Color(0xFF1E564F)
+                            contentColor = MaterialTheme.colorScheme.primary
                         )
                     ) {
                         Icon(
                             imageVector = ArrowBackGreenIcon,
                             contentDescription = null,
                             modifier = Modifier.size(19.dp),
-                            tint = Color(0xFF1E564F)
+                            tint = MaterialTheme.colorScheme.primary
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
@@ -446,7 +450,7 @@ fun AlertsContent(
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 14.sp
                             ),
-                            color = Color(0xFF1E564F)
+                            color = MaterialTheme.colorScheme.primary
                         )
                     }
 
@@ -458,7 +462,7 @@ fun AlertsContent(
                             fontSize = 12.sp,
                             lineHeight = 16.sp
                         ),
-                        color = Color(0xFF64748B)
+                        color = MaterialTheme.appColors.textMuted
                     )
 
                     Spacer(modifier = Modifier.height(MaterialTheme.spacing.large))
@@ -495,12 +499,12 @@ private fun InfoRow(label: String, value: String) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
-            color = Color(0xFF526071)
+            color = MaterialTheme.appColors.textMuted
         )
         Text(
             text = value,
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-            color = Color(0xFF0F172A)
+            color = MaterialTheme.appColors.textPrimary
         )
     }
 }
@@ -515,7 +519,7 @@ private fun ActiveAlertCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
             .background(Color.White)
-            .border(1.5.dp, Color(0xFFB83A14), RoundedCornerShape(18.dp))
+            .border(1.5.dp, MaterialTheme.appColors.sosRed, RoundedCornerShape(18.dp))
             .padding(MaterialTheme.spacing.medium)
     ) {
         Column {
@@ -530,7 +534,7 @@ private fun ActiveAlertCard(
                         fontWeight = FontWeight.Bold,
                         fontSize = 15.sp
                     ),
-                    color = Color(0xFF9E2B08)
+                    color = MaterialTheme.appColors.sosRedInk
                 )
 
                 AppBadge(
@@ -544,7 +548,7 @@ private fun ActiveAlertCard(
             Text(
                 text = "${alert.eventCode} · ${alert.timestamp}",
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
-                color = Color(0xFF5F6D7E)
+                color = MaterialTheme.appColors.textMuted
             )
 
             Spacer(modifier = Modifier.height(10.dp))
@@ -555,7 +559,7 @@ private fun ActiveAlertCard(
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.5.sp
                 ),
-                color = Color(0xFF0D59B8),
+                color = MaterialTheme.appColors.secondaryOcean,
                 modifier = Modifier.clickable { onRespondClick() }
             )
         }
@@ -569,7 +573,7 @@ private fun PastAlertCard(alert: StudentAlert) {
             .fillMaxWidth()
             .clip(RoundedCornerShape(18.dp))
             .background(Color.White)
-            .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(18.dp))
+            .border(1.dp, CardBorder, RoundedCornerShape(18.dp))
             .padding(MaterialTheme.spacing.medium)
     ) {
         Column {
@@ -581,7 +585,7 @@ private fun PastAlertCard(alert: StudentAlert) {
                 Text(
                     text = alert.eventCode,
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                    color = Color(0xFF111827)
+                    color = MaterialTheme.appColors.textPrimary
                 )
 
                 AppBadge(
@@ -599,7 +603,7 @@ private fun PastAlertCard(alert: StudentAlert) {
             Text(
                 text = alert.timestamp,
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                color = Color(0xFF64748B)
+                color = MaterialTheme.appColors.textMuted
             )
         }
     }

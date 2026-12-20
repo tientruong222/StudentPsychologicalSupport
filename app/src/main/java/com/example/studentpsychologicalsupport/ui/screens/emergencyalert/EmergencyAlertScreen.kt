@@ -71,8 +71,12 @@ import kotlinx.coroutines.delay
 import com.example.studentpsychologicalsupport.domain.model.AlertResponseChoice
 import com.example.studentpsychologicalsupport.domain.model.StudentAlert
 import com.example.studentpsychologicalsupport.ui.components.NoticeCallout
+import com.example.studentpsychologicalsupport.ui.theme.CardBorderMuted
+import com.example.studentpsychologicalsupport.ui.theme.SecondaryOcean
+import com.example.studentpsychologicalsupport.ui.theme.SosRed
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
 import com.example.studentpsychologicalsupport.ui.theme.TealPrimary
+import com.example.studentpsychologicalsupport.ui.theme.appColors
 import com.example.studentpsychologicalsupport.ui.theme.spacing
 
 private val ArrowBackWhiteIcon: ImageVector by lazy {
@@ -119,7 +123,7 @@ private val LocationPinAlertIcon: ImageVector by lazy {
         viewportHeight = 20f
     ).addPath(
         pathData = PathParser().parsePathString(pathStr).toNodes(),
-        fill = SolidColor(Color(0xFFA73310))
+        fill = SolidColor(SosRed)
     ).build()
 }
 
@@ -133,7 +137,7 @@ private val ArrowRightBlueIcon: ImageVector by lazy {
         viewportHeight = 24f
     ).addPath(
         pathData = PathParser().parsePathString(pathStr).toNodes(),
-        stroke = SolidColor(Color(0xFF1C5CB8)),
+        stroke = SolidColor(SecondaryOcean),
         strokeLineWidth = 2.5f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round
@@ -150,7 +154,7 @@ private val InfoCirclePrivacyIcon: ImageVector by lazy {
         viewportHeight = 20f
     ).addPath(
         pathData = PathParser().parsePathString(pathStr).toNodes(),
-        fill = SolidColor(Color(0xFF94A3B8))
+        fill = SolidColor(CardBorderMuted)
     ).build()
 }
 
@@ -299,11 +303,11 @@ fun EmergencyAlertContent(
                         .navigationBarsPadding()
                         .verticalScroll(rememberScrollState())
                 ) {
-                    // Header Section (Nền đỏ đất / terracotta SOS)
+                    // Header Section (Nền đỏ SOS)
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .background(Color(0xFFA73310))
+                            .background(MaterialTheme.appColors.sosRed)
                             .padding(horizontal = 20.dp, vertical = 16.dp)
                     ) {
                         Column {
@@ -386,7 +390,7 @@ fun EmergencyAlertContent(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(8.dp))
-                                    .background(Color(0xFFE6F4F1))
+                                    .background(MaterialTheme.appColors.surfaceContainer)
                                     .padding(MaterialTheme.spacing.small)
                             ) {
                                 Text(
@@ -404,14 +408,14 @@ fun EmergencyAlertContent(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(Color(0xFFECFDF5))
-                                    .border(1.dp, Color(0xFF6EE7B7), RoundedCornerShape(10.dp))
+                                    .background(MaterialTheme.appColors.successGreenBg)
+                                    .border(1.dp, MaterialTheme.appColors.successGreenBorder, RoundedCornerShape(10.dp))
                                     .padding(12.dp)
                             ) {
                                 Text(
                                     text = "Sự kiện đã được đính chính là bấm nhầm — sinh viên hiện an toàn.",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color(0xFF065F46),
+                                    color = MaterialTheme.appColors.successGreen,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }
@@ -421,14 +425,14 @@ fun EmergencyAlertContent(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(Color(0xFFF1F5F9))
-                                    .border(1.dp, Color(0xFFCBD5E1), RoundedCornerShape(10.dp))
+                                    .background(MaterialTheme.appColors.surfaceLow)
+                                    .border(1.dp, MaterialTheme.appColors.cardBorderMuted, RoundedCornerShape(10.dp))
                                     .padding(12.dp)
                             ) {
                                 Text(
                                     text = "Sự kiện SOS đã được xử lý và đóng.",
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = Color(0xFF334155),
+                                    color = MaterialTheme.appColors.textMuted,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }
@@ -441,7 +445,7 @@ fun EmergencyAlertContent(
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(14.dp))
                                 .background(Color.White)
-                                .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(14.dp))
+                                .border(1.dp, MaterialTheme.appColors.cardBorder, RoundedCornerShape(14.dp))
                                 .padding(horizontal = 16.dp, vertical = 4.dp)
                         ) {
                             Column {
@@ -449,22 +453,22 @@ fun EmergencyAlertContent(
                                     label = stringResource(R.string.emergency_alert_event_code_label),
                                     value = alert?.eventCode ?: "—"
                                 )
-                                HorizontalDivider(color = Color(0xFFF1F5F9))
+                                HorizontalDivider(color = MaterialTheme.appColors.surfaceLow)
                                 DetailRow(
                                     label = "Trạng thái",
                                     value = alert?.statusText ?: "Đang xử lý"
                                 )
-                                HorizontalDivider(color = Color(0xFFF1F5F9))
+                                HorizontalDivider(color = MaterialTheme.appColors.surfaceLow)
                                 DetailRow(
                                     label = stringResource(R.string.emergency_alert_time_label),
                                     value = alert?.timestamp ?: "—"
                                 )
-                                HorizontalDivider(color = Color(0xFFF1F5F9))
+                                HorizontalDivider(color = MaterialTheme.appColors.surfaceLow)
                                 DetailRow(
                                     label = stringResource(R.string.emergency_alert_counselor_label),
                                     value = alert?.counselorInCharge ?: "Chuyên viên trực"
                                 )
-                                HorizontalDivider(color = Color(0xFFF1F5F9))
+                                HorizontalDivider(color = MaterialTheme.appColors.surfaceLow)
                                 DetailRow(
                                     label = "Số liên hệ",
                                     value = callablePhone
@@ -492,7 +496,7 @@ fun EmergencyAlertContent(
                                 .height(48.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = Color(0xFF205750),
+                                containerColor = MaterialTheme.colorScheme.primary,
                                 contentColor = Color.White
                             )
                         ) {
@@ -520,7 +524,7 @@ fun EmergencyAlertContent(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 14.5.sp
                             ),
-                            color = Color(0xFF111827)
+                            color = MaterialTheme.appColors.textPrimary
                         )
 
                         Spacer(modifier = Modifier.height(10.dp))
@@ -539,10 +543,10 @@ fun EmergencyAlertContent(
                                     .height(46.dp)
                                     .alpha(if (canRespond) 1f else 0.5f)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(if (isCanSupportSelected) Color(0xFFE6F4F1) else Color.White)
+                                    .background(if (isCanSupportSelected) MaterialTheme.appColors.surfaceContainer else Color.White)
                                     .border(
                                         width = if (isCanSupportSelected) 1.5.dp else 1.dp,
-                                        color = if (isCanSupportSelected) Color(0xFF205750) else Color(0xFFCBD5E1),
+                                        color = if (isCanSupportSelected) MaterialTheme.colorScheme.primary else MaterialTheme.appColors.cardBorderMuted,
                                         shape = RoundedCornerShape(12.dp)
                                     )
                                     .clickable(enabled = canRespond) { onChoiceSelect(AlertResponseChoice.CAN_SUPPORT) },
@@ -554,7 +558,7 @@ fun EmergencyAlertContent(
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 13.5.sp
                                     ),
-                                    color = if (isCanSupportSelected) Color(0xFF205750) else Color(0xFF1E293B)
+                                    color = if (isCanSupportSelected) MaterialTheme.colorScheme.primary else MaterialTheme.appColors.textPrimary
                                 )
                             }
 
@@ -564,10 +568,10 @@ fun EmergencyAlertContent(
                                     .height(46.dp)
                                     .alpha(if (canRespond) 1f else 0.5f)
                                     .clip(RoundedCornerShape(12.dp))
-                                    .background(if (isCannotSupportSelected) Color(0xFFFDEEE8) else Color.White)
+                                    .background(if (isCannotSupportSelected) MaterialTheme.appColors.sosRedSoft else Color.White)
                                     .border(
                                         width = if (isCannotSupportSelected) 1.5.dp else 1.dp,
-                                        color = if (isCannotSupportSelected) Color(0xFFB83A14) else Color(0xFFCBD5E1),
+                                        color = if (isCannotSupportSelected) MaterialTheme.appColors.sosRed else MaterialTheme.appColors.cardBorderMuted,
                                         shape = RoundedCornerShape(12.dp)
                                     )
                                     .clickable(enabled = canRespond) { onChoiceSelect(AlertResponseChoice.CANNOT_SUPPORT) },
@@ -579,7 +583,7 @@ fun EmergencyAlertContent(
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 13.5.sp
                                     ),
-                                    color = if (isCannotSupportSelected) Color(0xFFB83A14) else Color(0xFF1E293B)
+                                    color = if (isCannotSupportSelected) MaterialTheme.appColors.sosRed else MaterialTheme.appColors.textPrimary
                                 )
                             }
                         }
@@ -595,10 +599,10 @@ fun EmergencyAlertContent(
                                 .height(48.dp),
                             shape = RoundedCornerShape(12.dp),
                             colors = ButtonDefaults.buttonColors(
-                                containerColor = if (uiState.isConfirmedReceived) Color(0xFF475569) else Color(0xFF18232B),
+                                containerColor = if (uiState.isConfirmedReceived) MaterialTheme.appColors.textMuted else MaterialTheme.appColors.textPrimary,
                                 contentColor = Color.White,
-                                disabledContainerColor = if (uiState.isConfirmedReceived) Color(0xFF475569) else Color(0xFFCBD5E1),
-                                disabledContentColor = if (uiState.isConfirmedReceived) Color.White else Color(0xFF64748B)
+                                disabledContainerColor = if (uiState.isConfirmedReceived) MaterialTheme.appColors.textMuted else MaterialTheme.appColors.cardBorderMuted,
+                                disabledContentColor = if (uiState.isConfirmedReceived) Color.White else MaterialTheme.appColors.textMuted
                             )
                         ) {
                             Text(
@@ -623,7 +627,7 @@ fun EmergencyAlertContent(
                                 fontSize = 11.5.sp,
                                 lineHeight = 16.sp
                             ),
-                            color = Color(0xFF64748B),
+                            color = MaterialTheme.appColors.textMuted,
                             textAlign = TextAlign.Center,
                             modifier = Modifier.fillMaxWidth()
                         )
@@ -648,12 +652,12 @@ private fun DetailRow(label: String, value: String) {
         Text(
             text = label,
             style = MaterialTheme.typography.bodyMedium,
-            color = Color(0xFF4B5563)
+            color = MaterialTheme.appColors.textMuted
         )
         Text(
             text = value,
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-            color = Color(0xFF111827)
+            color = MaterialTheme.appColors.textPrimary
         )
     }
 }
@@ -669,7 +673,7 @@ private fun StudentLocationCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(Color.White)
-            .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(14.dp))
+            .border(1.dp, MaterialTheme.appColors.cardBorder, RoundedCornerShape(14.dp))
             .padding(14.dp)
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -686,7 +690,7 @@ private fun StudentLocationCard(
                     Icon(
                         imageVector = LocationPinAlertIcon,
                         contentDescription = null,
-                        tint = Color(0xFFA73310),
+                        tint = MaterialTheme.appColors.sosRed,
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
@@ -695,15 +699,15 @@ private fun StudentLocationCard(
                             fontWeight = FontWeight.Bold,
                             fontSize = 13.5.sp
                         ),
-                        color = Color(0xFF111827)
+                        color = MaterialTheme.appColors.textPrimary
                     )
                 }
 
                 Box(
                     modifier = Modifier
                         .clip(RoundedCornerShape(99.dp))
-                        .background(Color(0xFFDCF0EA))
-                        .border(1.dp, Color(0xFFBDE8E0), RoundedCornerShape(99.dp))
+                        .background(MaterialTheme.appColors.surfaceContainer)
+                        .border(1.dp, MaterialTheme.appColors.surfaceHigh, RoundedCornerShape(99.dp))
                         .padding(horizontal = 8.dp, vertical = 2.dp)
                 ) {
                     Text(
@@ -712,7 +716,7 @@ private fun StudentLocationCard(
                             fontWeight = FontWeight.SemiBold,
                             fontSize = 12.sp
                         ),
-                        color = Color(0xFF205750)
+                        color = MaterialTheme.colorScheme.primary
                     )
                 }
             }
@@ -723,10 +727,12 @@ private fun StudentLocationCard(
                     .fillMaxWidth()
                     .height(96.dp)
                     .clip(RoundedCornerShape(12.dp))
-                    .background(Color(0xFFE6F0EE))
-                    .border(1.dp, Color(0xFFDCE2E0), RoundedCornerShape(12.dp)),
+                    .background(MaterialTheme.appColors.surfaceLow)
+                    .border(1.dp, MaterialTheme.appColors.cardBorder, RoundedCornerShape(12.dp)),
                 contentAlignment = Alignment.Center
             ) {
+                val gridLineColor = MaterialTheme.appColors.surfaceHigh
+                val sosPinColor = MaterialTheme.appColors.sosRed
                 Canvas(modifier = Modifier.fillMaxSize()) {
                     val w = size.width
                     val h = size.height
@@ -736,7 +742,7 @@ private fun StudentLocationCard(
                     var x = 0f
                     while (x <= w) {
                         drawLine(
-                            color = Color(0x559AD1C8),
+                            color = gridLineColor,
                             start = Offset(x, 0f),
                             end = Offset(x, h),
                             strokeWidth = 1f
@@ -746,7 +752,7 @@ private fun StudentLocationCard(
                     var y = 0f
                     while (y <= h) {
                         drawLine(
-                            color = Color(0x559AD1C8),
+                            color = gridLineColor,
                             start = Offset(0f, y),
                             end = Offset(w, y),
                             strokeWidth = 1f
@@ -766,19 +772,19 @@ private fun StudentLocationCard(
 
                     // Radar pulse circles
                     drawCircle(
-                        color = Color(0x26A73310),
+                        color = sosPinColor.copy(alpha = 0.15f),
                         radius = 24.dp.toPx(),
                         center = center
                     )
                     drawCircle(
-                        color = Color(0x40A73310),
+                        color = sosPinColor.copy(alpha = 0.25f),
                         radius = 14.dp.toPx(),
                         center = center
                     )
 
                     // Pin marker
                     drawCircle(
-                        color = Color(0xFFA73310),
+                        color = sosPinColor,
                         radius = 8.dp.toPx(),
                         center = center
                     )
@@ -788,7 +794,7 @@ private fun StudentLocationCard(
                         center = center
                     )
                     drawLine(
-                        color = Color(0xFFA73310),
+                        color = sosPinColor,
                         start = Offset(center.x, center.y + 7.dp.toPx()),
                         end = Offset(center.x, center.y + 13.dp.toPx()),
                         strokeWidth = 3.dp.toPx(),
@@ -803,7 +809,7 @@ private fun StudentLocationCard(
                         .padding(6.dp)
                         .clip(RoundedCornerShape(4.dp))
                         .background(Color.White.copy(alpha = 0.92f))
-                        .border(1.dp, Color(0xFFE2E8F0), RoundedCornerShape(4.dp))
+                        .border(1.dp, MaterialTheme.appColors.cardBorder, RoundedCornerShape(4.dp))
                         .padding(horizontal = 6.dp, vertical = 2.dp)
                 ) {
                     Text(
@@ -812,7 +818,7 @@ private fun StudentLocationCard(
                             fontWeight = FontWeight.Medium,
                             fontSize = 12.sp
                         ),
-                        color = Color(0xFF475569)
+                        color = MaterialTheme.appColors.textMuted
                     )
                 }
             }
@@ -825,7 +831,7 @@ private fun StudentLocationCard(
                     fontSize = 13.sp,
                     lineHeight = 18.sp
                 ),
-                color = Color(0xFF0F172A)
+                color = MaterialTheme.appColors.textPrimary
             )
 
             // Timestamp and View map link
@@ -840,7 +846,7 @@ private fun StudentLocationCard(
                         fontSize = 11.5.sp,
                         fontWeight = FontWeight.Normal
                     ),
-                    color = Color(0xFF64748B)
+                    color = MaterialTheme.appColors.textMuted
                 )
 
                 Row(
@@ -854,18 +860,18 @@ private fun StudentLocationCard(
                             fontWeight = FontWeight.Bold,
                             fontSize = 12.sp
                         ),
-                        color = Color(0xFF1C5CB8)
+                        color = MaterialTheme.appColors.secondaryOcean
                     )
                     Icon(
                         imageVector = ArrowRightBlueIcon,
                         contentDescription = null,
                         modifier = Modifier.size(12.dp),
-                        tint = Color(0xFF1C5CB8)
+                        tint = MaterialTheme.appColors.secondaryOcean
                     )
                 }
             }
 
-            HorizontalDivider(color = Color(0xFFF1F5F9))
+            HorizontalDivider(color = MaterialTheme.appColors.surfaceLow)
 
             // Privacy Note
             Row(
@@ -875,7 +881,7 @@ private fun StudentLocationCard(
                 Icon(
                     imageVector = InfoCirclePrivacyIcon,
                     contentDescription = null,
-                    tint = Color(0xFF94A3B8),
+                    tint = MaterialTheme.appColors.cardBorderMuted,
                     modifier = Modifier.size(14.dp)
                 )
                 Text(
@@ -884,7 +890,7 @@ private fun StudentLocationCard(
                         fontSize = 12.sp,
                         lineHeight = 16.sp
                     ),
-                    color = Color(0xFF64748B)
+                    color = MaterialTheme.appColors.textMuted
                 )
             }
         }
