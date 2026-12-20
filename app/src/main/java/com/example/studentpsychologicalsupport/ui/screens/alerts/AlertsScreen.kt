@@ -520,6 +520,7 @@ private fun ActiveAlertCard(
             .clip(RoundedCornerShape(18.dp))
             .background(Color.White)
             .border(1.5.dp, MaterialTheme.appColors.sosRed, RoundedCornerShape(18.dp))
+            .clickable(onClick = onRespondClick)
             .padding(MaterialTheme.spacing.medium)
     ) {
         Column {
@@ -559,8 +560,7 @@ private fun ActiveAlertCard(
                     fontWeight = FontWeight.Bold,
                     fontSize = 13.5.sp
                 ),
-                color = MaterialTheme.appColors.secondaryOcean,
-                modifier = Modifier.clickable { onRespondClick() }
+                color = MaterialTheme.appColors.secondaryOcean
             )
         }
     }
