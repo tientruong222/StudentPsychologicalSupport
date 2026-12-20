@@ -62,6 +62,7 @@ import com.example.studentpsychologicalsupport.ui.components.SegmentedTabControl
 import com.example.studentpsychologicalsupport.ui.components.UserAvatarCircle
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
 import com.example.studentpsychologicalsupport.ui.theme.appColors
+import com.example.studentpsychologicalsupport.ui.theme.modalEnterTransition
 
 /**
  * Màn hình Lịch hẹn (Screen 3.1) — Tab "Lịch hẹn" trong Bottom Navigation.
@@ -206,7 +207,7 @@ fun AppointmentsContent(
                                 style = MaterialTheme.typography.headlineMedium.copy(
                                     fontSize = 24.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF16231E)
+                                    color = MaterialTheme.appColors.textPrimary
                                 )
                             )
                             Text(
@@ -266,13 +267,13 @@ fun AppointmentsContent(
                                 Surface(
                                     shape = RoundedCornerShape(16.dp),
                                     color = Color.White,
-                                    border = BorderStroke(1.dp, Color(0xFFE5EBE8)),
+                                    border = BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(
                                         text = stringResource(R.string.appointments_empty_upcoming),
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = Color(0xFF526360),
+                                        color = MaterialTheme.appColors.textMuted,
                                         modifier = Modifier.padding(20.dp)
                                     )
                                 }
@@ -293,7 +294,7 @@ fun AppointmentsContent(
                                 style = MaterialTheme.typography.labelMedium.copy(
                                     fontWeight = FontWeight.Bold,
                                     letterSpacing = 0.5.sp,
-                                    color = Color(0xFF64748B)
+                                    color = MaterialTheme.appColors.textMuted
                                 ),
                                 modifier = Modifier.padding(start = 4.dp, bottom = 12.dp)
                             )
@@ -302,13 +303,13 @@ fun AppointmentsContent(
                                 Surface(
                                     shape = RoundedCornerShape(16.dp),
                                     color = Color.White,
-                                    border = BorderStroke(1.dp, Color(0xFFE5EBE8)),
+                                    border = BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
                                     modifier = Modifier.fillMaxWidth()
                                 ) {
                                     Text(
                                         text = stringResource(R.string.appointments_empty_past),
                                         style = MaterialTheme.typography.bodyMedium,
-                                        color = Color(0xFF526360),
+                                        color = MaterialTheme.appColors.textMuted,
                                         modifier = Modifier.padding(20.dp)
                                     )
                                 }
@@ -510,7 +511,8 @@ private fun AppointmentReasonDialog(
             }
         },
         shape = MaterialTheme.shapes.large,
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surface,
+        modifier = Modifier.modalEnterTransition()
     )
 }
 
@@ -524,7 +526,7 @@ private fun AppointmentDateBadge(
         modifier = modifier
             .size(56.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(Color(0xFFDBECE7)),
+            .background(MaterialTheme.appColors.surfaceContainer),
         contentAlignment = Alignment.Center
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -533,7 +535,7 @@ private fun AppointmentDateBadge(
                 style = MaterialTheme.typography.labelSmall.copy(
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1A4941)
+                    color = MaterialTheme.colorScheme.primary
                 )
             )
             Text(
@@ -541,7 +543,7 @@ private fun AppointmentDateBadge(
                 style = MaterialTheme.typography.titleMedium.copy(
                     fontSize = 20.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF1A4941)
+                    color = MaterialTheme.colorScheme.primary
                 )
             )
         }
@@ -594,7 +596,7 @@ private fun UpcomingAppointmentItemCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         color = Color.White,
-        border = BorderStroke(1.dp, Color(0xFFE5EBE8)),
+        border = BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
         shadowElevation = 0.5.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -621,7 +623,7 @@ private fun UpcomingAppointmentItemCard(
                             style = MaterialTheme.typography.titleSmall.copy(
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF0F2C28)
+                                color = MaterialTheme.appColors.textPrimary
                             ),
                             modifier = Modifier.weight(1f, fill = false)
                         )
@@ -643,7 +645,7 @@ private fun UpcomingAppointmentItemCard(
                             text = appointment.locationOrCounselor,
                             style = MaterialTheme.typography.bodySmall.copy(
                                 fontSize = 12.sp,
-                                color = Color(0xFF526360)
+                                color = MaterialTheme.appColors.textMuted
                             )
                         )
                     }
@@ -720,7 +722,7 @@ private fun PastAppointmentItemCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         color = Color.White,
-        border = BorderStroke(1.dp, Color(0xFFE5EBE8)),
+        border = BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
         shadowElevation = 0.5.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -746,7 +748,7 @@ private fun PastAppointmentItemCard(
                             style = MaterialTheme.typography.titleSmall.copy(
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF0F2C28)
+                                color = MaterialTheme.appColors.textPrimary
                             ),
                             modifier = Modifier.weight(1f, fill = false)
                         )
@@ -771,7 +773,7 @@ private fun PastAppointmentItemCard(
                             text = appointment.guidanceNoteText ?: appointment.locationOrCounselor,
                             style = MaterialTheme.typography.bodySmall.copy(
                                 fontSize = 12.sp,
-                                color = Color(0xFF526360)
+                                color = MaterialTheme.appColors.textMuted
                             )
                         )
                     }
@@ -785,7 +787,7 @@ private fun PastAppointmentItemCard(
                             ),
                             style = MaterialTheme.typography.bodySmall.copy(
                                 fontSize = 12.sp,
-                                color = Color(0xFF64748B)
+                                color = MaterialTheme.appColors.textMuted
                             )
                         )
                     }
@@ -794,7 +796,7 @@ private fun PastAppointmentItemCard(
 
             if (appointment.hasGuidanceNote || (appointment.status == AppointmentStatus.COMPLETED && (appointment.canRate || appointment.myRatingStars != null))) {
                 HorizontalDivider(
-                    color = Color(0xFFEEF2F0),
+                    color = MaterialTheme.appColors.surfaceLow,
                     thickness = 1.dp,
                     modifier = Modifier.padding(vertical = 12.dp)
                 )
@@ -827,7 +829,7 @@ private fun PastAppointmentItemCard(
                             Text(
                                 text = "Đánh giá chuyên viên",
                                 style = MaterialTheme.typography.labelMedium.copy(
-                                    color = Color(0xFFB45309),
+                                    color = MaterialTheme.appColors.warningAmber,
                                     fontWeight = FontWeight.Bold
                                 )
                             )

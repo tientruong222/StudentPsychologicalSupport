@@ -12,6 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
+import com.example.studentpsychologicalsupport.ui.theme.appColors
+import com.example.studentpsychologicalsupport.ui.theme.modalEnterTransition
 
 /**
  * Hộp thoại xác nhận thao tác quan trọng (Hủy lịch, Đăng xuất, Xóa người liên hệ).
@@ -49,7 +51,7 @@ fun AppConfirmDialog(
                 onClick = onConfirm,
                 shape = MaterialTheme.shapes.medium,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = if (isDestructive) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+                    containerColor = if (isDestructive) MaterialTheme.appColors.sosRed else MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary
                 )
             ) {
@@ -74,7 +76,7 @@ fun AppConfirmDialog(
         },
         shape = MaterialTheme.shapes.large,
         containerColor = MaterialTheme.colorScheme.surface,
-        modifier = modifier
+        modifier = modifier.modalEnterTransition()
     )
 }
 

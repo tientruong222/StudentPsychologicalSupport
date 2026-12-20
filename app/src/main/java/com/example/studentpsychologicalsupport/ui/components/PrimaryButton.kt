@@ -1,5 +1,6 @@
 package com.example.studentpsychologicalsupport.ui.components
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -9,16 +10,18 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
+import com.example.studentpsychologicalsupport.ui.theme.pressScale
 import com.example.studentpsychologicalsupport.ui.theme.spacing
 
 /**
  * Nút hành động chính của ứng dụng:
  * - Chuẩn hóa chiều cao 48dp (MaterialTheme.spacing.buttonHeight).
- * - Nền màu primary (#1E564F), chữ trắng (#FFFFFF).
+ * - Nền màu primary (#006766), chữ trắng (#FFFFFF).
  * - Bo góc 12dp (MaterialTheme.shapes.medium).
  * - Hỗ trợ trạng thái loading và disabled.
  */
@@ -30,12 +33,16 @@ fun PrimaryButton(
     enabled: Boolean = true,
     isLoading: Boolean = false
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val interactive = enabled && !isLoading
     Button(
         onClick = onClick,
         modifier = modifier
             .fillMaxWidth()
-            .height(MaterialTheme.spacing.buttonHeight),
-        enabled = enabled && !isLoading,
+            .height(MaterialTheme.spacing.buttonHeight)
+            .pressScale(interactionSource, enabled = interactive),
+        enabled = interactive,
+        interactionSource = interactionSource,
         shape = MaterialTheme.shapes.medium,
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,

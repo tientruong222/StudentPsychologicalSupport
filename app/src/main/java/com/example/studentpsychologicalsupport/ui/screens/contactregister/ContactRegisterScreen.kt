@@ -36,7 +36,9 @@ import com.example.studentpsychologicalsupport.ui.components.OtpInputField
 import com.example.studentpsychologicalsupport.ui.components.PrimaryButton
 import com.example.studentpsychologicalsupport.ui.components.SecondaryButton
 import com.example.studentpsychologicalsupport.ui.components.TopBackBar
+import com.example.studentpsychologicalsupport.ui.theme.CardBorder
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
+import com.example.studentpsychologicalsupport.ui.theme.appColors
 import com.example.studentpsychologicalsupport.ui.theme.spacing
 
 /**
@@ -106,13 +108,13 @@ fun ContactRegisterContent(
                     fontSize = 20.sp,
                     lineHeight = 26.sp
                 ),
-                color = Color(0xFF111827)
+                color = MaterialTheme.appColors.textPrimary
             )
             Spacer(modifier = Modifier.height(8.dp))
             Text(
                 text = stringResource(R.string.contact_register_desc),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, lineHeight = 18.sp),
-                color = Color(0xFF4A5568)
+                color = MaterialTheme.appColors.textMuted
             )
 
             Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
@@ -123,31 +125,31 @@ fun ContactRegisterContent(
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
                     .background(Color.White)
-                    .border(1.dp, Color(0xFFE3E8E6), RoundedCornerShape(16.dp))
+                    .border(1.dp, CardBorder, RoundedCornerShape(16.dp))
                     .padding(MaterialTheme.spacing.medium)
             ) {
                 Text(
                     text = stringResource(R.string.verify_contact_benefit_title),
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                    color = Color(0xFF111827)
+                    color = MaterialTheme.appColors.textPrimary
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = stringResource(R.string.verify_contact_benefit_desc),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
-                    color = Color(0xFF4A5568)
+                    color = MaterialTheme.appColors.textMuted
                 )
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = stringResource(R.string.verify_contact_restriction_title),
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                    color = Color(0xFF111827)
+                    color = MaterialTheme.appColors.textPrimary
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = stringResource(R.string.verify_contact_restriction_desc),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
-                    color = Color(0xFF4A5568)
+                    color = MaterialTheme.appColors.textMuted
                 )
             }
 
@@ -194,7 +196,7 @@ fun ContactRegisterContent(
             Text(
                 text = stringResource(R.string.contact_register_password_hint),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                color = Color(0xFF6B7280)
+                color = MaterialTheme.appColors.textMuted
             )
 
             Spacer(modifier = Modifier.height(MaterialTheme.spacing.small))

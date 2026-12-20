@@ -3,6 +3,7 @@ package com.example.studentpsychologicalsupport.ui.components
 import androidx.compose.runtime.collectAsState
 import com.example.studentpsychologicalsupport.data.local.EmergencyHotlineStore
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -115,6 +116,7 @@ fun SosCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .animateContentSize(animationSpec = tween(durationMillis = 200))
                 .padding(20.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {

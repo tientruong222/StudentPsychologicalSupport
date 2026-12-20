@@ -1,5 +1,8 @@
 package com.example.studentpsychologicalsupport.ui.screens.booking
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -52,6 +55,7 @@ import com.example.studentpsychologicalsupport.ui.components.SecondaryButton
 import com.example.studentpsychologicalsupport.ui.components.TopBackBar
 import com.example.studentpsychologicalsupport.ui.components.UserAvatarCircle
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
+import com.example.studentpsychologicalsupport.ui.theme.appColors
 
 /**
  * Màn hình Đặt lịch tham vấn (Screen 3.2).
@@ -178,7 +182,7 @@ fun BookingContent(
                             style = MaterialTheme.typography.titleSmall.copy(
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF1B2D29)
+                                color = MaterialTheme.appColors.textPrimary
                             ),
                             modifier = Modifier.padding(bottom = 10.dp)
                         )
@@ -201,7 +205,7 @@ fun BookingContent(
                             style = MaterialTheme.typography.titleSmall.copy(
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF1B2D29)
+                                color = MaterialTheme.appColors.textPrimary
                             ),
                             modifier = Modifier.padding(bottom = 10.dp)
                         )
@@ -229,7 +233,7 @@ fun BookingContent(
                             style = MaterialTheme.typography.titleSmall.copy(
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF1B2D29)
+                                color = MaterialTheme.appColors.textPrimary
                             ),
                             modifier = Modifier.padding(bottom = 10.dp)
                         )
@@ -238,14 +242,14 @@ fun BookingContent(
                             Surface(
                                 shape = RoundedCornerShape(12.dp),
                                 color = Color.White,
-                                border = BorderStroke(1.dp, Color(0xFFDBE7E4)),
+                                border = BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
                                     text = stringResource(R.string.booking_slots_empty),
                                     style = MaterialTheme.typography.bodySmall.copy(
                                         fontSize = 13.sp,
-                                        color = Color(0xFF526360)
+                                        color = MaterialTheme.appColors.textMuted
                                     ),
                                     modifier = Modifier.padding(16.dp)
                                 )
@@ -280,7 +284,7 @@ fun BookingContent(
                             text = stringResource(R.string.booking_slots_strikethrough_notice),
                             style = MaterialTheme.typography.bodySmall.copy(
                                 fontSize = 12.sp,
-                                color = Color(0xFF6B7B77)
+                                color = MaterialTheme.appColors.textMuted
                             ),
                             modifier = Modifier.padding(top = 8.dp, bottom = 20.dp)
                         )
@@ -302,7 +306,7 @@ fun BookingContent(
                             style = MaterialTheme.typography.bodySmall.copy(
                                 fontSize = 12.sp,
                                 lineHeight = 18.sp,
-                                color = Color(0xFF6B7B77)
+                                color = MaterialTheme.appColors.textMuted
                             ),
                             modifier = Modifier.padding(bottom = 16.dp)
                         )
@@ -343,12 +347,17 @@ private fun CounselorChoiceCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val borderColor = if (isSelected) MaterialTheme.colorScheme.primary else Color(0xFFDBE7E4)
+    val borderColor by animateColorAsState(
+        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.appColors.cardBorder,
+        animationSpec = tween(durationMillis = 160),
+        label = "counselorBorder"
+    )
     val borderWidth = if (isSelected) 2.dp else 1.dp
 
     Surface(
         modifier = modifier
             .fillMaxWidth()
+            .animateContentSize(animationSpec = tween(durationMillis = 200))
             .clickable(onClick = onClick),
         shape = RoundedCornerShape(16.dp),
         color = Color.White,
@@ -363,8 +372,8 @@ private fun CounselorChoiceCard(
                 avatarUrl = counselor.avatarUrl,
                 fullName = counselor.name,
                 size = 44.dp,
-                containerColor = Color(0xFFD8ECE9),
-                contentColor = Color(0xFF28635C)
+                containerColor = MaterialTheme.appColors.surfaceContainer,
+                contentColor = MaterialTheme.colorScheme.primary
             )
 
             Spacer(modifier = Modifier.width(14.dp))
@@ -375,7 +384,7 @@ private fun CounselorChoiceCard(
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontSize = 15.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1B2D29)
+                        color = MaterialTheme.appColors.textPrimary
                     )
                 )
                 if (counselor.assignedToCurrentStudent || (counselor.ratingCount > 0 && counselor.averageRating != null)) {
@@ -394,7 +403,7 @@ private fun CounselorChoiceCard(
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontSize = 12.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = Color(0xFFB45309)
+                                    color = MaterialTheme.appColors.warningAmber
                                 )
                             )
                         }
@@ -404,7 +413,7 @@ private fun CounselorChoiceCard(
                     text = counselor.specialty,
                     style = MaterialTheme.typography.bodySmall.copy(
                         fontSize = 12.sp,
-                        color = Color(0xFF6B7B77)
+                        color = MaterialTheme.appColors.textMuted
                     ),
                     modifier = Modifier.padding(top = 2.dp)
                 )
@@ -423,10 +432,22 @@ private fun DayChoiceButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val bgColor = if (isSelected) MaterialTheme.colorScheme.primary else Color.White
-    val textColor = if (isSelected) Color.White else Color(0xFF1B2D29)
-    val subColor = if (isSelected) Color.White.copy(alpha = 0.9f) else Color(0xFF6B7B77)
-    val border = if (isSelected) null else BorderStroke(1.dp, Color(0xFFDBE7E4))
+    val bgColor by animateColorAsState(
+        targetValue = if (isSelected) MaterialTheme.colorScheme.primary else Color.White,
+        animationSpec = tween(durationMillis = 160),
+        label = "dayBg"
+    )
+    val textColor by animateColorAsState(
+        targetValue = if (isSelected) Color.White else MaterialTheme.appColors.textPrimary,
+        animationSpec = tween(durationMillis = 160),
+        label = "dayText"
+    )
+    val subColor by animateColorAsState(
+        targetValue = if (isSelected) Color.White.copy(alpha = 0.9f) else MaterialTheme.appColors.textMuted,
+        animationSpec = tween(durationMillis = 160),
+        label = "daySub"
+    )
+    val border = if (isSelected) null else BorderStroke(1.dp, MaterialTheme.appColors.cardBorder)
 
     Surface(
         modifier = modifier
@@ -477,7 +498,7 @@ private fun TimeSlotButton(
         Surface(
             modifier = modifier.height(48.dp),
             shape = RoundedCornerShape(12.dp),
-            color = Color(0xFFF0F4F3)
+            color = MaterialTheme.appColors.surfaceLow
         ) {
             Box(
                 modifier = Modifier.fillMaxSize(),
@@ -496,9 +517,21 @@ private fun TimeSlotButton(
         }
     } else {
         // Suất còn trống
-        val bgColor = if (isSelected) Color(0xFFE4EDEA) else Color.White
-        val textColor = if (isSelected) MaterialTheme.colorScheme.primary else Color(0xFF1B2D29)
-        val borderColor = if (isSelected) MaterialTheme.colorScheme.primary else Color(0xFFDBE7E4)
+        val bgColor by animateColorAsState(
+            targetValue = if (isSelected) MaterialTheme.appColors.surfaceContainer else Color.White,
+            animationSpec = tween(durationMillis = 160),
+            label = "slotBg"
+        )
+        val textColor by animateColorAsState(
+            targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.appColors.textPrimary,
+            animationSpec = tween(durationMillis = 160),
+            label = "slotText"
+        )
+        val borderColor by animateColorAsState(
+            targetValue = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.appColors.cardBorder,
+            animationSpec = tween(durationMillis = 160),
+            label = "slotBorder"
+        )
         val borderWidth = if (isSelected) 2.dp else 1.dp
 
         Surface(

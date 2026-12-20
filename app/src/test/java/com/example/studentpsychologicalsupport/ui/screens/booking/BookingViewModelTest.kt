@@ -172,4 +172,30 @@ class BookingViewModelTest {
         assertEquals("2026-12-03", updated.selectedDate)
         assertEquals("14:20", updated.selectedSlot)
     }
+
+    @Test
+    fun loadBookingData_emptyCounselors_skipsAvailableDaysAndShowsEmptyState() = runBlocking {
+        var availableDaysCalls = 0
+        val repo = object : SupportRepository by FakeSupportRepository() {
+            override suspend fun getAvailableCounselors(): Result<List<Counselor>> =
+                Result.success(emptyList())
+
+            override suspend fun getAvailableDays(counselorId: String?): Result<List<BookingDateOption>> {
+                availableDaysCalls++
+                return Result.failure(RuntimeException("should not be called"))
+            }
+        }
+
+        val viewModel = BookingViewModel(repository = repo, dispatcher = Dispatchers.Unconfined)
+        val state = viewModel.uiState.value
+        assertFalse(state.isLoading)
+        assertNull(state.errorMessage)
+        assertTrue(state.counselors.isEmpty())
+        assertTrue(state.days.isEmpty())
+        assertTrue(state.slots.isEmpty())
+        assertNull(state.selectedCounselorId)
+        assertNull(state.selectedDate)
+        assertNull(state.selectedSlot)
+        assertEquals(0, availableDaysCalls)
+    }
 }

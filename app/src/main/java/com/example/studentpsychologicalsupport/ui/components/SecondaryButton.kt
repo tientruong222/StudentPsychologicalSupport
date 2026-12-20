@@ -1,6 +1,7 @@
 package com.example.studentpsychologicalsupport.ui.components
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,6 +12,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -18,6 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
 import com.example.studentpsychologicalsupport.ui.theme.appColors
+import com.example.studentpsychologicalsupport.ui.theme.pressScale
 import com.example.studentpsychologicalsupport.ui.theme.spacing
 
 enum class SecondaryButtonStyle {
@@ -52,14 +55,17 @@ fun SecondaryButton(
             contentColor = MaterialTheme.colorScheme.onSurface
         }
         SecondaryButtonStyle.OutlineDestructive -> {
-            borderColor = MaterialTheme.colorScheme.tertiary
-            contentColor = MaterialTheme.colorScheme.tertiary
+            borderColor = MaterialTheme.appColors.sosRed
+            contentColor = MaterialTheme.appColors.sosRed
         }
     }
+
+    val interactionSource = remember { MutableInteractionSource() }
 
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
+        interactionSource = interactionSource,
         shape = MaterialTheme.shapes.medium,
         border = BorderStroke(
             width = if (style == SecondaryButtonStyle.OutlinePrimary) 1.5.dp else 1.dp,
@@ -73,6 +79,7 @@ fun SecondaryButton(
         modifier = modifier
             .fillMaxWidth()
             .height(MaterialTheme.spacing.buttonHeight)
+            .pressScale(interactionSource, enabled = enabled)
     ) {
         Text(
             text = text,

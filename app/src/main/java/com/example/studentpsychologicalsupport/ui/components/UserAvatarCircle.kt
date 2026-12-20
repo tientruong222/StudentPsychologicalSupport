@@ -20,6 +20,8 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.studentpsychologicalsupport.data.remote.NetworkModule
+import com.example.studentpsychologicalsupport.ui.theme.TealLight
+import com.example.studentpsychologicalsupport.ui.theme.TealPrimary
 
 internal fun computeAvatarInitials(fullName: String?): String {
     val parts = fullName.orEmpty().trim().split(Regex("\\s+")).filter { it.isNotBlank() }
@@ -34,8 +36,8 @@ fun UserAvatarCircle(
     fullName: String?,
     size: Dp = 44.dp,
     modifier: Modifier = Modifier,
-    containerColor: Color = Color(0xFFDBEAE6),
-    contentColor: Color = Color(0xFF1C554E)
+    containerColor: Color = TealLight,
+    contentColor: Color = TealPrimary
 ) {
     val resolvedUrl = NetworkModule.resolveMediaUrl(avatarUrl)
     val initials = computeAvatarInitials(fullName)

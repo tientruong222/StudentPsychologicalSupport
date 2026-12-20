@@ -35,7 +35,9 @@ import com.example.studentpsychologicalsupport.ui.components.NoticeCallout
 import com.example.studentpsychologicalsupport.ui.components.OtpInputField
 import com.example.studentpsychologicalsupport.ui.components.PrimaryButton
 import com.example.studentpsychologicalsupport.ui.components.TopBackBar
+import com.example.studentpsychologicalsupport.ui.theme.CardBorder
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
+import com.example.studentpsychologicalsupport.ui.theme.appColors
 import com.example.studentpsychologicalsupport.ui.theme.spacing
 
 /**
@@ -114,7 +116,7 @@ fun VerifyContactContent(
                             fontSize = 20.sp,
                             lineHeight = 26.sp
                         ),
-                        color = Color(0xFF111827)
+                        color = MaterialTheme.appColors.textPrimary
                     )
 
                     Spacer(modifier = Modifier.height(MaterialTheme.spacing.medium))
@@ -125,14 +127,14 @@ fun VerifyContactContent(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(16.dp))
                             .background(Color.White)
-                            .border(1.dp, Color(0xFFE3E8E6), RoundedCornerShape(16.dp))
+                            .border(1.dp, CardBorder, RoundedCornerShape(16.dp))
                             .padding(MaterialTheme.spacing.medium)
                     ) {
                         Column {
                             Text(
                                 text = stringResource(R.string.verify_contact_benefit_title),
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                color = Color(0xFF111827)
+                                color = MaterialTheme.appColors.textPrimary
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
@@ -141,7 +143,7 @@ fun VerifyContactContent(
                                     fontSize = 12.5.sp,
                                     lineHeight = 17.sp
                                 ),
-                                color = Color(0xFF4A5568)
+                                color = MaterialTheme.appColors.textMuted
                             )
 
                             Spacer(modifier = Modifier.height(12.dp))
@@ -149,7 +151,7 @@ fun VerifyContactContent(
                             Text(
                                 text = stringResource(R.string.verify_contact_restriction_title),
                                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                color = Color(0xFF111827)
+                                color = MaterialTheme.appColors.textPrimary
                             )
                             Spacer(modifier = Modifier.height(4.dp))
                             Text(
@@ -158,7 +160,7 @@ fun VerifyContactContent(
                                     fontSize = 12.5.sp,
                                     lineHeight = 17.sp
                                 ),
-                                color = Color(0xFF4A5568)
+                                color = MaterialTheme.appColors.textMuted
                             )
                         }
                     }

@@ -1,6 +1,7 @@
 package com.example.studentpsychologicalsupport.ui.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -19,6 +20,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -28,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
@@ -37,6 +38,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.example.studentpsychologicalsupport.ui.theme.CardBorderMuted
+import com.example.studentpsychologicalsupport.ui.theme.StarGold
+import com.example.studentpsychologicalsupport.ui.theme.appColors
+import com.example.studentpsychologicalsupport.ui.theme.modalEnterTransition
+import com.example.studentpsychologicalsupport.ui.theme.pressScale
 
 private val StarFilledIcon: ImageVector by lazy {
     ImageVector.Builder(
@@ -49,7 +55,7 @@ private val StarFilledIcon: ImageVector by lazy {
         pathData = PathParser().parsePathString(
             "M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.27 5.82 22 7 14.14 2 9.27l6.91-1.01L12 2z"
         ).toNodes(),
-        fill = SolidColor(Color(0xFFF59E0B))
+        fill = SolidColor(StarGold)
     ).build()
 }
 
@@ -64,7 +70,7 @@ private val StarOutlineIcon: ImageVector by lazy {
         pathData = PathParser().parsePathString(
             "M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.27 5.82 22 7 14.14 2 9.27l6.91-1.01L12 2z"
         ).toNodes(),
-        stroke = SolidColor(Color(0xFF94A3B8)),
+        stroke = SolidColor(CardBorderMuted),
         strokeLineWidth = 1.8f
     ).build()
 }
@@ -122,18 +128,24 @@ fun RatingDialog(
                 ) {
                     for (i in 1..5) {
                         val active = i <= selectedStars
+                        val starInteraction = remember { MutableInteractionSource() }
                         Box(
                             modifier = Modifier
                                 .size(48.dp)
+                                .pressScale(starInteraction, enabled = !isSubmitting, pressedScale = 0.88f)
                                 .clip(CircleShape)
                                 .semantics { contentDescription = "Chọn $i sao" }
-                                .clickable(enabled = !isSubmitting) { selectedStars = i },
+                                .clickable(
+                                    interactionSource = starInteraction,
+                                    indication = ripple(bounded = false, radius = 24.dp),
+                                    enabled = !isSubmitting
+                                ) { selectedStars = i },
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
                                 imageVector = if (active) StarFilledIcon else StarOutlineIcon,
                                 contentDescription = null,
-                                tint = if (active) Color(0xFFF59E0B) else Color(0xFF94A3B8),
+                                tint = if (active) MaterialTheme.appColors.starGold else MaterialTheme.colorScheme.outlineVariant,
                                 modifier = Modifier.size(32.dp)
                             )
                         }
@@ -145,7 +157,7 @@ fun RatingDialog(
                     text = starLabel(selectedStars),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFFB45309),
+                    color = MaterialTheme.appColors.warningAmber,
                     textAlign = TextAlign.Center
                 )
 
@@ -207,6 +219,7 @@ fun RatingDialog(
             }
         },
         shape = MaterialTheme.shapes.large,
-        containerColor = MaterialTheme.colorScheme.surface
+        containerColor = MaterialTheme.colorScheme.surface,
+        modifier = Modifier.modalEnterTransition()
     )
 }

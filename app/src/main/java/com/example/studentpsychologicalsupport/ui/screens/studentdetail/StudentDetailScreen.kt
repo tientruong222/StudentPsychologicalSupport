@@ -57,7 +57,9 @@ import com.example.studentpsychologicalsupport.ui.components.NavTab
 import com.example.studentpsychologicalsupport.ui.components.NoticeCallout
 import com.example.studentpsychologicalsupport.ui.components.SecondaryButton
 import com.example.studentpsychologicalsupport.ui.components.UserAvatarCircle
+import com.example.studentpsychologicalsupport.ui.theme.CardBorderMuted
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
+import com.example.studentpsychologicalsupport.ui.theme.appColors
 
 /**
  * Màn hình Cá nhân - Hồ sơ sinh viên (Screen 2.3) — Tab "Cá nhân" trong Bottom Navigation.
@@ -146,7 +148,7 @@ fun StudentDetailContent(
             viewportHeight = 24f
         ).addPath(
             pathData = PathParser().parsePathString("M9 5l7 7-7 7").toNodes(),
-            stroke = SolidColor(Color(0xFF8A9E9A)),
+            stroke = SolidColor(CardBorderMuted),
             strokeLineWidth = 2.2f,
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round
@@ -212,7 +214,7 @@ fun StudentDetailContent(
                             style = MaterialTheme.typography.headlineMedium.copy(
                                 fontSize = 24.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF0F2C28)
+                                color = MaterialTheme.appColors.textPrimary
                             ),
                             modifier = Modifier.padding(bottom = 20.dp)
                         )
@@ -229,8 +231,8 @@ fun StudentDetailContent(
                                 avatarUrl = profile?.avatarUrl,
                                 fullName = profile?.fullName,
                                 size = 52.dp,
-                                containerColor = Color(0xFFDBEAE6),
-                                contentColor = Color(0xFF1C554E)
+                                containerColor = MaterialTheme.appColors.surfaceContainer,
+                                contentColor = MaterialTheme.colorScheme.primary
                             )
 
                             Column(
@@ -243,14 +245,14 @@ fun StudentDetailContent(
                                     style = MaterialTheme.typography.titleMedium.copy(
                                         fontSize = 17.sp,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(0xFF0E2D29)
+                                        color = MaterialTheme.appColors.textPrimary
                                     )
                                 )
                                 Text(
                                     text = "${profile?.studentCode ?: ""} · ${profile?.faculty ?: ""} · ${profile?.className ?: ""}",
                                     style = MaterialTheme.typography.bodySmall.copy(
                                         fontSize = 12.sp,
-                                        color = Color(0xFF526A66)
+                                        color = MaterialTheme.appColors.textMuted
                                     ),
                                     modifier = Modifier.padding(top = 2.dp)
                                 )
@@ -262,7 +264,7 @@ fun StudentDetailContent(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
                             color = Color.White,
-                            border = BorderStroke(1.dp, Color(0xFFDBE3E0)),
+                            border = BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
                             shadowElevation = 0.5.dp
                         ) {
                             Column {
@@ -274,7 +276,7 @@ fun StudentDetailContent(
                                     onClick = onPersonalInfoClick
                                 )
 
-                                HorizontalDivider(color = Color(0xFFEDF1F0), thickness = 1.dp)
+                                HorizontalDivider(color = MaterialTheme.appColors.surfaceLow, thickness = 1.dp)
 
                                 // Mục: Người liên hệ an toàn
                                 val contactsSub = stringResource(
@@ -289,7 +291,7 @@ fun StudentDetailContent(
                                     onClick = onSafeContactsClick
                                 )
 
-                                HorizontalDivider(color = Color(0xFFEDF1F0), thickness = 1.dp)
+                                HorizontalDivider(color = MaterialTheme.appColors.surfaceLow, thickness = 1.dp)
 
                                 // Mục: Thêm người liên hệ
                                 SettingMenuItem(
@@ -299,7 +301,7 @@ fun StudentDetailContent(
                                     onClick = onAddContactClick
                                 )
 
-                                HorizontalDivider(color = Color(0xFFEDF1F0), thickness = 1.dp)
+                                HorizontalDivider(color = MaterialTheme.appColors.surfaceLow, thickness = 1.dp)
 
                                 // Mục: Quyền sử dụng dữ liệu
                                 SettingMenuItem(
@@ -309,7 +311,7 @@ fun StudentDetailContent(
                                     onClick = onDataPrivacyClick
                                 )
 
-                                HorizontalDivider(color = Color(0xFFEDF1F0), thickness = 1.dp)
+                                HorizontalDivider(color = MaterialTheme.appColors.surfaceLow, thickness = 1.dp)
 
                                 // Mục: Cài đặt chia sẻ vị trí
                                 SettingMenuItem(
@@ -328,7 +330,7 @@ fun StudentDetailContent(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(16.dp),
                             color = Color.White,
-                            border = BorderStroke(1.dp, Color(0xFFDBE3E0)),
+                            border = BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
                             shadowElevation = 0.5.dp
                         ) {
                             Column {
@@ -340,7 +342,7 @@ fun StudentDetailContent(
                                     onClick = onSubmittedRequestsClick
                                 )
 
-                                HorizontalDivider(color = Color(0xFFEDF1F0), thickness = 1.dp)
+                                HorizontalDivider(color = MaterialTheme.appColors.surfaceLow, thickness = 1.dp)
 
                                 // Mục: Đổi mật khẩu
                                 SettingMenuItem(
@@ -359,7 +361,7 @@ fun StudentDetailContent(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(16.dp),
                                 color = Color.White,
-                                border = BorderStroke(1.dp, Color(0xFFDCE5E3)),
+                                border = BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
                                 shadowElevation = 0.5.dp
                             ) {
                                 Column(modifier = Modifier.padding(16.dp)) {
@@ -372,7 +374,7 @@ fun StudentDetailContent(
                                             text = stringResource(R.string.student_detail_history_title),
                                             style = MaterialTheme.typography.titleSmall.copy(
                                                 fontWeight = FontWeight.Bold,
-                                                color = Color(0xFF0E2D29)
+                                                color = MaterialTheme.appColors.textPrimary
                                             )
                                         )
                                         AppBadge(
@@ -388,7 +390,7 @@ fun StudentDetailContent(
                                         style = MaterialTheme.typography.bodySmall.copy(
                                             fontSize = 13.sp,
                                             lineHeight = 19.sp,
-                                            color = Color(0xFF1F2C28)
+                                            color = MaterialTheme.appColors.textPrimary
                                         )
                                     )
 
@@ -399,7 +401,7 @@ fun StudentDetailContent(
                                         style = MaterialTheme.typography.bodySmall.copy(
                                             fontSize = 12.sp,
                                             lineHeight = 16.sp,
-                                            color = Color(0xFF627A76)
+                                            color = MaterialTheme.appColors.textMuted
                                         )
                                     )
                                 }
@@ -463,7 +465,7 @@ private fun SettingMenuItem(
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF0E2D29)
+                    color = MaterialTheme.appColors.textPrimary
                 )
             )
             if (subtitle != null) {
@@ -471,7 +473,7 @@ private fun SettingMenuItem(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall.copy(
                         fontSize = 12.sp,
-                        color = Color(0xFF627A76)
+                        color = MaterialTheme.appColors.textMuted
                     ),
                     modifier = Modifier.padding(top = 2.dp)
                 )
@@ -480,7 +482,7 @@ private fun SettingMenuItem(
         Icon(
             imageVector = chevronIcon,
             contentDescription = null,
-            tint = Color(0xFF8A9E9A),
+            tint = MaterialTheme.appColors.cardBorderMuted,
             modifier = Modifier.size(16.dp)
         )
     }
