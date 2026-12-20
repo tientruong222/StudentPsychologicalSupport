@@ -165,7 +165,13 @@ fun HomeScreen(
             )
         },
         onCancelActiveSos = { viewModel.onCancelActiveSos() },
-        onActiveSosClick = onSosSuccess,
+        onActiveSosClick = {
+            if (uiState.activeSosEvent?.status == com.example.studentpsychologicalsupport.domain.model.SosStatus.OFF_HOURS) {
+                onSosOffHours()
+            } else {
+                onSosSuccess()
+            }
+        },
         onEmergencyCallClick = onEmergencyCallClick,
         onAppointmentClick = onAppointmentClick,
         onBookingClick = onBookingClick,
