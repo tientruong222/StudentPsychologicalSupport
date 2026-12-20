@@ -1,5 +1,7 @@
 package com.example.studentpsychologicalsupport.ui.screens.requestsent
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -54,6 +56,7 @@ import com.example.studentpsychologicalsupport.ui.components.SecondaryButton
 import com.example.studentpsychologicalsupport.ui.components.SecondaryButtonStyle
 import com.example.studentpsychologicalsupport.ui.components.TopBackBar
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
+import com.example.studentpsychologicalsupport.ui.theme.appColors
 
 /**
  * Màn hình Yêu cầu đã gửi (Screen 3.4).
@@ -180,9 +183,9 @@ fun RequestSentContent(
                         uiState.ratingSuccessMessage?.let { msg ->
                             NoticeCallout(
                                 text = msg,
-                                backgroundColor = Color(0xFFE6F4F1),
-                                textColor = Color(0xFF1A4941),
-                                iconColor = Color(0xFF1A4941),
+                                backgroundColor = MaterialTheme.appColors.surfaceContainer,
+                                textColor = MaterialTheme.colorScheme.primary,
+                                iconColor = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.clickable(onClick = onDismissSuccess)
                             )
                             Spacer(modifier = Modifier.height(12.dp))
@@ -192,13 +195,13 @@ fun RequestSentContent(
                             Surface(
                                 shape = RoundedCornerShape(16.dp),
                                 color = Color.White,
-                                border = BorderStroke(1.dp, Color(0xFFE5EBE8)),
+                                border = BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
                                     text = stringResource(R.string.request_sent_empty),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = Color(0xFF526360),
+                                    color = MaterialTheme.appColors.textMuted,
                                     modifier = Modifier.padding(20.dp)
                                 )
                             }
@@ -249,10 +252,12 @@ private fun RequestSentItemCard(
     onRateClick: () -> Unit = {}
 ) {
     Surface(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier
+            .fillMaxWidth()
+            .animateContentSize(animationSpec = tween(durationMillis = 200)),
         shape = RoundedCornerShape(16.dp),
         color = Color.White,
-        border = BorderStroke(1.dp, Color(0xFFE5EBE8)),
+        border = BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
         shadowElevation = 0.5.dp
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
@@ -267,7 +272,7 @@ private fun RequestSentItemCard(
                     style = MaterialTheme.typography.titleSmall.copy(
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF111827)
+                        color = MaterialTheme.appColors.textPrimary
                     )
                 )
 
@@ -296,7 +301,7 @@ private fun RequestSentItemCard(
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontSize = 13.sp,
                     fontWeight = FontWeight.Medium,
-                    color = Color(0xFF1F2937)
+                    color = MaterialTheme.appColors.textPrimary
                 )
             )
 
@@ -307,7 +312,7 @@ private fun RequestSentItemCard(
                     style = MaterialTheme.typography.bodySmall.copy(
                         fontSize = 12.sp,
                         fontWeight = FontWeight.Medium,
-                        color = Color(0xFF1A4941)
+                        color = MaterialTheme.colorScheme.primary
                     )
                 )
             }
@@ -319,7 +324,7 @@ private fun RequestSentItemCard(
                 text = "${request.submittedAt} · ${request.statusNote}",
                 style = MaterialTheme.typography.bodySmall.copy(
                     fontSize = 11.5.sp,
-                    color = Color(0xFF6B7280),
+                    color = MaterialTheme.appColors.textMuted,
                     lineHeight = 16.sp
                 )
             )
@@ -330,8 +335,8 @@ private fun RequestSentItemCard(
                     modifier = Modifier
                         .fillMaxWidth()
                         .clip(RoundedCornerShape(10.dp))
-                        .background(Color(0xFFF0F7F5))
-                        .border(1.dp, Color(0xFFCDE2DC), RoundedCornerShape(10.dp))
+                        .background(MaterialTheme.appColors.surfaceLow)
+                        .border(1.dp, MaterialTheme.appColors.surfaceHigh, RoundedCornerShape(10.dp))
                         .padding(horizontal = 12.dp, vertical = 10.dp)
                 ) {
                     Text(
@@ -339,7 +344,7 @@ private fun RequestSentItemCard(
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontSize = 12.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF1A4941)
+                            color = MaterialTheme.colorScheme.primary
                         )
                     )
                     Spacer(modifier = Modifier.height(4.dp))
@@ -347,7 +352,7 @@ private fun RequestSentItemCard(
                         text = request.resolutionNote,
                         style = MaterialTheme.typography.bodySmall.copy(
                             fontSize = 12.5.sp,
-                            color = Color(0xFF1F2C28),
+                            color = MaterialTheme.appColors.textPrimary,
                             lineHeight = 18.sp
                         )
                     )
@@ -371,7 +376,7 @@ private fun RequestSentItemCard(
                             Text(
                                 text = "Đánh giá chuyên viên",
                                 style = MaterialTheme.typography.labelMedium.copy(
-                                    color = Color(0xFFB45309),
+                                    color = MaterialTheme.appColors.warningAmber,
                                     fontWeight = FontWeight.Bold
                                 )
                             )

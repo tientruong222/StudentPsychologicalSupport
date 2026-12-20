@@ -59,7 +59,9 @@ import com.example.studentpsychologicalsupport.ui.components.NoticeCallout
 import com.example.studentpsychologicalsupport.ui.components.SecondaryButton
 import com.example.studentpsychologicalsupport.ui.components.SecondaryButtonStyle
 import com.example.studentpsychologicalsupport.ui.components.TopBackBar
+import com.example.studentpsychologicalsupport.ui.theme.SecondaryOceanInk
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
+import com.example.studentpsychologicalsupport.ui.theme.appColors
 
 /**
  * Màn hình Khảo sát cơ bản (Screen 4.1).
@@ -117,7 +119,7 @@ fun SurveyContent(
             viewportHeight = 24f
         ).addPath(
             pathData = PathParser().parsePathString("M12 2 A10 10 0 1 0 12 22 A10 10 0 1 0 12 2 Z M12 8 V12 M12 16 H12.01").toNodes(),
-            stroke = SolidColor(Color(0xFF3B5F82)),
+            stroke = SolidColor(SecondaryOceanInk),
             strokeLineWidth = 1.8f,
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round
@@ -200,7 +202,7 @@ fun SurveyContent(
                                 style = MaterialTheme.typography.bodyMedium.copy(
                                     fontSize = 13.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF374151)
+                                    color = MaterialTheme.appColors.textMuted
                                 )
                             )
                         }
@@ -215,7 +217,7 @@ fun SurveyContent(
                                 .height(6.dp)
                                 .clip(RoundedCornerShape(3.dp)),
                             color = MaterialTheme.colorScheme.primary,
-                            trackColor = Color(0xFFE2E8F0)
+                            trackColor = MaterialTheme.appColors.cardBorder
                         )
 
                         Spacer(modifier = Modifier.height(16.dp))
@@ -226,7 +228,7 @@ fun SurveyContent(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(16.dp),
                                 color = Color.White,
-                                border = BorderStroke(1.dp, Color(0xFFE5EBEA)),
+                                border = BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
                                 shadowElevation = 0.5.dp
                             ) {
                                 Column(modifier = Modifier.padding(20.dp)) {
@@ -234,7 +236,7 @@ fun SurveyContent(
                                     val questionTitleText = buildAnnotatedString {
                                         append(question.content)
                                         if (question.isRequired) {
-                                            withStyle(SpanStyle(color = Color(0xFFDC2626))) {
+                                            withStyle(SpanStyle(color = MaterialTheme.appColors.sosRed)) {
                                                 append(stringResource(R.string.survey_required_mark))
                                             }
                                         }
@@ -245,7 +247,7 @@ fun SurveyContent(
                                         style = MaterialTheme.typography.titleMedium.copy(
                                             fontSize = 15.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF111827),
+                                            color = MaterialTheme.appColors.textPrimary,
                                             lineHeight = 22.sp
                                         ),
                                         modifier = Modifier.padding(bottom = 16.dp)
@@ -292,7 +294,7 @@ fun SurveyContent(
                                                     } else {
                                                         Surface(
                                                             shape = CircleShape,
-                                                            border = BorderStroke(1.5.dp, Color(0xFF9CA3AF)),
+                                                            border = BorderStroke(1.5.dp, MaterialTheme.appColors.cardBorderMuted),
                                                             color = Color.Transparent,
                                                             modifier = Modifier.fillMaxSize()
                                                         ) {}
@@ -306,7 +308,7 @@ fun SurveyContent(
                                                     style = MaterialTheme.typography.bodyMedium.copy(
                                                         fontSize = 14.sp,
                                                         fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
-                                                        color = Color(0xFF111827)
+                                                        color = MaterialTheme.appColors.textPrimary
                                                     )
                                                 )
                                             }
@@ -322,7 +324,7 @@ fun SurveyContent(
                             style = MaterialTheme.typography.bodySmall.copy(
                                 fontSize = 12.sp,
                                 lineHeight = 17.sp,
-                                color = Color(0xFF4B5563)
+                                color = MaterialTheme.appColors.textMuted
                             ),
                             modifier = Modifier.padding(top = 10.dp, start = 4.dp, end = 4.dp)
                         )
@@ -332,8 +334,8 @@ fun SurveyContent(
                         Surface(
                             modifier = Modifier.fillMaxWidth(),
                             shape = RoundedCornerShape(12.dp),
-                            color = Color(0xFFEDF3F9),
-                            border = BorderStroke(1.dp, Color(0xFFDAE4F2))
+                            color = MaterialTheme.appColors.secondaryOceanSoft,
+                            border = BorderStroke(1.dp, MaterialTheme.appColors.calloutBorder)
                         ) {
                             Row(
                                 modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
@@ -342,7 +344,7 @@ fun SurveyContent(
                                 Icon(
                                     imageVector = infoIcon,
                                     contentDescription = null,
-                                    tint = Color(0xFF3B5F82),
+                                    tint = MaterialTheme.appColors.secondaryOceanInk,
                                     modifier = Modifier
                                         .size(16.dp)
                                         .padding(top = 1.dp)
@@ -353,7 +355,7 @@ fun SurveyContent(
                                     style = MaterialTheme.typography.bodySmall.copy(
                                         fontSize = 12.sp,
                                         fontWeight = FontWeight.Medium,
-                                        color = Color(0xFF3B5F82),
+                                        color = MaterialTheme.appColors.secondaryOceanInk,
                                         lineHeight = 17.sp
                                     )
                                 )

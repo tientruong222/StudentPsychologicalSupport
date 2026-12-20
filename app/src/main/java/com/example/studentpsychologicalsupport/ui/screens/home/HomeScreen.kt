@@ -78,6 +78,7 @@ import com.example.studentpsychologicalsupport.ui.components.UpcomingAppointment
 import com.example.studentpsychologicalsupport.ui.components.UserAvatarCircle
 import com.example.studentpsychologicalsupport.ui.components.UserGroupContactsIcon
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
+import com.example.studentpsychologicalsupport.ui.theme.appColors
 import com.example.studentpsychologicalsupport.ui.theme.spacing
 
 /**
@@ -278,7 +279,7 @@ fun HomeContent(
                                 .padding(top = 6.dp, end = 6.dp)
                                 .size(9.dp)
                                 .clip(CircleShape)
-                                .background(Color(0xFFDC2626))
+                                .background(MaterialTheme.appColors.sosRed)
                                 .border(1.5.dp, MaterialTheme.colorScheme.surface, CircleShape)
                         )
                     }
@@ -423,7 +424,7 @@ private fun HomeNotificationsBottomSheet(
                     text = stringResource(R.string.home_notifications_sheet_title),
                     style = MaterialTheme.typography.titleLarge.copy(
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF0E2D29)
+                        color = MaterialTheme.appColors.textPrimary
                     )
                 )
                 if (unreadCount > 0) {
@@ -441,7 +442,7 @@ private fun HomeNotificationsBottomSheet(
             }
 
             Spacer(modifier = Modifier.height(12.dp))
-            HorizontalDivider(color = Color(0xFFEDF1F0))
+            HorizontalDivider(color = MaterialTheme.appColors.surfaceLow)
             Spacer(modifier = Modifier.height(12.dp))
 
             when {
@@ -482,7 +483,7 @@ private fun HomeNotificationsBottomSheet(
                         Text(
                             text = stringResource(R.string.home_notifications_empty),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = Color(0xFF526360)
+                            color = MaterialTheme.appColors.textMuted
                         )
                     }
                 }
@@ -500,10 +501,10 @@ private fun HomeNotificationsBottomSheet(
                                     .fillMaxWidth()
                                     .clickable { onItemClick(item) },
                                 shape = RoundedCornerShape(14.dp),
-                                color = if (item.isRead) Color.White else Color(0xFFF0F7F5),
+                                color = if (item.isRead) Color.White else MaterialTheme.appColors.surfaceLow,
                                 border = BorderStroke(
                                     width = 1.dp,
-                                    color = if (item.isRead) Color(0xFFE5EBE8) else Color(0xFFBBD7D0)
+                                    color = if (item.isRead) MaterialTheme.appColors.cardBorder else MaterialTheme.appColors.surfaceHigh
                                 )
                             ) {
                                 Column(modifier = Modifier.padding(14.dp)) {
@@ -516,7 +517,7 @@ private fun HomeNotificationsBottomSheet(
                                             text = item.title,
                                             style = MaterialTheme.typography.titleSmall.copy(
                                                 fontWeight = FontWeight.Bold,
-                                                color = Color(0xFF0E2D29)
+                                                color = MaterialTheme.appColors.textPrimary
                                             ),
                                             modifier = Modifier
                                                 .weight(1f)
@@ -535,7 +536,7 @@ private fun HomeNotificationsBottomSheet(
                                         style = MaterialTheme.typography.bodySmall.copy(
                                             fontSize = 13.sp,
                                             lineHeight = 18.sp,
-                                            color = Color(0xFF334743)
+                                            color = MaterialTheme.appColors.textMuted
                                         )
                                     )
                                     if (item.createdAtText.isNotBlank()) {
@@ -544,7 +545,7 @@ private fun HomeNotificationsBottomSheet(
                                             text = item.createdAtText,
                                             style = MaterialTheme.typography.labelSmall.copy(
                                                 fontSize = 12.sp,
-                                                color = Color(0xFF6B7E7A)
+                                                color = MaterialTheme.appColors.textMuted
                                             )
                                         )
                                     }

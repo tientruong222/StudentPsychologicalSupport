@@ -55,9 +55,15 @@ import com.example.studentpsychologicalsupport.ui.components.AppTextField
 import com.example.studentpsychologicalsupport.ui.components.NoticeCallout
 import com.example.studentpsychologicalsupport.ui.components.PrimaryButton
 import com.example.studentpsychologicalsupport.ui.components.TopBackBar
+import com.example.studentpsychologicalsupport.ui.theme.CalloutBorder
 import com.example.studentpsychologicalsupport.ui.theme.CardBorder
+import com.example.studentpsychologicalsupport.ui.theme.SecondaryOcean
+import com.example.studentpsychologicalsupport.ui.theme.SecondaryOceanInk
+import com.example.studentpsychologicalsupport.ui.theme.SecondaryOceanSoft
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
 import com.example.studentpsychologicalsupport.ui.theme.TealPrimary
+import com.example.studentpsychologicalsupport.ui.theme.TextMuted
+import com.example.studentpsychologicalsupport.ui.theme.appColors
 import com.example.studentpsychologicalsupport.ui.theme.spacing
 
 private val ChevronDownIcon: ImageVector by lazy {
@@ -70,7 +76,7 @@ private val ChevronDownIcon: ImageVector by lazy {
         viewportHeight = 20f
     ).addPath(
         pathData = PathParser().parsePathString(pathStr).toNodes(),
-        stroke = SolidColor(Color(0xFF374151)),
+        stroke = SolidColor(TextMuted),
         strokeLineWidth = 1.8f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round
@@ -87,7 +93,7 @@ private val InfoCircleIcon: ImageVector by lazy {
         viewportHeight = 24f
     ).addPath(
         pathData = PathParser().parsePathString(pathStr).toNodes(),
-        fill = SolidColor(Color(0xFF2563EB))
+        fill = SolidColor(SecondaryOcean)
     ).build()
 }
 
@@ -350,15 +356,15 @@ fun AddContactContent(
                         modifier = Modifier
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color(0xFFEEF4FC))
-                            .border(1.dp, Color(0xFFD8E5F8), RoundedCornerShape(12.dp))
+                            .background(SecondaryOceanSoft)
+                            .border(1.dp, CalloutBorder, RoundedCornerShape(12.dp))
                             .padding(MaterialTheme.spacing.medium)
                     ) {
                         Row(verticalAlignment = Alignment.Top) {
                             Icon(
                                 imageVector = InfoCircleIcon,
                                 contentDescription = null,
-                                tint = Color(0xFF2563EB),
+                                tint = MaterialTheme.appColors.secondaryOcean,
                                 modifier = Modifier
                                     .size(18.dp)
                                     .padding(top = 1.dp)
@@ -370,7 +376,7 @@ fun AddContactContent(
                                     fontSize = 11.5.sp,
                                     lineHeight = 16.sp
                                 ),
-                                color = Color(0xFF1E4C7A)
+                                color = SecondaryOceanInk
                             )
                         }
                     }

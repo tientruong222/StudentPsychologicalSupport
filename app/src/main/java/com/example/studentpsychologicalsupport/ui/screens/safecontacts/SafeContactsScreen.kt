@@ -58,8 +58,10 @@ import com.example.studentpsychologicalsupport.ui.components.PrimaryButton
 import com.example.studentpsychologicalsupport.ui.components.SecondaryButton
 import com.example.studentpsychologicalsupport.ui.components.TopBackBar
 import com.example.studentpsychologicalsupport.ui.theme.CardBorder
+import com.example.studentpsychologicalsupport.ui.theme.SecondaryOceanInk
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
 import com.example.studentpsychologicalsupport.ui.theme.TealPrimary
+import com.example.studentpsychologicalsupport.ui.theme.appColors
 import com.example.studentpsychologicalsupport.ui.theme.spacing
 
 private val LockIcon: ImageVector by lazy {
@@ -72,7 +74,7 @@ private val LockIcon: ImageVector by lazy {
         viewportHeight = 24f
     ).addPath(
         pathData = PathParser().parsePathString(pathStr).toNodes(),
-        stroke = SolidColor(Color(0xFF23496D)),
+        stroke = SolidColor(SecondaryOceanInk),
         strokeLineWidth = 1.8f,
         strokeLineCap = StrokeCap.Round,
         strokeLineJoin = StrokeJoin.Round
@@ -187,7 +189,7 @@ fun SafeContactsContent(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(8.dp))
-                                .background(Color(0xFFE6F4F1))
+                                .background(MaterialTheme.appColors.surfaceContainer)
                                 .padding(MaterialTheme.spacing.small)
                         ) {
                             Text(
@@ -248,7 +250,7 @@ fun SafeContactsContent(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .clip(RoundedCornerShape(12.dp))
-                                .border(1.dp, Color(0xFFCBD5E1), RoundedCornerShape(12.dp))
+                                .border(1.dp, MaterialTheme.appColors.cardBorderMuted, RoundedCornerShape(12.dp))
                                 .background(Color.Transparent)
                                 .padding(vertical = 14.dp, horizontal = 16.dp),
                             contentAlignment = Alignment.Center
@@ -259,7 +261,7 @@ fun SafeContactsContent(
                                     fontWeight = FontWeight.Medium,
                                     fontSize = 14.sp
                                 ),
-                                color = Color(0xFF64748B)
+                                color = MaterialTheme.appColors.textMuted
                             )
                         }
                     }
@@ -309,7 +311,7 @@ private fun SafeContactCard(
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp
                     ),
-                    color = Color(0xFF64748B)
+                    color = MaterialTheme.appColors.textMuted
                 )
 
                 if (contact.isVerified) {
@@ -333,7 +335,7 @@ private fun SafeContactCard(
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp
                 ),
-                color = Color(0xFF0F172A)
+                color = MaterialTheme.appColors.textPrimary
             )
 
             Spacer(modifier = Modifier.height(2.dp))
@@ -341,12 +343,12 @@ private fun SafeContactCard(
             Text(
                 text = "${contact.relationship} · ${contact.maskedPhone}",
                 style = MaterialTheme.typography.bodySmall,
-                color = Color(0xFF64748B)
+                color = MaterialTheme.appColors.textMuted
             )
 
             if (contact.isVerified) {
                 Spacer(modifier = Modifier.height(12.dp))
-                HorizontalDivider(color = Color(0xFFF1F5F9))
+                HorizontalDivider(color = MaterialTheme.appColors.surfaceLow)
                 Spacer(modifier = Modifier.height(10.dp))
 
                 Row(
@@ -360,7 +362,7 @@ private fun SafeContactCard(
                             fontWeight = FontWeight.Medium,
                             fontSize = 13.5.sp
                         ),
-                        color = Color(0xFF1E293B)
+                        color = MaterialTheme.appColors.textPrimary
                     )
 
                     Switch(
@@ -370,7 +372,7 @@ private fun SafeContactCard(
                             checkedThumbColor = Color.White,
                             checkedTrackColor = TealPrimary,
                             uncheckedThumbColor = Color.White,
-                            uncheckedTrackColor = Color(0xFFCBD5E1)
+                            uncheckedTrackColor = MaterialTheme.appColors.cardBorderMuted
                         )
                     )
                 }
@@ -380,7 +382,7 @@ private fun SafeContactCard(
                     Text(
                         text = stringResource(R.string.safe_contacts_granted_format, timestamp),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
-                        color = Color(0xFF64748B)
+                        color = MaterialTheme.appColors.textMuted
                     )
                 }
             } else {
@@ -391,7 +393,7 @@ private fun SafeContactCard(
                         fontSize = 12.sp,
                         lineHeight = 16.sp
                     ),
-                    color = Color(0xFF475569)
+                    color = MaterialTheme.appColors.textMuted
                 )
 
                 Spacer(modifier = Modifier.height(12.dp))
@@ -412,7 +414,7 @@ private fun PrivacyBanner() {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(Color(0xFFEDF3FA))
+            .background(MaterialTheme.appColors.secondaryOceanSoft)
             .padding(MaterialTheme.spacing.medium)
     ) {
         Row(
@@ -421,7 +423,7 @@ private fun PrivacyBanner() {
             Icon(
                 imageVector = LockIcon,
                 contentDescription = null,
-                tint = Color(0xFF23496D),
+                tint = MaterialTheme.appColors.secondaryOceanInk,
                 modifier = Modifier
                     .size(20.dp)
                     .padding(top = 2.dp)
@@ -435,7 +437,7 @@ private fun PrivacyBanner() {
                     fontSize = 12.sp,
                     lineHeight = 17.sp
                 ),
-                color = Color(0xFF23496D)
+                color = MaterialTheme.appColors.secondaryOceanInk
             )
         }
     }

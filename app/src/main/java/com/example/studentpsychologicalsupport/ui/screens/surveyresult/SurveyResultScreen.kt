@@ -47,7 +47,9 @@ import com.example.studentpsychologicalsupport.ui.components.PrimaryButton
 import com.example.studentpsychologicalsupport.ui.components.SecondaryButton
 import com.example.studentpsychologicalsupport.ui.components.SecondaryButtonStyle
 import com.example.studentpsychologicalsupport.ui.components.TopBackBar
+import com.example.studentpsychologicalsupport.ui.theme.SecondaryOceanInk
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
+import com.example.studentpsychologicalsupport.ui.theme.appColors
 
 /**
  * Màn hình Kết quả khảo sát (Screen 4.2).
@@ -95,7 +97,7 @@ fun SurveyResultContent(
             viewportHeight = 24f
         ).addPath(
             pathData = PathParser().parsePathString("M12 2a10 10 0 100 20 10 10 0 000-20zm0 14h.01M12 8v4").toNodes(),
-            stroke = SolidColor(Color(0xFF294364)),
+            stroke = SolidColor(SecondaryOceanInk),
             strokeLineWidth = 1.8f,
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round
@@ -161,7 +163,7 @@ fun SurveyResultContent(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(16.dp),
                                 color = Color.White,
-                                border = BorderStroke(1.dp, Color(0xFFE6EAEB)),
+                                border = BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
                                 shadowElevation = 0.5.dp
                             ) {
                                 Column(modifier = Modifier.padding(20.dp)) {
@@ -179,7 +181,7 @@ fun SurveyResultContent(
                                                 fontSize = 12.sp,
                                                 fontWeight = FontWeight.Bold,
                                                 letterSpacing = 0.5.sp,
-                                                color = Color(0xFF596574)
+                                                color = MaterialTheme.appColors.textMuted
                                             )
                                         )
 
@@ -196,7 +198,7 @@ fun SurveyResultContent(
                                         style = MaterialTheme.typography.titleLarge.copy(
                                             fontSize = 19.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF121D24),
+                                            color = MaterialTheme.appColors.textPrimary,
                                             lineHeight = 26.sp
                                         )
                                     )
@@ -212,7 +214,7 @@ fun SurveyResultContent(
                                         style = MaterialTheme.typography.bodyMedium.copy(
                                             fontSize = 13.5.sp,
                                             fontWeight = FontWeight.Medium,
-                                            color = Color(0xFF596574)
+                                            color = MaterialTheme.appColors.textMuted
                                         )
                                     )
                                 }
@@ -224,8 +226,8 @@ fun SurveyResultContent(
                             Surface(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(16.dp),
-                                color = Color(0xFFE9EFF8),
-                                border = BorderStroke(1.dp, Color(0xFFDAE4F2))
+                                color = MaterialTheme.appColors.secondaryOceanSoft,
+                                border = BorderStroke(1.dp, MaterialTheme.appColors.calloutBorder)
                             ) {
                                 Row(
                                     modifier = Modifier.padding(16.dp),
@@ -234,7 +236,7 @@ fun SurveyResultContent(
                                     Icon(
                                         imageVector = infoIcon,
                                         contentDescription = null,
-                                        tint = Color(0xFF294364),
+                                        tint = MaterialTheme.appColors.secondaryOceanInk,
                                         modifier = Modifier
                                             .size(18.dp)
                                             .padding(top = 1.dp)
@@ -245,7 +247,7 @@ fun SurveyResultContent(
                                         style = MaterialTheme.typography.bodySmall.copy(
                                             fontSize = 12.5.sp,
                                             lineHeight = 18.sp,
-                                            color = Color(0xFF294364)
+                                            color = MaterialTheme.appColors.secondaryOceanInk
                                         )
                                     )
                                 }
@@ -258,7 +260,7 @@ fun SurveyResultContent(
                                 modifier = Modifier.fillMaxWidth(),
                                 shape = RoundedCornerShape(16.dp),
                                 color = Color.White,
-                                border = BorderStroke(1.dp, Color(0xFFE6EAEB)),
+                                border = BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
                                 shadowElevation = 0.5.dp
                             ) {
                                 Column(modifier = Modifier.padding(20.dp)) {
@@ -267,7 +269,7 @@ fun SurveyResultContent(
                                         style = MaterialTheme.typography.titleMedium.copy(
                                             fontSize = 15.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = Color(0xFF121D24)
+                                            color = MaterialTheme.appColors.textPrimary
                                         ),
                                         modifier = Modifier.padding(bottom = 8.dp)
                                     )
@@ -276,7 +278,7 @@ fun SurveyResultContent(
                                         style = MaterialTheme.typography.bodySmall.copy(
                                             fontSize = 13.sp,
                                             lineHeight = 19.sp,
-                                            color = Color(0xFF596574)
+                                            color = MaterialTheme.appColors.textMuted
                                         )
                                     )
                                 }
@@ -285,13 +287,13 @@ fun SurveyResultContent(
                             Surface(
                                 shape = RoundedCornerShape(16.dp),
                                 color = Color.White,
-                                border = BorderStroke(1.dp, Color(0xFFE5EBE8)),
+                                border = BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
                                     text = stringResource(R.string.survey_result_empty),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = Color(0xFF526360),
+                                    color = MaterialTheme.appColors.textMuted,
                                     modifier = Modifier.padding(20.dp)
                                 )
                             }

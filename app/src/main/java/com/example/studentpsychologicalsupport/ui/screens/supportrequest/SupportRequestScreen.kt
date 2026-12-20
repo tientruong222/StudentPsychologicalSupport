@@ -46,7 +46,9 @@ import com.example.studentpsychologicalsupport.ui.components.AppTextArea
 import com.example.studentpsychologicalsupport.ui.components.NoticeCallout
 import com.example.studentpsychologicalsupport.ui.components.PrimaryButton
 import com.example.studentpsychologicalsupport.ui.components.TopBackBar
+import com.example.studentpsychologicalsupport.ui.theme.SosRed
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
+import com.example.studentpsychologicalsupport.ui.theme.appColors
 
 /**
  * Màn hình Gửi yêu cầu hỗ trợ (Screen 3.3).
@@ -106,7 +108,7 @@ fun SupportRequestContent(
             viewportWidth = 24f,
             viewportHeight = 24f
         ).path(
-            stroke = SolidColor(Color(0xFFB34125)),
+            stroke = SolidColor(SosRed),
             strokeLineWidth = 1.8f,
             strokeLineCap = StrokeCap.Round,
             strokeLineJoin = StrokeJoin.Round
@@ -165,7 +167,7 @@ fun SupportRequestContent(
                 text = stringResource(R.string.support_request_subtitle),
                 style = MaterialTheme.typography.bodySmall.copy(
                     fontSize = 13.sp,
-                    color = Color(0xFF4B5563),
+                    color = MaterialTheme.appColors.textMuted,
                     lineHeight = 18.sp
                 ),
                 modifier = Modifier.padding(bottom = 16.dp)
@@ -176,7 +178,7 @@ fun SupportRequestContent(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(16.dp),
                 color = Color.White,
-                border = BorderStroke(1.dp, Color(0xFFE5EBEA)),
+                border = BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
                 shadowElevation = 0.5.dp
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
@@ -185,7 +187,7 @@ fun SupportRequestContent(
                         style = MaterialTheme.typography.titleSmall.copy(
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
-                            color = Color(0xFF172B2A)
+                            color = MaterialTheme.appColors.textPrimary
                         ),
                         modifier = Modifier.padding(bottom = 8.dp)
                     )
@@ -235,8 +237,8 @@ fun SupportRequestContent(
             Surface(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
-                color = Color(0xFFFCEEDF).copy(alpha = 0.85f),
-                border = BorderStroke(1.dp, Color(0xFFF5DED5))
+                color = MaterialTheme.appColors.sosRedSoft.copy(alpha = 0.85f),
+                border = BorderStroke(1.dp, MaterialTheme.appColors.sosRed.copy(alpha = 0.28f))
             ) {
                 Row(
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
@@ -245,7 +247,7 @@ fun SupportRequestContent(
                     Icon(
                         imageVector = warningIcon,
                         contentDescription = null,
-                        tint = Color(0xFFB34125),
+                        tint = MaterialTheme.appColors.sosRed,
                         modifier = Modifier
                             .size(18.dp)
                             .padding(top = 1.dp)
@@ -257,7 +259,7 @@ fun SupportRequestContent(
                             style = MaterialTheme.typography.bodySmall.copy(
                                 fontSize = 12.5.sp,
                                 lineHeight = 17.sp,
-                                color = Color(0xFF9D361C),
+                                color = MaterialTheme.appColors.sosRedInk,
                                 fontWeight = FontWeight.Medium
                             )
                         )
@@ -266,7 +268,7 @@ fun SupportRequestContent(
                             style = MaterialTheme.typography.bodySmall.copy(
                                 fontSize = 12.5.sp,
                                 lineHeight = 17.sp,
-                                color = Color(0xFF9D361C),
+                                color = MaterialTheme.appColors.sosRedInk,
                                 fontWeight = FontWeight.Bold,
                                 textDecoration = TextDecoration.Underline
                             ),

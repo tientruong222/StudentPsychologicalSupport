@@ -47,6 +47,7 @@ import com.example.studentpsychologicalsupport.ui.components.NoticeCallout
 import com.example.studentpsychologicalsupport.ui.components.SecondaryButton
 import com.example.studentpsychologicalsupport.ui.components.UserAvatarCircle
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
+import com.example.studentpsychologicalsupport.ui.theme.appColors
 import com.example.studentpsychologicalsupport.ui.theme.spacing
 
 /**
@@ -160,7 +161,7 @@ fun ProfileContent(
                                 style = MaterialTheme.typography.headlineMedium.copy(
                                     fontSize = 24.sp,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF16231E)
+                                    color = MaterialTheme.appColors.textPrimary
                                 )
                             )
                             Text(
@@ -190,7 +191,7 @@ fun ProfileContent(
                             text = stringResource(R.string.profile_guidance_section_title),
                             style = MaterialTheme.typography.titleMedium.copy(
                                 fontWeight = FontWeight.Bold,
-                                color = Color(0xFF16231E)
+                                color = MaterialTheme.appColors.textPrimary
                             ),
                             modifier = Modifier.padding(bottom = 12.dp)
                         )
@@ -200,13 +201,13 @@ fun ProfileContent(
                             Surface(
                                 shape = RoundedCornerShape(16.dp),
                                 color = Color.White,
-                                border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE5EBE8)),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Text(
                                     text = stringResource(R.string.profile_guidance_empty),
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = Color(0xFF526360),
+                                    color = MaterialTheme.appColors.textMuted,
                                     modifier = Modifier.padding(16.dp)
                                 )
                             }
@@ -225,7 +226,7 @@ fun ProfileContent(
                             style = MaterialTheme.typography.bodySmall.copy(
                                 fontSize = 12.sp,
                                 lineHeight = 18.sp,
-                                color = Color(0xFF5F706C)
+                                color = MaterialTheme.appColors.textMuted
                             ),
                             modifier = Modifier.padding(horizontal = 4.dp)
                         )
@@ -251,7 +252,7 @@ private fun ProfileStatusCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         color = Color.White,
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE5EBE8)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
         shadowElevation = 0.5.dp
     ) {
         Column(
@@ -267,7 +268,7 @@ private fun ProfileStatusCard(
                     text = stringResource(R.string.profile_card_title),
                     style = MaterialTheme.typography.titleMedium.copy(
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF1A2824)
+                        color = MaterialTheme.appColors.textPrimary
                     )
                 )
                 AppBadge(
@@ -291,7 +292,7 @@ private fun ProfileStatusCard(
                 Text(
                     text = stringResource(R.string.profile_counselor_label),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFF526360)
+                    color = MaterialTheme.appColors.textMuted
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (counselorName != "—") {
@@ -306,14 +307,14 @@ private fun ProfileStatusCard(
                         text = counselorName,
                         style = MaterialTheme.typography.bodyMedium.copy(
                             fontWeight = FontWeight.Medium,
-                            color = Color(0xFF16231E)
+                            color = MaterialTheme.appColors.textPrimary
                         )
                     )
                 }
             }
 
             HorizontalDivider(
-                color = Color(0xFFEEF2F0),
+                color = MaterialTheme.appColors.surfaceLow,
                 thickness = 1.dp,
                 modifier = Modifier.padding(vertical = 12.dp)
             )
@@ -327,13 +328,13 @@ private fun ProfileStatusCard(
                 Text(
                     text = stringResource(R.string.profile_assigned_date_label),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = Color(0xFF526360)
+                    color = MaterialTheme.appColors.textMuted
                 )
                 Text(
                     text = assignedDate,
                     style = MaterialTheme.typography.bodyMedium.copy(
                         fontWeight = FontWeight.Medium,
-                        color = Color(0xFF16231E)
+                        color = MaterialTheme.appColors.textPrimary
                     )
                 )
             }
@@ -353,7 +354,7 @@ private fun GuidanceCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
         color = Color.White,
-        border = androidx.compose.foundation.BorderStroke(1.dp, Color(0xFFE5EBE8)),
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.appColors.cardBorder),
         shadowElevation = 0.5.dp
     ) {
         Column(
@@ -370,7 +371,7 @@ private fun GuidanceCard(
                     style = MaterialTheme.typography.labelMedium.copy(
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 0.5.sp,
-                        color = Color(0xFF3E4E49)
+                        color = MaterialTheme.appColors.textMuted
                     )
                 )
                 if (guidance.isShared) {
@@ -388,7 +389,7 @@ private fun GuidanceCard(
                 text = guidance.adviceText,
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontWeight = FontWeight.SemiBold,
-                    color = Color(0xFF1F2C28),
+                    color = MaterialTheme.appColors.textPrimary,
                     lineHeight = 20.sp
                 )
             )
@@ -402,14 +403,14 @@ private fun GuidanceCard(
                 Text(
                     text = stringResource(R.string.profile_next_appointment_label) + " ",
                     style = MaterialTheme.typography.bodySmall.copy(
-                        color = Color(0xFF526360)
+                        color = MaterialTheme.appColors.textMuted
                     )
                 )
                 Text(
                     text = guidance.nextAppointmentInfo ?: "—",
                     style = MaterialTheme.typography.bodySmall.copy(
                         fontWeight = FontWeight.Medium,
-                        color = Color(0xFF16231E)
+                        color = MaterialTheme.appColors.textPrimary
                     )
                 )
             }

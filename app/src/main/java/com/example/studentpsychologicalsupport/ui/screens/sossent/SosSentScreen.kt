@@ -73,6 +73,8 @@ import com.example.studentpsychologicalsupport.ui.theme.CardBorder
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
 import com.example.studentpsychologicalsupport.ui.theme.TealPrimary
 import com.example.studentpsychologicalsupport.ui.theme.Terracotta
+import com.example.studentpsychologicalsupport.ui.theme.appColors
+import com.example.studentpsychologicalsupport.ui.theme.modalEnterTransition
 import com.example.studentpsychologicalsupport.ui.theme.spacing
 
 @Composable
@@ -147,7 +149,10 @@ fun SosSentScreen(
                 TextButton(onClick = { viewModel.onDismissCancelDialog() }) {
                     Text(text = stringResource(R.string.sos_sent_cancel_dismiss))
                 }
-            }
+            },
+            shape = MaterialTheme.shapes.large,
+            containerColor = MaterialTheme.colorScheme.surface,
+            modifier = Modifier.modalEnterTransition()
         )
     }
 
@@ -392,7 +397,7 @@ fun SosSentContent(
                                     text = "★ ${uiState.myRatingStars}/5 · Cảm ơn bạn đã đánh giá",
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFFB45309)
+                                    color = MaterialTheme.appColors.warningAmber
                                 )
                             } else if (uiState.canRate) {
                                 Text(
