@@ -47,12 +47,12 @@ fun AppBadge(
             textColor = appColors.statusPendingText
         }
         AppBadgeStyle.Info -> {
-            backgroundColor = Color(0xFFE9EFF8)
-            textColor = Color(0xFF3E6A9A)
+            backgroundColor = appColors.secondaryOceanSoft
+            textColor = appColors.secondaryOceanInk
         }
         AppBadgeStyle.Danger -> {
-            backgroundColor = Color(0xFFFDEEE8)
-            textColor = Color(0xFF9E2B08)
+            backgroundColor = appColors.sosRedSoft
+            textColor = appColors.sosRedInk
         }
         AppBadgeStyle.Neutral -> {
             backgroundColor = appColors.statusCompletedBg

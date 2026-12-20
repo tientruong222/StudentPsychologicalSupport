@@ -1,5 +1,7 @@
 package com.example.studentpsychologicalsupport.ui.components
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,6 +29,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
+import com.example.studentpsychologicalsupport.ui.theme.pressScale
 import com.example.studentpsychologicalsupport.ui.theme.spacing
 
 /**
@@ -43,11 +46,17 @@ fun AppRadioOption(
     description: String? = null
 ) {
     val interactionSource = remember { MutableInteractionSource() }
+    val titleColor by animateColorAsState(
+        targetValue = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+        animationSpec = tween(durationMillis = 150),
+        label = "radioTitleColor"
+    )
 
     Row(
         modifier = modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 48.dp)
+            .pressScale(interactionSource, pressedScale = 0.99f)
             .selectable(
                 selected = selected,
                 onClick = onClick,
@@ -78,7 +87,7 @@ fun AppRadioOption(
                 text = title,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface
+                color = titleColor
             )
             if (description != null) {
                 Spacer(modifier = Modifier.height(2.dp))

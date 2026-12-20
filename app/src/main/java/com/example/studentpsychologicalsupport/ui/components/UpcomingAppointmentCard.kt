@@ -1,5 +1,7 @@
 package com.example.studentpsychologicalsupport.ui.components
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -34,6 +36,7 @@ import com.example.studentpsychologicalsupport.domain.model.Appointment
 import com.example.studentpsychologicalsupport.domain.model.AppointmentStatus
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
 import com.example.studentpsychologicalsupport.ui.theme.appColors
+import com.example.studentpsychologicalsupport.ui.theme.pressScale
 
 /**
  * Thẻ hiển thị lịch hẹn tham vấn sắp tới theo thiết kế Stitch:
@@ -49,11 +52,14 @@ fun UpcomingAppointmentCard(
     onBookClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Card(
         modifier = modifier
             .fillMaxWidth()
+            .pressScale(interactionSource, pressedScale = 0.98f)
+            .animateContentSize(animationSpec = tween(durationMillis = 200))
             .clickable(
-                interactionSource = remember { MutableInteractionSource() },
+                interactionSource = interactionSource,
                 indication = ripple(),
                 onClick = if (appointment != null) onClick else onBookClick
             ),

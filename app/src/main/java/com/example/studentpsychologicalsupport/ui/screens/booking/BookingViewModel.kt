@@ -40,7 +40,22 @@ class BookingViewModel(
             }
 
             val counselors = counselorsResult.getOrDefault(emptyList())
-            val defaultCounselorId = counselors.firstOrNull()?.id
+            if (counselors.isEmpty()) {
+                _uiState.update {
+                    it.copy(
+                        isLoading = false,
+                        errorMessage = null,
+                        counselors = emptyList(),
+                        selectedCounselorId = null,
+                        days = emptyList(),
+                        selectedDate = null,
+                        slots = emptyList(),
+                        selectedSlot = null
+                    )
+                }
+                return@launch
+            }
+            val defaultCounselorId = counselors.first().id
             val daysResult = repository.getAvailableDays(defaultCounselorId)
             if (daysResult.isFailure) {
                 _uiState.update {
@@ -52,7 +67,7 @@ class BookingViewModel(
             val days = daysResult.getOrDefault(emptyList())
             val defaultDate = days.getOrNull(1)?.fullDateString ?: days.firstOrNull()?.fullDateString
 
-            val slotsResult = if (defaultCounselorId != null && defaultDate != null) {
+            val slotsResult = if (defaultDate != null) {
                 repository.getTimeSlots(defaultCounselorId, defaultDate)
             } else {
                 Result.success(emptyList())

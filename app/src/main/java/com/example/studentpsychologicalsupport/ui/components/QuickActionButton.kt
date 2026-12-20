@@ -27,11 +27,12 @@ import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
+import com.example.studentpsychologicalsupport.ui.theme.pressScale
 
 /**
  * Nút thẻ tác vụ nhanh dạng lưới (Quick Action Menu):
  * - Chiều cao tối thiểu 96dp, bo góc 16dp (MaterialTheme.shapes.large).
- * - Icon màu primary (#1E564F) và nhãn văn bản in đậm.
+ * - Icon màu primary (#006766) và nhãn văn bản in đậm.
  */
 @Composable
 fun QuickActionButton(
@@ -40,12 +41,14 @@ fun QuickActionButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val interactionSource = remember { MutableInteractionSource() }
     Card(
         modifier = modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 96.dp)
+            .pressScale(interactionSource, pressedScale = 0.96f)
             .clickable(
-                interactionSource = remember { MutableInteractionSource() },
+                interactionSource = interactionSource,
                 indication = ripple(),
                 onClick = onClick
             ),

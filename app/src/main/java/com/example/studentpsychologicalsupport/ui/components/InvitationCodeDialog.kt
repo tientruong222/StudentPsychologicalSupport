@@ -15,6 +15,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.studentpsychologicalsupport.R
 import com.example.studentpsychologicalsupport.domain.model.InvitationCode
+import com.example.studentpsychologicalsupport.ui.theme.modalEnterTransition
 
 /**
  * Hộp thoại hiện mã lời mời 6 số cho sinh viên đọc cho người liên hệ (SE1-21).
@@ -62,6 +63,9 @@ fun InvitationCodeDialog(
             TextButton(onClick = onDismiss) {
                 Text(text = stringResource(R.string.invitation_code_done))
             }
-        }
+        },
+        shape = MaterialTheme.shapes.large,
+        containerColor = MaterialTheme.colorScheme.surface,
+        modifier = androidx.compose.ui.Modifier.modalEnterTransition()
     )
 }

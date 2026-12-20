@@ -20,6 +20,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
 import com.example.studentpsychologicalsupport.ui.theme.appColors
+import com.example.studentpsychologicalsupport.ui.theme.pressScale
 
 /**
  * Thẻ thông tin viền bo 16dp kèm liên kết hành động nổi bật.
@@ -60,17 +61,20 @@ fun ActionCard(
 
             Spacer(modifier = Modifier.height(8.dp))
 
+            val linkInteraction = remember { MutableInteractionSource() }
             Text(
                 text = actionText,
                 style = MaterialTheme.typography.bodySmall.copy(
                     fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
                 ),
                 color = MaterialTheme.appColors.link,
-                modifier = Modifier.clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = ripple(color = MaterialTheme.appColors.link),
-                    onClick = onActionClick
-                )
+                modifier = Modifier
+                    .pressScale(linkInteraction, pressedScale = 0.96f)
+                    .clickable(
+                        interactionSource = linkInteraction,
+                        indication = ripple(color = MaterialTheme.appColors.link),
+                        onClick = onActionClick
+                    )
             )
         }
     }
