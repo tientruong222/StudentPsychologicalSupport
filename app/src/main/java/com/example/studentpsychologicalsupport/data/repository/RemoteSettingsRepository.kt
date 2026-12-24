@@ -12,6 +12,7 @@ import com.example.studentpsychologicalsupport.data.remote.dto.ChangePasswordReq
 import com.example.studentpsychologicalsupport.data.remote.dto.ContactInvitationResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.UpdateAlertPermissionRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.ApiResponseDto
+import com.example.studentpsychologicalsupport.data.remote.dto.StudentLoginRequestDto
 import com.example.studentpsychologicalsupport.data.remote.dto.StudentProfileResponseDto
 import com.example.studentpsychologicalsupport.data.remote.dto.UpdateStudentProfileRequestDto
 import com.example.studentpsychologicalsupport.domain.model.*
@@ -133,6 +134,7 @@ class RemoteSettingsRepository(
                 )
             )
             if (response.isSuccessful) {
+                renewSession(newPass)
                 Result.success(Unit)
             } else {
                 Result.failure(Exception(parseErrorMessage(response.errorBody()?.string(), response.code())))
@@ -141,6 +143,22 @@ class RemoteSettingsRepository(
             throw e
         } catch (e: Exception) {
             Result.failure(Exception(networkErrorMessage(e, "Không thể đổi mật khẩu lúc này."), e))
+        }
+    }
+
+    /**
+     * Đổi mật khẩu làm mọi token cũ mất hiệu lực, kể cả máy này: đăng nhập lại ngay bằng mật khẩu mới.
+     * Lỗi ở đây không làm việc đổi mật khẩu thất bại; lần gọi API kế tiếp sẽ đưa về màn hình đăng nhập.
+     */
+    private suspend fun renewSession(newPassword: String) {
+        val sessionManager = currentSessionManager ?: return
+        val username = sessionManager.getSession()?.username ?: return
+        try {
+            val login = authApiService.studentLogin(StudentLoginRequestDto(identifier = username, password = newPassword))
+            login.body()?.data?.let { sessionManager.updateTokens(it.accessToken, it.refreshToken) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
         }
     }
 

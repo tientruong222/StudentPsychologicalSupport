@@ -431,7 +431,17 @@ class RemoteSettingsRepositoryTest {
             override suspend fun forgotPassword(request: ForgotPasswordRequestDto): Response<ApiResponseDto<ForgotPasswordResponseDto>> = throw NotImplementedError()
             override suspend fun verifyPasswordResetOtp(request: VerifyPasswordResetOtpRequestDto): Response<ApiResponseDto<VerifyPasswordResetOtpResponseDto>> = throw NotImplementedError()
             override suspend fun resetPassword(request: ResetPasswordRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
-            override suspend fun studentLogin(request: StudentLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
+            override suspend fun studentLogin(request: StudentLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> {
+                assertEquals("21520001", request.identifier)
+                assertEquals("NewPass123", request.password)
+                return Response.success(
+                    ApiResponseDto(
+                        code = 200,
+                        message = "OK",
+                        data = LoginResponseDto(accessToken = "acc-new", refreshToken = "ref-new", userId = 1, username = "21520001", fullName = null, studentCode = null, role = "STUDENT")
+                    )
+                )
+            }
             override suspend fun contactLogin(request: ContactLoginRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
             override suspend fun contactRegister(request: ContactRegisterRequestDto): Response<ApiResponseDto<LoginResponseDto>> = throw NotImplementedError()
             override suspend fun logout(request: LogoutRequestDto): Response<ApiResponseDto<Void?>> = throw NotImplementedError()
@@ -463,6 +473,8 @@ class RemoteSettingsRepositoryTest {
         assertEquals("Bearer acc-pw", capturedAuth)
         assertEquals("OldPass123", capturedBody?.currentPassword)
         assertEquals("NewPass123", capturedBody?.newPassword)
+        assertEquals("acc-new", testSessionManager.getAccessToken())
+        assertEquals("ref-new", testSessionManager.getRefreshToken())
 
         shouldFail = true
         val err = repo.changePassword("WrongPass", "NewPass123", "NewPass123", UserRole.STUDENT)
