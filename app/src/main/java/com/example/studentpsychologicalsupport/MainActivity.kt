@@ -7,9 +7,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.navigation.AppNavGraph
+import com.example.studentpsychologicalsupport.navigation.Routes
 import com.example.studentpsychologicalsupport.push.AppFirebaseMessagingService
 import com.example.studentpsychologicalsupport.ui.theme.StudentPsychologicalSupportTheme
 
@@ -20,12 +22,15 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        SessionManager.getInstance(this)
+        val sessionManager = SessionManager.getInstance(this)
         updatePendingFromIntent(intent)
         enableEdgeToEdge()
         setContent {
+            // Giữ nguyên khi xoay màn hình để khớp ngăn xếp điều hướng đã lưu
+            val startDestination = rememberSaveable { Routes.startFor(sessionManager.getSession()?.role) }
             StudentPsychologicalSupportTheme {
                 AppNavGraph(
+                    startDestination = startDestination,
                     pendingAlertId = pendingAlertId,
                     pendingNotificationType = pendingNotificationType,
                     onConsumePendingAlertId = {

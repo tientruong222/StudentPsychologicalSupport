@@ -2,6 +2,7 @@ package com.example.studentpsychologicalsupport.navigation
 
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 import com.example.studentpsychologicalsupport.core.EmergencyContacts
 import com.example.studentpsychologicalsupport.core.PhoneDialerHelper
@@ -15,6 +16,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -28,6 +30,7 @@ import com.example.studentpsychologicalsupport.push.rememberNotificationPermissi
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
@@ -96,7 +99,7 @@ fun AppNavGraph(
         if (type.isNullOrBlank() && alertId == null) return@LaunchedEffect
 
         val session = SessionManager.getInstanceOrNull()?.getSession() ?: return@LaunchedEffect
-        val currentRoute = navBackStackEntry?.destination?.route
+        val currentRoute = navBackStackEntry?.destination?.route ?: return@LaunchedEffect
         // Chờ tới khi đã rời AuthGraph (hoặc đã ở Student/Contact graph) rồi mới deep-link
         if (currentRoute == Routes.Auth.LOGIN || currentRoute == Routes.Auth.REGISTER) return@LaunchedEffect
 
@@ -139,6 +142,20 @@ fun AppNavGraph(
         }
     }
 
+    val context = LocalContext.current
+    val sessionExpired = remember { SessionManager.getInstanceOrNull()?.sessionExpired }?.collectAsState()?.value == true
+    LaunchedEffect(sessionExpired, navBackStackEntry) {
+        val destination = navBackStackEntry?.destination
+        // Màn hình SOS thất bại có nút gọi khẩn cấp: để người dùng tự rời đi rồi mới về đăng nhập
+        if (!sessionExpired || destination == null || destination.route == Routes.Student.SOS_FAILED ||
+            destination.hierarchy.any { it.route == Routes.Auth.ROOT }
+        ) return@LaunchedEffect
+        navController.navigate(Routes.Auth.LOGIN) {
+            popUpTo(navController.graph.id) { inclusive = true }
+        }
+        Toast.makeText(context, "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.", Toast.LENGTH_LONG).show()
+    }
+
     NavHost(
         navController = navController,
         startDestination = startDestination,
@@ -173,12 +190,7 @@ fun NavGraphBuilder.authGraph(navController: NavHostController) {
             LoginScreen(
                 onLoginSuccess = { role ->
                     // Rẽ nhánh theo vai trò trả về từ server (STUDENT | CONTACT)
-                    val targetRoot = if (role.equals("CONTACT", ignoreCase = true)) {
-                        Routes.Contact.ROOT
-                    } else {
-                        Routes.Student.ROOT
-                    }
-                    navController.navigate(targetRoot) {
+                    navController.navigate(Routes.startFor(role)) {
                         popUpTo(Routes.Auth.ROOT) { inclusive = true }
                     }
                 },

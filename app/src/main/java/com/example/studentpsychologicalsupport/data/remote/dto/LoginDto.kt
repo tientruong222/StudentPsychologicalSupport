@@ -60,6 +60,12 @@ data class ContactRegisterRequestDto(
     val platform: String? = "ANDROID"
 )
 
+/** Backend: POST /api/v1/auth/refresh */
+data class RefreshTokenRequestDto(
+    @SerializedName("refreshToken")
+    val refreshToken: String
+)
+
 /**
  * DTO gửi yêu cầu đăng xuất để thu hồi refresh token.
  */

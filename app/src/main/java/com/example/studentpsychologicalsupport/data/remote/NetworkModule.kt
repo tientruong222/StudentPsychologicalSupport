@@ -1,8 +1,11 @@
 package com.example.studentpsychologicalsupport.data.remote
 
+import com.example.studentpsychologicalsupport.data.local.SessionManager
 import com.example.studentpsychologicalsupport.data.remote.api.AuthApiService
 import com.example.studentpsychologicalsupport.data.remote.api.SosApiService
 import com.example.studentpsychologicalsupport.data.remote.api.SupportApiService
+import com.example.studentpsychologicalsupport.data.remote.api.TokenRefreshApiService
+import com.example.studentpsychologicalsupport.data.remote.dto.RefreshTokenRequestDto
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
@@ -49,9 +52,32 @@ object NetworkModule {
         }
     }
 
+    /** Client làm mới token: không gắn authenticator, hạn chờ ngắn hơn 10 giây của SOS. */
+    private val refreshHttpClient by lazy {
+        OkHttpClient.Builder()
+            .addInterceptor(loggingInterceptor)
+            .callTimeout(8, TimeUnit.SECONDS)
+            .build()
+    }
+
+    private fun tokenAuthenticator(endSessionOnReject: Boolean) = TokenAuthenticator(
+        sessionManager = SessionManager::getInstanceOrNull,
+        endSessionOnReject = endSessionOnReject
+    ) { refreshToken ->
+        Retrofit.Builder()
+            .baseUrl(baseUrl)
+            .client(refreshHttpClient)
+            .addConverterFactory(GsonConverterFactory.create())
+            .build()
+            .create(TokenRefreshApiService::class.java)
+            .refresh(RefreshTokenRequestDto(refreshToken))
+            .execute()
+    }
+
     private val okHttpClient by lazy {
         OkHttpClient.Builder()
             .addInterceptor(loggingInterceptor)
+            .authenticator(tokenAuthenticator(endSessionOnReject = true))
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(15, TimeUnit.SECONDS)
             .writeTimeout(15, TimeUnit.SECONDS)
@@ -63,6 +89,7 @@ object NetworkModule {
      */
     private val sosOkHttpClient by lazy {
         okHttpClient.newBuilder()
+            .authenticator(tokenAuthenticator(endSessionOnReject = false))
             .connectTimeout(10, TimeUnit.SECONDS)
             .readTimeout(10, TimeUnit.SECONDS)
             .writeTimeout(10, TimeUnit.SECONDS)

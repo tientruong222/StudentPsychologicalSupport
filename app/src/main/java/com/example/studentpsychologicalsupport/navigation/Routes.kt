@@ -8,6 +8,13 @@ package com.example.studentpsychologicalsupport.navigation
  * - [Contact]: Không gian cảnh báo dành cho vai trò CONTACT (người liên hệ an toàn).
  */
 object Routes {
+
+    /** Nơi mở ứng dụng theo vai trò của phiên đã lưu; chưa có phiên thì vào đăng nhập. */
+    fun startFor(role: String?): String = when {
+        role == null -> Auth.ROOT
+        role.equals("CONTACT", ignoreCase = true) -> Contact.ROOT
+        else -> Student.ROOT
+    }
     // Nhánh 1: Xác thực & Khởi tạo (Authentication Graph)
     object Auth {
         const val ROOT = "auth_graph"

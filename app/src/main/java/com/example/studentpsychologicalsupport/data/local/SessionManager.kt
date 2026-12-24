@@ -4,6 +4,8 @@ import android.content.Context
 import android.content.SharedPreferences
 import com.example.studentpsychologicalsupport.domain.model.AuthTokens
 import com.example.studentpsychologicalsupport.domain.model.UserSession
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Quản lý lưu trữ phiên đăng nhập và Token JWT ở máy khách (Task SE1-61).
@@ -13,6 +15,9 @@ open class SessionManager {
 
     private val prefs: SharedPreferences?
     private val inMemoryMap: MutableMap<String, Any?>?
+
+    private val _sessionExpired = MutableStateFlow(false)
+    val sessionExpired: StateFlow<Boolean> = _sessionExpired
 
     constructor(context: Context) {
         this.prefs = context.getSharedPreferences(PREF_NAME, Context.MODE_PRIVATE)
@@ -59,6 +64,7 @@ open class SessionManager {
      * Lưu trữ toàn bộ thông tin phiên làm việc và cặp JWT tokens khi đăng nhập thành công.
      */
     open fun saveSession(session: UserSession) {
+        _sessionExpired.value = false
         prefs?.edit()?.apply {
             putString(KEY_ACCESS_TOKEN, session.tokens.accessToken)
             putString(KEY_REFRESH_TOKEN, session.tokens.refreshToken)
@@ -81,6 +87,18 @@ open class SessionManager {
             put(KEY_STUDENT_CODE, session.studentCode)
             put(KEY_ROLE, session.role)
             put(KEY_AVATAR_URL, session.avatarUrl)
+        }
+    }
+
+    /** Thay cặp token sau khi làm mới. Ghi đĩa ngay: mất token mới thì token cũ trên đĩa đã bị thu hồi. */
+    open fun updateTokens(accessToken: String, refreshToken: String) {
+        prefs?.edit()
+            ?.putString(KEY_ACCESS_TOKEN, accessToken)
+            ?.putString(KEY_REFRESH_TOKEN, refreshToken)
+            ?.commit()
+        inMemoryMap?.apply {
+            put(KEY_ACCESS_TOKEN, accessToken)
+            put(KEY_REFRESH_TOKEN, refreshToken)
         }
     }
 
@@ -158,5 +176,11 @@ open class SessionManager {
     open fun clearSession() {
         prefs?.edit()?.clear()?.apply()
         inMemoryMap?.clear()
+    }
+
+    /** Máy chủ không còn chấp nhận phiên này: xóa và báo giao diện quay về đăng nhập. */
+    open fun expireSession() {
+        clearSession()
+        _sessionExpired.value = true
     }
 }
