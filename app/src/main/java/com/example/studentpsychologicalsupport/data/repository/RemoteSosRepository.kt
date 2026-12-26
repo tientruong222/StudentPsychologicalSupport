@@ -244,6 +244,13 @@ class RemoteSosRepository(
         }
     }
 
+    /**
+     * SOS mà [SosAlertWorker] đã tự gửi lại xong; null nếu chưa.
+     * Hàng đợi trống chưa đủ để kết luận: worker cũng xóa hàng đợi khi SOS quá hạn hoặc bị từ chối (FR-29).
+     */
+    suspend fun findAutoResentSos(): SosEvent? =
+        if (pendingStorage?.getPendingSos() != null) null else checkActiveSos().getOrNull()
+
     override suspend fun sendSupplementaryNote(
         eventId: String,
         note: String,

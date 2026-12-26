@@ -72,11 +72,15 @@ fun SosFailedScreen(
         )
     },
     onNavigateBack: () -> Unit = {},
-    onRetrySuccess: () -> Unit = {}
+    onRetrySuccess: (isOffHours: Boolean) -> Unit = {}
 ) {
     val uiState by viewModel.uiState.collectAsState()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
+
+    LaunchedEffect(viewModel) {
+        viewModel.awaitAutoResend()
+    }
 
     LaunchedEffect(uiState.userMessage) {
         uiState.userMessage?.let {
@@ -94,7 +98,7 @@ fun SosFailedScreen(
 
     LaunchedEffect(uiState.isSuccess) {
         if (uiState.isSuccess) {
-            onRetrySuccess()
+            onRetrySuccess(uiState.event?.status == SosStatus.OFF_HOURS)
         }
     }
 

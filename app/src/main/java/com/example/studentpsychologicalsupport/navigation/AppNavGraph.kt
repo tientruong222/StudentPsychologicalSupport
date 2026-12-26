@@ -536,8 +536,8 @@ fun NavGraphBuilder.studentGraph(navController: NavHostController) {
         composable(Routes.Student.SOS_FAILED) {
             SosFailedScreen(
                 onNavigateBack = { navController.popBackStack() },
-                onRetrySuccess = {
-                    navController.navigate(Routes.Student.SOS_SENT) {
+                onRetrySuccess = { isOffHours ->
+                    navController.navigate(if (isOffHours) Routes.Student.SOS_OFF_HOURS else Routes.Student.SOS_SENT) {
                         popUpTo(Routes.Student.SOS_FAILED) { inclusive = true }
                     }
                 }

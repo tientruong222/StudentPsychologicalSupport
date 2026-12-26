@@ -10,9 +10,12 @@ import com.example.studentpsychologicalsupport.domain.model.SosStatus
 import com.example.studentpsychologicalsupport.domain.model.UnauthorizedSosException
 import com.example.studentpsychologicalsupport.domain.model.UserRole
 import com.example.studentpsychologicalsupport.domain.model.UserSession
+import com.example.studentpsychologicalsupport.ui.screens.sosfailed.SosFailedViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -130,6 +133,38 @@ class RemoteSosRepositoryTest {
         val recordedRequest = mockWebServer.takeRequest()
         assertEquals("/api/v1/sos/trigger", recordedRequest.path)
         assertEquals("Bearer valid-test-access-token", recordedRequest.getHeader("Authorization"))
+    }
+
+    @Test
+    fun sosFailedScreen_leavesOnlyAfterServerConfirmsAutoResend() = runBlocking {
+        val repository = RemoteSosRepository(
+            sosApiService = sosApiService,
+            explicitSessionManager = sessionManager,
+            explicitPendingStorage = pendingStorage,
+            ioDispatcher = Dispatchers.Unconfined
+        )
+        val viewModel = SosFailedViewModel(repository = repository, dispatcher = Dispatchers.Unconfined)
+        fun enqueue(data: String) = mockWebServer.enqueue(
+            MockResponse().setHeader("Content-Type", "application/json")
+                .setBody("""{"code":200,"message":"OK","data":$data}""")
+        )
+
+        // Còn trong hàng đợi: chưa hỏi máy chủ, vẫn "Chưa gửi được"
+        pendingStorage.savePendingSos(PendingSos(idempotencyKey = "key-1"))
+        assertNull(withTimeoutOrNull(100L) { viewModel.awaitAutoResend(10L) })
+        assertEquals(0, mockWebServer.requestCount)
+        assertFalse(viewModel.uiState.value.isSuccess)
+
+        // Hàng đợi trống vì SOS quá hạn/bị từ chối: máy chủ không có SOS thì không báo đã gửi
+        pendingStorage.clearPendingSos()
+        enqueue("null")
+        assertNull(repository.findAutoResentSos())
+
+        // Worker đã gửi xong: tự chuyển trạng thái
+        enqueue("""{"requestId":7,"requestCode":"SOS-7","status":"PENDING","source":"STUDENT_SOS","createdAt":"2026-12-26T17:10:37"}""")
+        withTimeout(5_000L) { viewModel.awaitAutoResend(10L) }
+        assertTrue(viewModel.uiState.value.isSuccess)
+        assertEquals("SOS-7", viewModel.uiState.value.event?.eventCode)
     }
 
     @Test

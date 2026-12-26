@@ -2,12 +2,14 @@ package com.example.studentpsychologicalsupport.ui.screens.sosfailed
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.studentpsychologicalsupport.data.repository.RemoteSosRepository
 import com.example.studentpsychologicalsupport.domain.model.SosEvent
 import com.example.studentpsychologicalsupport.domain.model.UnauthorizedSosException
 import com.example.studentpsychologicalsupport.domain.model.UserRole
 import com.example.studentpsychologicalsupport.domain.repository.SosRepository
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -27,20 +29,33 @@ class SosFailedViewModel(
     private val _uiState = MutableStateFlow(SosFailedUiState(isUnauthorized = initialIsUnauthorized))
     val uiState: StateFlow<SosFailedUiState> = _uiState.asStateFlow()
 
+    /** Chờ lượt gửi lại chạy nền thành công để màn hình tự chuyển; dừng khi màn hình đóng. */
+    suspend fun awaitAutoResend(intervalMillis: Long = 2_000L) {
+        val remoteRepo = repository as? RemoteSosRepository ?: return
+        while (!_uiState.value.isSuccess) {
+            delay(intervalMillis)
+            remoteRepo.findAutoResentSos()?.let(::markSent)
+        }
+    }
+
+    private fun markSent(event: SosEvent) {
+        _uiState.update {
+            it.copy(
+                isRetrying = false,
+                isSuccess = true,
+                isUnauthorized = false,
+                event = event,
+                userMessage = "Gửi lại SOS thành công!"
+            )
+        }
+    }
+
     fun retrySos(onSuccess: (SosEvent) -> Unit = {}) {
         viewModelScope.launch(dispatcher) {
             _uiState.update { it.copy(isRetrying = true, errorMessage = null) }
             val result = repository.retrySos(role = currentUserRole)
             result.onSuccess { event ->
-                _uiState.update {
-                    it.copy(
-                        isRetrying = false,
-                        isSuccess = true,
-                        isUnauthorized = false,
-                        event = event,
-                        userMessage = "Gửi lại SOS thành công!"
-                    )
-                }
+                markSent(event)
                 onSuccess(event)
             }.onFailure { throwable ->
                 val isAuthError = throwable is UnauthorizedSosException
